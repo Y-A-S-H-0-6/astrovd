@@ -1,0 +1,206 @@
+/* 3D Curved Panoramic Cylindrical Carousel */
+
+.curved-carousel-section {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 2.5rem;
+  background-color: transparent;
+  user-select: none;
+}
+
+/* Scene Container */
+.curved-carousel-scene {
+  position: relative;
+  width: 100%;
+  height: calc(var(--ph, 420px) + 120px);
+  perspective: calc(var(--R, 600px) * 0.8);
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000000 12%, #000000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000000 12%, #000000 88%, transparent 100%);
+  cursor: grab;
+}
+
+.curved-carousel-scene.is-dragging {
+  cursor: grabbing;
+}
+
+/* Ring */
+.curved-carousel-ring {
+  position: relative;
+  width: var(--pw, 340px);
+  height: var(--ph, 420px);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Panels */
+.curved-carousel-panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: #F3E6D0;
+  box-shadow: 0 14px 30px rgba(120, 70, 30, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  transition: opacity 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+  will-change: transform, opacity;
+}
+
+.curved-carousel-panel:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #C8102E, 0 0 0 6px #FFFFFF, 0 14px 30px rgba(120, 70, 30, 0.25) !important;
+  z-index: 30;
+}
+
+/* Slices for True Cylindrical Curve */
+.curved-slices-wrapper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.curved-slice {
+  height: 100%;
+  flex: 1 1 0;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+
+/* Fallback Flat Image */
+.curved-panel-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Subtle Glass / Gradient Sheen on Panel */
+.curved-panel-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, transparent 60%, rgba(74, 15, 24, 0.2) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Front Panel Active Indicator Halo */
+.curved-carousel-panel.is-front {
+  border-color: rgba(217, 160, 74, 0.85);
+  box-shadow: 0 0 0 2px #D9A04A, 0 18px 36px rgba(120, 70, 30, 0.28);
+}
+
+/* Control Arrows */
+.curved-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 1.5px solid #D9A04A;
+  background-color: #6E1520;
+  color: #F5C252;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(110, 21, 32, 0.35);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  z-index: 20;
+}
+
+.curved-nav-btn:hover {
+  background-color: #8B1B2C;
+  border-color: #FFE5A3;
+  color: #FFFFFF;
+  transform: scale(1.08);
+}
+
+.curved-nav-btn:active {
+  transform: scale(0.95);
+}
+
+.curved-nav-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #C8102E, 0 0 0 5px #FFFFFF;
+}
+
+/* Pause / Play button */
+.curved-pause-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(217, 160, 74, 0.5);
+  color: #6E1520;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(120, 70, 30, 0.08);
+}
+
+.curved-pause-btn:hover {
+  background-color: #6E1520;
+  color: #F5C252;
+  border-color: #F5C252;
+}
+
+.curved-pause-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #C8102E;
+}
+
+/* Front Caption Display */
+.curved-caption-box {
+  min-height: 48px;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+/* Tablet: < 1024px */
+@media (max-width: 1023px) {
+  .curved-carousel-scene {
+    perspective: calc(var(--R, 520px) * 0.82);
+  }
+}
+
+/* Mobile: < 640px */
+@media (max-width: 639px) {
+  .curved-carousel-scene {
+    perspective: calc(var(--R, 440px) * 0.9);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000000 8%, #000000 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000000 8%, #000000 92%, transparent 100%);
+  }
+
+  .curved-nav-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .curved-carousel-panel,
+  .curved-slices-wrapper,
+  .curved-slice {
+    transition: none !important;
+  }
+}

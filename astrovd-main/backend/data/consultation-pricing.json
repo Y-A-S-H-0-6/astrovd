@@ -1,0 +1,83 @@
+{
+  "video": [
+    {
+      "minutes": 15,
+      "price": 399,
+      "label": "15 min",
+      "labelHi": "15 मिनट",
+      "subtitle": "Quick Guidance",
+      "subtitleHi": "त्वरित मार्गदर्शन"
+    },
+    {
+      "minutes": 30,
+      "price": 599,
+      "label": "30 min",
+      "labelHi": "30 मिनट",
+      "subtitle": "Detailed Session",
+      "subtitleHi": "विस्तृत परामर्श",
+      "popular": true
+    },
+    {
+      "minutes": 45,
+      "price": 799,
+      "label": "45 min",
+      "labelHi": "45 मिनट",
+      "subtitle": "Deep Dive",
+      "subtitleHi": "गहन विश्लेषण"
+    }
+  ],
+  "call": [
+    {
+      "minutes": 15,
+      "price": 299,
+      "label": "15 min",
+      "labelHi": "15 मिनट",
+      "subtitle": "Quick Guidance",
+      "subtitleHi": "त्वरित मार्गदर्शन"
+    },
+    {
+      "minutes": 30,
+      "price": 499,
+      "label": "30 min",
+      "labelHi": "30 मिनट",
+      "subtitle": "Detailed Session",
+      "subtitleHi": "विस्तृत परामर्श",
+      "popular": true
+    },
+    {
+      "minutes": 45,
+      "price": 699,
+      "label": "45 min",
+      "labelHi": "45 मिनट",
+      "subtitle": "Deep Dive",
+      "subtitleHi": "गहन विश्लेषण"
+    }
+  ],
+  "in-person": [
+    {
+      "minutes": 30,
+      "price": 1100,
+      "label": "30 min",
+      "labelHi": "30 मिनट",
+      "subtitle": "Personal Darshan",
+      "subtitleHi": "प्रत्यक्ष दर्शन व चर्चा",
+      "popular": true
+    },
+    {
+      "minutes": 45,
+      "price": 1500,
+      "label": "45 min",
+      "labelHi": "45 मिनट",
+      "subtitle": "Kundli & Palmistry",
+      "subtitleHi": "कुण्डली व हस्तरेखा"
+    },
+    {
+      "minutes": 60,
+      "price": 2100,
+      "label": "60 min",
+      "labelHi": "60 मिनट",
+      "subtitle": "Comprehensive Analysis",
+      "subtitleHi": "सम्पूर्ण पारिवारिक विश्लेषण"
+    }
+  ]
+}

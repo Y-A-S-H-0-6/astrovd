@@ -1,0 +1,34 @@
+{
+  "name": "frontend",
+  "version": "0.1.1",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test src/lib/auth-flow.test.mjs src/lib/cart-flow.test.mjs src/lib/products-batch.test.mjs src/lib/services-batch.test.mjs src/lib/role-separation.test.mjs src/lib/admin-content-management.test.mjs src/lib/audit-fixes.test.mjs src/lib/customer-pagination.test.mjs src/lib/admin-pagination.test.mjs src/lib/public-pagination.test.mjs"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "clsx": "^2.1.1",
+    "lenis": "^1.3.27",
+    "lucide-react": "^1.57.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "socket.io-client": "^4.8.4",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4",
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
