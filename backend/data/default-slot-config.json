@@ -1,0 +1,18 @@
+{
+  "slotCount": 10,
+  "durationMinutes": 40,
+  "startTime": "07:15 AM",
+  "gapMinutes": 15,
+  "timeSlots": [
+    "07:15 AM",
+    "08:10 AM",
+    "09:05 AM",
+    "10:00 AM",
+    "10:55 AM",
+    "11:50 AM",
+    "12:45 PM",
+    "01:40 PM",
+    "02:35 PM",
+    "03:30 PM"
+  ]
+}
