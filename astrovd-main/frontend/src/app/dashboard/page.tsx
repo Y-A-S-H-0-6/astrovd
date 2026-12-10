@@ -556,10 +556,10 @@ export default function DashboardPage() {
           <aside
             data-lenis-prevent="true"
             onWheel={(e) => e.stopPropagation()}
-            className="font-admin hidden md:flex w-64 bg-gradient-to-b from-[#FAF5F7] to-[#F2E8EC] text-[#3D242B] flex-col shrink-0 border-r border-[#E6D8DD] select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
+            className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] hidden md:flex w-64 bg-white text-[#2C2420] flex-col shrink-0 border-r border-[#EAE4DC] select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
           >
-            {/* Top Logo Container - h-20 & border-[#E6D8DD] to align seamlessly with Top Navigation Bar */}
-            <div className="h-20 px-6 border-b border-[#E6D8DD] flex items-center justify-between shrink-0 bg-white/85 backdrop-blur-xs">
+            {/* Top Logo Container - h-20 & border-[#EAE4DC] to align seamlessly with Top Navigation Bar */}
+            <div className="h-20 px-6 border-b border-[#EAE4DC] flex items-center justify-between shrink-0 bg-white">
               <Link
                 href="/"
                 title="Return to AstroVD Homepage"
@@ -573,7 +573,7 @@ export default function DashboardPage() {
                   priority
                   className="h-9 w-auto object-contain group-hover:opacity-95 transition-all"
                 />
-                <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#7A1F3D]/10 text-[#7A1F3D] border border-[#7A1F3D]/20">
+                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F6F3EE] text-[#5B0D15] border border-[#E5DDD3]">
                   Portal
                 </span>
               </Link>
@@ -583,53 +583,53 @@ export default function DashboardPage() {
             <div
               data-lenis-prevent="true"
               onWheel={(e) => e.stopPropagation()}
-              className="flex-1 overflow-y-auto px-4 py-6 space-y-6 overscroll-contain select-none admin-sidebar-scrollbar"
+              className="flex-1 overflow-y-auto px-3.5 py-5 space-y-6 overscroll-contain select-none admin-sidebar-scrollbar"
             >
               {/* Active Top Navigation: Dashboard */}
               <div>
                 <button
                   type="button"
                   onClick={() => switchDashboardTab('overview')}
-                  className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                  className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                     activeTab === 'overview'
-                      ? 'bg-[#7A1F3D] text-white shadow-sm'
-                      : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                      ? 'bg-[#5B0D15] text-white shadow-sm'
+                      : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                   }`}
                 >
-                  <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'overview' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                  <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'overview' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                   <span>{t('Dashboard', 'डैशबोर्ड')}</span>
                 </button>
               </div>
 
               {/* Group 1: BOOKINGS & ORDERS */}
               <div>
-                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8F6F78] uppercase">
+                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                   {t('Bookings & Orders', 'बुकिंग्स एवं ऑर्डर्स')}
                 </div>
                 <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('consultations')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'consultations'
-                        ? 'bg-[#7A1F3D] text-white shadow-sm'
-                        : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'consultations' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                    <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'consultations' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                     <span>{t('My Consultations', 'मेरे परामर्श')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('orders')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'orders'
-                        ? 'bg-[#7A1F3D] text-white shadow-sm'
-                        : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'orders' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                    <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'orders' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                     <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
                   </button>
                 </div>
@@ -637,20 +637,20 @@ export default function DashboardPage() {
 
               {/* Group 2: PREFERENCES */}
               <div>
-                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8F6F78] uppercase">
+                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                   {t('Preferences', 'सेटिंग्स')}
                 </div>
                 <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('settings')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'settings'
-                        ? 'bg-[#7A1F3D] text-white shadow-sm'
-                        : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <UserIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'settings' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                    <UserIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'settings' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                     <span>{t('Profile', 'प्रोफ़ाइल')}</span>
                   </button>
                 </div>
@@ -663,14 +663,14 @@ export default function DashboardPage() {
             <div
               data-lenis-prevent="true"
               onWheel={(e) => e.stopPropagation()}
-              className="font-admin fixed inset-0 z-50 md:hidden flex modal-backdrop-contain overscroll-contain"
+              className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] fixed inset-0 z-50 md:hidden flex modal-backdrop-contain overscroll-contain"
             >
               <div
                 onClick={() => setMobileSidebarOpen(false)}
                 className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs modal-backdrop-contain"
               />
-              <div className="relative w-64 max-w-[80vw] bg-gradient-to-b from-[#FAF5F7] to-[#F2E8EC] text-[#3D242B] flex flex-col h-full shadow-2xl z-10 modal-scroll-container border-r border-[#E6D8DD]">
-                <div className="h-16 px-4 flex items-center justify-between border-b border-[#E6D8DD] bg-white/85">
+              <div className="relative w-64 max-w-[80vw] bg-white text-[#2C2420] flex flex-col h-full shadow-2xl z-10 modal-scroll-container border-r border-[#EAE4DC]">
+                <div className="h-16 px-4 flex items-center justify-between border-b border-[#EAE4DC] bg-white">
                   <Link
                     href="/"
                     onClick={() => setMobileSidebarOpen(false)}
@@ -685,14 +685,14 @@ export default function DashboardPage() {
                       priority
                       className="h-7.5 w-auto object-contain hover:opacity-95 transition-opacity"
                     />
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#7A1F3D]/10 text-[#7A1F3D] border border-[#7A1F3D]/20">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F6F3EE] text-[#5B0D15] border border-[#E5DDD3]">
                       Portal
                     </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => setMobileSidebarOpen(false)}
-                    className="p-1 text-[#8C6872] hover:text-[#2A0E13] cursor-pointer"
+                    className="p-1 text-[#8A7C75] hover:text-[#1C1513] cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -705,18 +705,18 @@ export default function DashboardPage() {
                       switchDashboardTab('overview');
                       setMobileSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'overview'
-                        ? 'bg-[#7A1F3D] text-white shadow-sm'
-                        : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'overview' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                    <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'overview' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                     <span>{t('Dashboard', 'डैशबोर्ड')}</span>
                   </button>
 
                   <div>
-                    <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8F6F78] uppercase">
+                    <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                       {t('Bookings & Orders', 'बुकिंग्स एवं ऑर्डर्स')}
                     </div>
                     <div className="space-y-1">
@@ -726,13 +726,13 @@ export default function DashboardPage() {
                           switchDashboardTab('consultations');
                           setMobileSidebarOpen(false);
                         }}
-                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                           activeTab === 'consultations'
-                            ? 'bg-[#7A1F3D] text-white shadow-sm'
-                            : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                            ? 'bg-[#5B0D15] text-white shadow-sm'
+                            : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                         }`}
                       >
-                        <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'consultations' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                        <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'consultations' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                         <span>{t('My Consultations', 'मेरे परामर्श')}</span>
                       </button>
 
@@ -742,20 +742,20 @@ export default function DashboardPage() {
                           switchDashboardTab('orders');
                           setMobileSidebarOpen(false);
                         }}
-                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                           activeTab === 'orders'
-                            ? 'bg-[#7A1F3D] text-white shadow-sm'
-                            : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                            ? 'bg-[#5B0D15] text-white shadow-sm'
+                            : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                         }`}
                       >
-                        <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'orders' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                        <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'orders' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                         <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8F6F78] uppercase">
+                    <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                       {t('Preferences', 'सेटिंग्स')}
                     </div>
                     <div className="space-y-1">
@@ -765,20 +765,20 @@ export default function DashboardPage() {
                           switchDashboardTab('settings');
                           setMobileSidebarOpen(false);
                         }}
-                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14.5px] font-semibold transition-all cursor-pointer ${
+                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                           activeTab === 'settings'
-                            ? 'bg-[#7A1F3D] text-white shadow-sm'
-                            : 'text-[#4A2E35] hover:text-[#7A1F3D] hover:bg-white/80'
+                            ? 'bg-[#5B0D15] text-white shadow-sm'
+                            : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                         }`}
                       >
-                        <UserIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'settings' ? 'text-amber-200' : 'text-[#8C6872]'}`} />
+                        <UserIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'settings' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                         <span>{t('Profile', 'प्रोफ़ाइल')}</span>
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3.5 border-t border-[#E6D8DD] bg-white/50">
+                <div className="p-3.5 border-t border-[#EAE4DC] bg-[#FAF7F2]">
                   <button
                     type="button"
                     onClick={handleLogout}

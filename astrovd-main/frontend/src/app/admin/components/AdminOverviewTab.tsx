@@ -363,9 +363,6 @@ export default function AdminOverviewTab({
           onClick={() => onNavigateTab('seekers')}
           className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
         >
-          {/* Top subtle accent gradient bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-500 to-purple-600" />
-
           <div>
             <div className="flex items-center justify-between gap-2 min-w-0">
               <div className="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-violet-600 group-hover:text-white transition-all duration-300 shadow-2xs">
@@ -402,9 +399,6 @@ export default function AdminOverviewTab({
           onClick={() => onNavigateTab('pandits')}
           className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
         >
-          {/* Top subtle accent gradient bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-600" />
-
           <div>
             <div className="flex items-center justify-between gap-2 min-w-0">
               <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-2xs">
@@ -441,9 +435,6 @@ export default function AdminOverviewTab({
           onClick={() => onNavigateTab('pending_bookings')}
           className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
         >
-          {/* Top subtle accent gradient bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500" />
-
           <div>
             <div className="flex items-center justify-between gap-2 min-w-0">
               <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-300 shadow-2xs">
@@ -480,9 +471,6 @@ export default function AdminOverviewTab({
           onClick={() => onNavigateTab('orders')}
           className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
         >
-          {/* Top subtle accent gradient bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#64143B] to-[#9F1239]" />
-
           <div>
             <div className="flex items-center justify-between gap-2 min-w-0">
               <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 text-[#64143B] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#64143B] group-hover:text-white transition-all duration-300 shadow-2xs">
