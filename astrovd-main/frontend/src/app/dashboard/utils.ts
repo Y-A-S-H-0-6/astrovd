@@ -1,3 +1,5 @@
+import { PRODUCTS_CATALOG } from '@/data/products';
+
 export const DEFAULT_GURUJI_MEET_LINK = 'https://meet.google.com/bef-dybz-ziu';
 
 const LEGACY_INVALID_LINKS = new Set([
@@ -15,12 +17,47 @@ export function formatGoogleMeetLink(bookingId?: string): string {
   return DEFAULT_GURUJI_MEET_LINK;
 }
 
+const LEGACY_PRODUCT_IMAGE_PATHS = new Set([
+  '/products/prod-black-tourmaline.png',
+  '/products/prod-pyrite.png',
+  '/products/prod-tiger-eye-macro.jpg',
+  '/products/prod-rose-quartz.png',
+  '/products/prod-moonstone.png',
+  '/products/prod-sulemani-hakik.png',
+  '/products/tiger_eye.jpg',
+  '/products/tiger_eye_bracelet.jpg',
+]);
+
 export function resolveProductImage(item: any): string {
+  const itId = String(item?.productId || item?.product?.id || item?.id || '').toLowerCase().trim();
+  const name = String(
+    item?.product?.name ||
+    item?.name ||
+    item?.productName ||
+    item?.title ||
+    item?.product?.title ||
+    ''
+  ).toLowerCase().trim();
+
+  // Match against live site catalog so updated site images (.webp, etc.) always show in dashboard
+  const catalogMatch =
+    (itId ? PRODUCTS_CATALOG.find((p) => p.id.toLowerCase() === itId) : undefined) ||
+    (name
+      ? PRODUCTS_CATALOG.find(
+          (p) =>
+            p.name.toLowerCase() === name ||
+            name.includes(p.name.toLowerCase()) ||
+            p.name.toLowerCase().includes(name)
+        )
+      : undefined);
+
   const direct =
-    item?.image ||
-    item?.productImage ||
+    item?.product?.imageUrl ||
     item?.product?.image ||
     (Array.isArray(item?.product?.images) ? item.product.images[0] : null) ||
+    item?.imageUrl ||
+    item?.image ||
+    item?.productImage ||
     (Array.isArray(item?.images) ? item.images[0] : null);
 
   if (
@@ -29,26 +66,24 @@ export function resolveProductImage(item: any): string {
     (direct.startsWith('/') || direct.startsWith('http://') || direct.startsWith('https://')) &&
     !direct.includes('undefined')
   ) {
+    if (catalogMatch?.image && LEGACY_PRODUCT_IMAGE_PATHS.has(direct)) {
+      return catalogMatch.image;
+    }
     return direct;
   }
 
-  const name = (
-    item?.product?.name ||
-    item?.name ||
-    item?.productName ||
-    item?.title ||
-    item?.product?.title ||
-    ''
-  ).toLowerCase();
+  if (catalogMatch?.image) {
+    return catalogMatch.image;
+  }
 
-  if (name.includes('tourmaline') || name.includes('black') || name.includes('nazar')) return '/products/prod-black-tourmaline.png';
-  if (name.includes('pyrite') || name.includes('golden') || name.includes('wealth')) return '/products/prod-pyrite.png';
-  if (name.includes('tiger')) return '/products/prod-tiger-eye-macro.jpg';
-  if (name.includes('rose') || name.includes('quartz') || name.includes('love')) return '/products/prod-rose-quartz.png';
+  if (name.includes('tourmaline') || name.includes('black') || name.includes('nazar')) return '/products/black-tourmaline.webp';
+  if (name.includes('pyrite') || name.includes('golden') || name.includes('wealth')) return '/products/golden-pyrite.webp';
+  if (name.includes('tiger')) return '/products/04-golden-tiger-eye.webp';
+  if (name.includes('rose') || name.includes('quartz') || name.includes('love')) return '/products/rose-quartz.webp';
   if (name.includes('aventurine') || name.includes('green') || name.includes('luck')) return '/products/prod-aventurine.png';
   if (name.includes('carnelian') || name.includes('fire')) return '/products/prod-carnelian.png';
-  if (name.includes('moonstone')) return '/products/prod-moonstone.png';
-  if (name.includes('hakik') || name.includes('sulemani')) return '/products/prod-sulemani-hakik.png';
+  if (name.includes('moonstone')) return '/products/rainbow-moonstone.webp';
+  if (name.includes('hakik') || name.includes('sulemani')) return '/products/sulemani-hakik.webp';
   if (name.includes('hematite')) return '/products/prod-hematite.png';
   if (name.includes('moss') || name.includes('agate')) return '/products/prod-moss-agate.png';
   if (name.includes('jasper') || name.includes('dalmation')) return '/products/prod-dalmation-jasper.png';
@@ -57,7 +92,7 @@ export function resolveProductImage(item: any): string {
   if (name.includes('chalcedony')) return '/products/prod-yellow-chalcedony.png';
   if (name.includes('yantra') || name.includes('shree') || name.includes('copper')) return '/products/shree-yantra.jpg';
   if (name.includes('rudraksha') || name.includes('mala') || name.includes('mukhi')) return '/products/rudraksha-mala.jpg';
-  return '/products/prod-tiger-eye-macro.jpg';
+  return '/products/04-golden-tiger-eye.webp';
 }
 
 export const DEFAULT_SAMPLE_ORDERS: any[] = [];

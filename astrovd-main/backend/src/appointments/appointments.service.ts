@@ -2120,6 +2120,11 @@ export class AppointmentsService {
       ? 'COMPLIMENTARY'
       : 'PENDING_PAYMENT';
 
+    const rawSuggestion = b.notes?.match(/GurujiSuggestion:\s*([^|]+)/i)?.[1]?.trim() || null;
+    const gurujiSuggestion = rawSuggestion ? rawSuggestion.replace(/\s*;;\s*/g, '\n') : null;
+    const rawMantra = b.notes?.match(/RecommendedMantra:\s*([^|]+)/i)?.[1]?.trim() || null;
+    const recommendedMantra = rawMantra ? rawMantra.replace(/\s*;;\s*/g, '\n') : null;
+
     return {
       id: b.id,
       bookingRef: b.bookingRef || null,
@@ -2135,6 +2140,8 @@ export class AppointmentsService {
       totalCost: b.totalCost,
       status: b.status,
       notes: b.notes,
+      gurujiSuggestion,
+      recommendedMantra,
       customerName,
       customerPhone,
       isBookingForSomeoneElse: b.isBookingForSomeoneElse || false,
@@ -2544,6 +2551,11 @@ export class AppointmentsService {
         const currentStatus = (fb.status || 'PENDING').toUpperCase();
         const targetStatus = dto.status.toUpperCase();
 
+        const isCompletedSuggestionUpdate =
+          currentStatus === 'COMPLETED' &&
+          targetStatus === 'COMPLETED' &&
+          Boolean(dto.suggestionNotes?.trim() || dto.notes?.trim() || dto.recommendedMantra?.trim());
+
         const validTransitions: Record<string, string[]> = {
           PENDING_PAYMENT: ['APPROVED', 'CONFIRMED', 'CANCELLED', 'REJECTED'],
           PENDING: ['APPROVED', 'PENDING_PAYMENT', 'CONFIRMED', 'CANCELLED', 'REJECTED'],
@@ -2553,15 +2565,39 @@ export class AppointmentsService {
           REJECTED: ['CANCELLED', 'PENDING'],
         };
         const allowed = validTransitions[currentStatus] || [];
-        if (!allowed.includes(targetStatus)) {
+        if (!isCompletedSuggestionUpdate && !allowed.includes(targetStatus)) {
           throw new BadRequestException(
             `Invalid status transition from "${currentStatus}" to "${targetStatus}". Allowed: ${allowed.join(', ')}`,
           );
         }
 
         fb.status = targetStatus;
-        if (dto.notes) {
-          fb.notes = `${fb.notes || ''} | Status (${targetStatus}): ${dto.notes}`;
+        const noteSegments: string[] = [];
+        if (dto.notes?.trim() && !(dto.suggestionNotes?.trim() && dto.notes.trim().startsWith('GurujiSuggestion:'))) {
+          noteSegments.push(`Status (${targetStatus}): ${dto.notes.trim().replace(/\|/g, '•')}`);
+        }
+        if (dto.suggestionNotes?.trim()) {
+          noteSegments.push(
+            `GurujiSuggestion: ${dto.suggestionNotes.trim().replace(/\|/g, '•').replace(/\r?\n+/g, ' ;; ')}`,
+          );
+        }
+        if (dto.recommendedMantra?.trim()) {
+          noteSegments.push(
+            `RecommendedMantra: ${dto.recommendedMantra.trim().replace(/\|/g, '•').replace(/\r?\n+/g, ' ;; ')}`,
+          );
+        }
+        if (noteSegments.length > 0) {
+          const cleanedBase = (fb.notes || '')
+            .split('|')
+            .map((s: string) => s.trim())
+            .filter(
+              (s: string) =>
+                s &&
+                !(dto.suggestionNotes?.trim() && /^GurujiSuggestion:/i.test(s)) &&
+                !(dto.recommendedMantra?.trim() && /^RecommendedMantra:/i.test(s)),
+            )
+            .join(' | ');
+          fb.notes = `${cleanedBase ? cleanedBase + ' | ' : ''}${noteSegments.join(' | ')}`;
         }
         this.saveFallbackBookings();
         this.eventsService?.emitBookingChanged({
@@ -2587,15 +2623,20 @@ export class AppointmentsService {
     const currentStatus = booking.status.toUpperCase();
     const targetStatus = dto.status.toUpperCase();
 
-    if (currentStatus === targetStatus) {
+    const isCompletedSuggestionUpdate =
+      currentStatus === 'COMPLETED' &&
+      targetStatus === 'COMPLETED' &&
+      Boolean(dto.suggestionNotes?.trim() || dto.notes?.trim() || dto.recommendedMantra?.trim());
+
+    if (currentStatus === targetStatus && !isCompletedSuggestionUpdate) {
       return {
         message: `Booking is already in ${targetStatus} status.`,
-        booking,
+        booking: this.formatBookingPayload(booking),
       };
     }
 
     // Terminal state checks
-    if (currentStatus === 'COMPLETED') {
+    if (currentStatus === 'COMPLETED' && !isCompletedSuggestionUpdate) {
       throw new BadRequestException('Cannot change status of an already COMPLETED appointment.');
     }
     if (currentStatus === 'CANCELLED') {
@@ -2617,7 +2658,7 @@ export class AppointmentsService {
     };
 
     const allowed = validTransitions[currentStatus] || [];
-    if (!allowed.includes(targetStatus)) {
+    if (!isCompletedSuggestionUpdate && !allowed.includes(targetStatus)) {
       throw new BadRequestException(
         `Invalid status transition from "${currentStatus}" to "${targetStatus}". Allowed: ${allowed.join(', ')}`,
       );
@@ -2659,8 +2700,32 @@ export class AppointmentsService {
       }
     }
 
-    const updatedNotes = dto.notes?.trim()
-      ? `${booking.notes ? booking.notes + ' | ' : ''}Status update (${targetStatus}): ${dto.notes.trim()}`
+    const extraSegments: string[] = [];
+    if (dto.notes?.trim() && !(dto.suggestionNotes?.trim() && dto.notes.trim().startsWith('GurujiSuggestion:'))) {
+      extraSegments.push(`Status update (${targetStatus}): ${dto.notes.trim().replace(/\|/g, '•')}`);
+    }
+    if (dto.suggestionNotes?.trim()) {
+      extraSegments.push(
+        `GurujiSuggestion: ${dto.suggestionNotes.trim().replace(/\|/g, '•').replace(/\r?\n+/g, ' ;; ')}`,
+      );
+    }
+    if (dto.recommendedMantra?.trim()) {
+      extraSegments.push(
+        `RecommendedMantra: ${dto.recommendedMantra.trim().replace(/\|/g, '•').replace(/\r?\n+/g, ' ;; ')}`,
+      );
+    }
+    const cleanedBaseNotes = (booking.notes || '')
+      .split('|')
+      .map((s: string) => s.trim())
+      .filter(
+        (s: string) =>
+          s &&
+          !(dto.suggestionNotes?.trim() && /^GurujiSuggestion:/i.test(s)) &&
+          !(dto.recommendedMantra?.trim() && /^RecommendedMantra:/i.test(s)),
+      )
+      .join(' | ');
+    const updatedNotes = extraSegments.length > 0
+      ? `${cleanedBaseNotes ? cleanedBaseNotes + ' | ' : ''}${extraSegments.join(' | ')}`
       : booking.notes;
 
     const updatedBooking = await this.prisma.booking.update({

@@ -179,7 +179,7 @@ export const ProductCertificationSection: React.FC<ProductCertificationSectionPr
           </div>
 
           {/* Card 2: Varanasi Prana Pratishtha Consecration */}
-          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs hover:border-amber-300 transition-all flex items-start gap-3.5">
+          <div className="p-4 rounded-2xl bg-white border border-stone-200 shadow-2xs hover:border-stone-300 hover:bg-[#FAF5F7]/60 hover:-translate-y-0.5 transition-all flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
               <span className="text-lg">🔥</span>
             </div>

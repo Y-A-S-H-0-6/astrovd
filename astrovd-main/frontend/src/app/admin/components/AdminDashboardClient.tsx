@@ -1014,12 +1014,10 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
 
       if (tabParam) {
         if (tabParam === 'pooja' || tabParam === 'meeting' || tabParam === 'availability' || tabParam === 'upcoming-meetings') {
-          router.replace('/admin/upcoming-meetings');
-          return;
+          tabParam = 'upcoming-meetings';
         }
         if (tabParam === 'slots' || tabParam === 'slot-management') {
-          router.replace('/admin/slot-management');
-          return;
+          tabParam = 'slot-management';
         }
         if (tabParam === 'appointments' || tabParam === 'consultations') tabParam = 'bookings';
         if (tabParam === 'seekers') {
@@ -1034,14 +1032,14 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
         }
 
         const validTabs: AdminTabKey[] = [
-          'overview', 'users', 'services', 'products', 'bookings', 'orders', 'blogs', 'gallery', 'reviews'
+          'overview', 'users', 'services', 'products', 'bookings', 'orders', 'upcoming-meetings', 'slot-management', 'blogs', 'gallery', 'reviews'
         ];
         if (validTabs.includes(tabParam as AdminTabKey)) {
           setAdminTab(tabParam as AdminTabKey);
           const url = new URL(window.location.href);
           if (url.searchParams.get('tab') !== tabParam) {
             url.searchParams.set('tab', tabParam);
-            window.history.replaceState(null, '', url.toString());
+            window.history.replaceState(window.history.state, '', url.toString());
           }
         }
       }
@@ -1052,24 +1050,45 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
     const handleAdminTabChange = (e: Event) => {
       const targetTab = (e as CustomEvent<string>).detail;
       if (!targetTab) return;
+      let resolved: AdminTabKey = targetTab as AdminTabKey;
       if (targetTab === 'pooja' || targetTab === 'meeting' || targetTab === 'availability' || targetTab === 'upcoming-meetings') {
-        router.push('/admin/upcoming-meetings');
-        return;
+        resolved = 'upcoming-meetings';
+      } else if (targetTab === 'slots' || targetTab === 'slot-management') {
+        resolved = 'slot-management';
       }
-      if (targetTab === 'slots' || targetTab === 'slot-management') {
-        router.push('/admin/slot-management');
-        return;
-      }
-      setAdminTab(targetTab as AdminTabKey);
-      localStorage.setItem('astrovd_admin_active_tab', targetTab);
+      setAdminTab(resolved);
+      localStorage.setItem('astrovd_admin_active_tab', resolved);
       const url = new URL(window.location.href);
-      url.searchParams.set('tab', targetTab);
-      window.history.replaceState(null, '', url.toString());
+      url.pathname = '/admin';
+      url.searchParams.set('tab', resolved);
+      window.history.replaceState(window.history.state, '', url.toString());
+    };
+
+    const syncAdminTabFromPopstate = () => {
+      try {
+        const search = new URLSearchParams(window.location.search);
+        let tabParam = search.get('tab');
+        if (!tabParam) {
+          if (window.location.pathname === '/admin/upcoming-meetings') tabParam = 'upcoming-meetings';
+          else if (window.location.pathname === '/admin/slot-management') tabParam = 'slot-management';
+          else return;
+        }
+        if (tabParam === 'appointments' || tabParam === 'consultations') tabParam = 'bookings';
+        const validTabs: AdminTabKey[] = [
+          'overview', 'users', 'services', 'products', 'bookings', 'orders', 'upcoming-meetings', 'slot-management', 'blogs', 'gallery', 'reviews'
+        ];
+        if (validTabs.includes(tabParam as AdminTabKey)) {
+          setAdminTab(tabParam as AdminTabKey);
+          localStorage.setItem('astrovd_admin_active_tab', tabParam);
+        }
+      } catch {}
     };
 
     window.addEventListener('astro-admin-tab-change', handleAdminTabChange);
+    window.addEventListener('popstate', syncAdminTabFromPopstate);
     return () => {
       window.removeEventListener('astro-admin-tab-change', handleAdminTabChange);
+      window.removeEventListener('popstate', syncAdminTabFromPopstate);
     };
   }, []);
 
@@ -1468,7 +1487,10 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
   };
 
   // Handle booking status update
-  const handleTransitionStatus = async (targetStatus: string) => {
+  const handleTransitionStatus = async (
+    targetStatus: string,
+    extras?: { suggestionNotes?: string; recommendedMantra?: string },
+  ) => {
     if (!activeBooking) return;
     const token = getAuthToken();
     if (!token) return;
@@ -1477,11 +1499,14 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
     setStatusError(null);
 
     const defaultUnavailableNote = 'Dr. Pandit Vishal Dubey is unavailable for this meeting slot due to emergency temple rituals or prior sacred commitments. Please reschedule your consultation for another suitable slot.';
-    const effectiveNote = statusNotes.trim() || (
-      targetStatus === 'CANCELLED' || targetStatus === 'REJECTED'
+    const formattedSuggestionFallback = extras?.suggestionNotes?.trim()
+      ? `GurujiSuggestion: ${extras.suggestionNotes.trim().replace(/\|/g, '•').replace(/\r?\n+/g, ' ;; ')}`
+      : undefined;
+    const effectiveNote =
+      statusNotes.trim() ||
+      (targetStatus === 'CANCELLED' || targetStatus === 'REJECTED'
         ? defaultUnavailableNote
-        : undefined
-    );
+        : formattedSuggestionFallback);
 
     try {
       const res = await fetch(`${backendUrl}/api/admin/bookings/${activeBooking.id}/status`, {
@@ -1493,6 +1518,8 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
         body: JSON.stringify({
           status: targetStatus,
           notes: effectiveNote,
+          suggestionNotes: extras?.suggestionNotes?.trim() || undefined,
+          recommendedMantra: extras?.recommendedMantra?.trim() || undefined,
         }),
       });
 
@@ -2164,10 +2191,28 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
     }
   }, [adminTab, availabilityDate, isAdmin]);
 
+  const normalizeAndValidateSlotTime = (raw: string): string | null => {
+    const clean = (raw || '').trim().toUpperCase();
+    const match = clean.match(/^(0?[1-9]|1[0-2]):([0-5]\d)\s*(AM|PM)$/);
+    if (!match) return null;
+    return `${match[1].padStart(2, '0')}:${match[2]} ${match[3]}`;
+  };
+
   const handleCreateSlot = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = getAuthToken() || (typeof window !== 'undefined' ? localStorage.getItem('astro_token') : null);
     if (!token) return;
+
+    const validTime = normalizeAndValidateSlotTime(newSlotTime);
+    if (!validTime) {
+      setCreateSlotError('Please select a valid 12-hour time (e.g. 06:30 PM).');
+      return;
+    }
+    const safeDuration = Number(newSlotDuration) || 45;
+    if (safeDuration < 10 || safeDuration > 180) {
+      setCreateSlotError('Duration must be between 10 and 180 minutes.');
+      return;
+    }
 
     setCreateSlotLoading(true);
     setCreateSlotError(null);
@@ -2181,8 +2226,8 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
         },
         body: JSON.stringify({
           date: availabilityDate,
-          startTime: newSlotTime.trim(),
-          durationMinutes: Number(newSlotDuration) || 45,
+          startTime: validTime,
+          durationMinutes: safeDuration,
           isPublished: newSlotPublished,
           notes: newSlotNotes.trim() || undefined,
         }),
@@ -2230,6 +2275,17 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
     const token = getAuthToken() || (typeof window !== 'undefined' ? localStorage.getItem('astro_token') : null);
     if (!token) return;
 
+    const validTime = normalizeAndValidateSlotTime(configStartTime || '10:00 AM');
+    if (!validTime) {
+      setConfigSlotsError('Please select a valid start time (e.g. 10:00 AM or 06:30 PM).');
+      return;
+    }
+    const safeDuration = Number(configSlotDuration);
+    if (!Number.isFinite(safeDuration) || safeDuration < 10 || safeDuration > 180) {
+      setConfigSlotsError('Slot duration must be between 10 and 180 minutes.');
+      return;
+    }
+
     setConfigSlotsLoading(true);
     setConfigSlotsError(null);
 
@@ -2242,8 +2298,8 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
         },
         body: JSON.stringify({
           slotCount: Number(configSlotCount),
-          durationMinutes: Number(configSlotDuration),
-          startTime: configStartTime.trim() || '10:00 AM',
+          durationMinutes: safeDuration,
+          startTime: validTime,
           gapMinutes: Number(configGapMinutes),
         }),
       });
@@ -2334,6 +2390,17 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
     const token = getAuthToken() || (typeof window !== 'undefined' ? localStorage.getItem('astro_token') : null);
     if (!token) return;
 
+    const validTime = normalizeAndValidateSlotTime(editSlotTime);
+    if (!validTime) {
+      setEditSlotError('Please select a valid 12-hour time (e.g. 06:30 PM).');
+      return;
+    }
+    const safeDuration = Number(editSlotDuration);
+    if (!Number.isFinite(safeDuration) || safeDuration < 10 || safeDuration > 180) {
+      setEditSlotError('Duration must be between 10 and 180 minutes.');
+      return;
+    }
+
     setEditSlotLoading(true);
     setEditSlotError(null);
 
@@ -2345,8 +2412,8 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          startTime: editSlotTime.trim(),
-          durationMinutes: Number(editSlotDuration),
+          startTime: validTime,
+          durationMinutes: safeDuration,
           isPublished: editSlotPublished,
           notes: editSlotNotes.trim() || undefined,
           date: slotToEdit.date || availabilityDate,
@@ -2598,21 +2665,11 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
     let resolvedTab: AdminTabKey | null = null;
 
     if (tabKey === 'upcoming-meetings' || tabKey === 'pooja' || tabKey === 'availability' || tabKey === 'meeting') {
-      if (typeof window !== 'undefined' && window.location.pathname !== '/admin/upcoming-meetings') {
-        localStorage.setItem('astrovd_admin_active_tab', 'upcoming-meetings');
-        router.push('/admin/upcoming-meetings');
-        return;
-      }
       resolvedTab = 'upcoming-meetings';
-      if (availabilityDate) fetchAvailability(availabilityDate);
+      if (availabilityDate && !availabilityData) fetchAvailability(availabilityDate);
     } else if (tabKey === 'slot-management' || tabKey === 'slots') {
-      if (typeof window !== 'undefined' && window.location.pathname !== '/admin/slot-management') {
-        localStorage.setItem('astrovd_admin_active_tab', 'slot-management');
-        router.push('/admin/slot-management');
-        return;
-      }
       resolvedTab = 'slot-management';
-      if (availabilityDate) fetchAvailability(availabilityDate);
+      if (availabilityDate && !availabilityData) fetchAvailability(availabilityDate);
     } else if (tabKey === 'overview' || tabKey === 'dashboard') {
       resolvedTab = 'overview';
     } else if (tabKey === 'seekers') {
@@ -2674,17 +2731,10 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem('astrovd_admin_active_tab', resolvedTab);
-          if (
-            resolvedTab !== 'upcoming-meetings' &&
-            resolvedTab !== 'slot-management' &&
-            window.location.pathname !== '/admin'
-          ) {
-            router.push(`/admin?tab=${encodeURIComponent(resolvedTab)}`);
-            return;
-          }
           const url = new URL(window.location.href);
+          url.pathname = '/admin';
           url.searchParams.set('tab', resolvedTab);
-          window.history.replaceState(null, '', url.toString());
+          window.history.replaceState(window.history.state, '', url.toString());
         } catch (e) {}
       }
     }
@@ -2772,10 +2822,10 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
             <aside
               data-lenis-prevent="true"
               onWheel={(e) => e.stopPropagation()}
-              className="font-admin hidden md:flex w-64 bg-[#FFFDF9] text-stone-700 flex-col shrink-0 border-r border-[#E7D8C4] select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
+              className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] hidden md:flex w-64 bg-white text-[#2C2420] flex-col shrink-0 border-r border-[#EAE4DC] select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
             >
-              {/* Top Logo Container - Exact h-16 & border-[#E7D8C4] to align seamlessly with Top Navigation Bar */}
-              <div className="h-16 px-5 sm:px-6 border-b border-[#E7D8C4] flex items-center justify-between shrink-0 bg-[#FFFDF9]">
+              {/* Top Logo Container - Exact h-16 & border-[#EAE4DC] to align seamlessly with Top Navigation Bar */}
+              <div className="h-16 px-5 sm:px-6 border-b border-[#EAE4DC] flex items-center justify-between shrink-0 bg-white">
                 <Link
                   href="/"
                   title="Return to AstroVD Homepage"
@@ -2789,13 +2839,13 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                     priority
                     className="h-7.5 w-auto object-contain group-hover:opacity-95 transition-all"
                   />
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#FAF0EB] text-[#C65A32] border border-[#F5DDD2]">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F6F3EE] text-[#5B0D15] border border-[#E5DDD3]">
                     Admin
                   </span>
                 </Link>
               </div>
 
-              {/* Nav Groups Container - fully scrollable with exact spacing matching reference image */}
+              {/* Nav Groups Container */}
               <div
                 data-lenis-prevent="true"
                 onWheel={(e) => e.stopPropagation()}
@@ -2806,46 +2856,46 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                   <button
                     type="button"
                     onClick={() => handleSidebarTabClick('overview')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       adminTab === 'overview'
-                        ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <Home className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'overview' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                    <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'overview' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                     <span>Dashboard</span>
                   </button>
                 </div>
 
                 {/* Group 1: MEETINGS */}
                 <div>
-                  <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                  <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                     Meetings
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('upcoming-meetings')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'upcoming-meetings'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <Video className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'upcoming-meetings' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <Video className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'upcoming-meetings' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Upcoming Meetings</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('slot-management')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'slot-management'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <Clock className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'slot-management' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <Clock className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'slot-management' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Slot Management</span>
                     </button>
                   </div>
@@ -2853,59 +2903,59 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
 
                 {/* Group 2: OPERATIONS */}
                 <div>
-                  <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                  <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                     Operations
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('appointments')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'bookings'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <Calendar className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'bookings' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'bookings' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Bookings</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('orders')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'orders'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <Package className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'orders' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'orders' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Orders</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('services')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'services'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <Sparkles className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'services' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <Sparkles className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'services' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Services</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('products')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'products'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <ShoppingBag className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'products' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <ShoppingBag className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'products' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Products</span>
                     </button>
                   </div>
@@ -2913,20 +2963,20 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
 
                 {/* Group 3: ACCOUNTS & ROLES */}
                 <div>
-                  <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                  <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                     Accounts &amp; Roles
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('pandits')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'users'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <Users className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'users' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <Users className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'users' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Astrologers</span>
                     </button>
                   </div>
@@ -2934,33 +2984,33 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
 
                 {/* Group 4: CONTENT */}
                 <div>
-                  <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                  <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                     Content
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('blogs')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'blogs'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <FileText className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'blogs' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <FileText className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'blogs' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Blogs</span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('gallery')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'gallery'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <ImageIcon className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'gallery' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <ImageIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'gallery' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Gallery</span>
                     </button>
                   </div>
@@ -2968,50 +3018,40 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
 
                 {/* Group 5: COMMUNICATION */}
                 <div>
-                  <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                  <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                     Communication
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('reviews')}
-                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                      className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                         adminTab === 'reviews'
-                          ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                          : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                          ? 'bg-[#5B0D15] text-white shadow-sm'
+                          : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                       }`}
                     >
-                      <Star className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${adminTab === 'reviews' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                      <Star className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${adminTab === 'reviews' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                       <span>Reviews &amp; Ratings</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Group 6: SETTINGS */}
+                {/* Group 6: PROFILE */}
                 <div>
-                  <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
-                    Settings
+                  <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
+                    Profile
                   </div>
-                  <div className="space-y-0.5">
+                  <div className="space-y-1">
                     <button
                       type="button"
                       onClick={() => handleSidebarTabClick('settings')}
-                      className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium text-stone-700 hover:text-stone-950 hover:bg-stone-50/80 transition-all cursor-pointer"
+                      className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE] transition-all cursor-pointer"
                     >
-                      <Settings className="w-[19px] h-[19px] stroke-[1.75] text-stone-400 shrink-0" />
-                      <span>Settings</span>
+                      <UserIcon className="w-[18px] h-[18px] stroke-[1.85] text-[#8A7C75] shrink-0" />
+                      <span>Profile</span>
                     </button>
                   </div>
-                </div>
-
-                <div className="pt-2 border-t border-[#E7D8C4]">
-                  <Link
-                    href="/"
-                    className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-semibold text-[#7A1F3D] bg-[#FFF3DF]/70 hover:bg-[#FFF3DF] transition-all"
-                  >
-                    <ArrowLeft className="w-[19px] h-[19px] stroke-[1.75] text-[#7A1F3D] shrink-0" />
-                    <span>Back to Home</span>
-                  </Link>
                 </div>
 
                 {/* Subtle bottom note inside scroll container */}
@@ -3283,10 +3323,10 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                       </div>
                     </div>
 
-                    {/* Group 6: SETTINGS */}
+                    {/* Group 6: PROFILE */}
                     <div>
                       <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
-                        Settings
+                        Profile
                       </div>
                       <div className="space-y-0.5">
                         <button
@@ -3297,8 +3337,8 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                           }}
                           className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium text-stone-700 hover:text-stone-950 hover:bg-stone-50/80 transition-all cursor-pointer"
                         >
-                          <Settings className="w-[19px] h-[19px] stroke-[1.75] text-stone-400 shrink-0" />
-                          <span>Settings</span>
+                          <UserIcon className="w-[19px] h-[19px] stroke-[1.75] text-stone-400 shrink-0" />
+                          <span>Profile</span>
                         </button>
                       </div>
                     </div>
@@ -3308,9 +3348,9 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
             )}
 
             {/* ===================== MAIN VIEW AREA ===================== */}
-            <div className={`font-admin flex-1 ${isFullPageEditorOpen ? 'md:pl-0' : 'md:pl-64'} flex flex-col min-w-0 bg-[#F8F9FA] min-h-screen w-full`}>
-              {/* Top Navigation Bar - Exact h-16 & border-[#E7D8C4] to align seamlessly with Top Logo Container */}
-              <header className="h-16 px-6 sm:px-8 bg-[#FFFDF9] border-b border-[#E7D8C4] flex items-center justify-between gap-4 sticky top-0 z-20">
+            <div className={`font-['Plus_Jakarta_Sans',system-ui,sans-serif] flex-1 ${isFullPageEditorOpen ? 'md:pl-0' : 'md:pl-64'} flex flex-col min-w-0 bg-[#F6F3EE] min-h-screen w-full`}>
+              {/* Top Navigation Bar - Exact h-16 & border-[#EAE4DC] to align seamlessly with Top Logo Container */}
+              <header className="h-16 px-6 sm:px-8 bg-white/95 backdrop-blur-md border-b border-[#EAE4DC] flex items-center justify-between gap-4 sticky top-0 z-20">
                 <div className="flex items-center gap-2.5 shrink-0">
                   <button
                     type="button"
@@ -3339,9 +3379,9 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                   </Link>
                   <Link
                     href="/"
-                    className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFF3DF] hover:bg-[#7A1F3D] text-[#7A1F3D] hover:text-white border border-[#7A1F3D]/20 text-xs font-semibold transition-colors shrink-0"
+                    className="group hidden md:inline-flex h-8.5 items-center gap-1.5 px-3.5 rounded-full bg-[#5B0D15] hover:bg-[#3D0810] text-white text-xs font-semibold tracking-normal shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 shrink-0"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#F3C969] group-hover:-translate-x-0.5 transition-transform" />
                     <span>Back to Home</span>
                   </Link>
                 </div>

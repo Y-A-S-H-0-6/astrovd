@@ -35,8 +35,8 @@ export default function ContactPage() {
           "Reach out to Dr. Pandit Vishal Dubey's spiritual desks in Varanasi, Indore, New Delhi, and Dubai for astrology consultations, yagyas, and appointments.",
           'वाराणसी, इंदौर, नई दिल्ली एवं दुबई स्थित डॉ. पंडित विशाल दुबे जी के आध्यात्मिक केंद्रों से परामर्श, यज्ञ एवं अपॉइंटमेंट हेतु संपर्क करें।'
         )}
-        imageDesktop="/gallery/gallery_hero_panoramic_hd.png"
-        theme="dark"
+        imageDesktop="/images/contact-hero-banner.webp"
+        theme="light"
       />
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-12 py-8 sm:py-14 space-y-12">

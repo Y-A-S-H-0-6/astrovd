@@ -13,17 +13,125 @@ import {
   Trash2,
 } from 'lucide-react';
 
-function splitTimeAndPeriod(timeStr: string) {
-  const clean = (timeStr || '').trim();
-  const match = clean.match(/^(\d{1,2}(?::\d{0,2})?)(?:\s*(AM|PM))?$/i);
-  if (match) {
-    const time = match[1] || '';
-    const period = (match[2] || (clean.toUpperCase().includes('PM') ? 'PM' : 'AM')).toUpperCase() as 'AM' | 'PM';
-    return { time, period };
-  }
-  const isPM = clean.toUpperCase().includes('PM');
-  const time = clean.replace(/AM|PM/gi, '').trim();
-  return { time, period: (isPM ? 'PM' : 'AM') as 'AM' | 'PM' };
+const HOUR_OPTIONS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+const MINUTE_OPTIONS = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+const DURATION_OPTIONS = [15, 30, 45, 60, 90, 120];
+
+function parseTimeParts(timeStr: string): { hour: string; minute: string; period: 'AM' | 'PM' } {
+  const clean = (timeStr || '').trim().toUpperCase();
+  const period: 'AM' | 'PM' = clean.includes('PM') ? 'PM' : 'AM';
+  const match = clean.match(/(\d{1,2})(?::(\d{1,2}))?/);
+  let hourNum = match ? parseInt(match[1], 10) : 10;
+  let minNum = match && match[2] !== undefined ? parseInt(match[2], 10) : 0;
+
+  if (Number.isNaN(hourNum) || hourNum < 1 || hourNum > 12) hourNum = 10;
+  if (Number.isNaN(minNum) || minNum < 0 || minNum > 59) minNum = 0;
+
+  return {
+    hour: String(hourNum).padStart(2, '0'),
+    minute: String(minNum).padStart(2, '0'),
+    period,
+  };
+}
+
+function formatSlotTime(hour: string, minute: string, period: 'AM' | 'PM') {
+  return `${hour}:${minute} ${period}`;
+}
+
+function TimePickerField({
+  value,
+  onChange,
+  disabled = false,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  disabled?: boolean;
+}) {
+  const { hour, minute, period } = parseTimeParts(value);
+  const minuteList = MINUTE_OPTIONS.includes(minute)
+    ? MINUTE_OPTIONS
+    : [...MINUTE_OPTIONS, minute].sort();
+
+  const selectCls =
+    'px-3 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 disabled:bg-[#EFECE6] disabled:text-[#5E524C] text-xs font-semibold text-[#1C1513] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15] cursor-pointer disabled:cursor-not-allowed';
+
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 flex-1">
+        <select
+          aria-label="Hour"
+          disabled={disabled}
+          value={hour}
+          onChange={(e) => onChange(formatSlotTime(e.target.value, minute, period))}
+          className={`flex-1 ${selectCls}`}
+        >
+          {HOUR_OPTIONS.map((h) => (
+            <option key={h} value={h}>
+              {h}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs font-bold text-[#5E524C]">:</span>
+        <select
+          aria-label="Minute"
+          disabled={disabled}
+          value={minute}
+          onChange={(e) => onChange(formatSlotTime(hour, e.target.value, period))}
+          className={`flex-1 ${selectCls}`}
+        >
+          {minuteList.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="flex rounded-xl bg-[#FAF7F2] p-1 border border-[#DDD4C8] shrink-0">
+        {(['AM', 'PM'] as const).map((p) => (
+          <button
+            key={p}
+            type="button"
+            disabled={disabled}
+            onClick={() => onChange(formatSlotTime(hour, minute, p))}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+              period === p
+                ? 'bg-[#5B0D15] text-white shadow-xs'
+                : 'text-[#5E524C] hover:text-[#1C1513]'
+            }`}
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DurationSelectField({
+  value,
+  onChange,
+}: {
+  value: number;
+  onChange: (next: number) => void;
+}) {
+  const safeVal = Number.isFinite(value) && value >= 10 && value <= 180 ? value : 45;
+  const options = DURATION_OPTIONS.includes(safeVal)
+    ? DURATION_OPTIONS
+    : [...DURATION_OPTIONS, safeVal].sort((a, b) => a - b);
+
+  return (
+    <select
+      value={safeVal}
+      onChange={(e) => onChange(Number(e.target.value))}
+      className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 text-xs font-semibold text-[#1C1513] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15] cursor-pointer"
+    >
+      {options.map((mins) => (
+        <option key={mins} value={mins}>
+          {mins} mins
+        </option>
+      ))}
+    </select>
+  );
 }
 
 interface AvailabilityModalsProps {
@@ -221,15 +329,17 @@ export default function AvailabilityModals({
           onWheel={(e) => e.stopPropagation()}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto overscroll-contain modal-backdrop-contain animate-fadeIn"
         >
-          <div className="relative w-full max-w-md rounded-3xl bg-[#FFFDF9] border border-amber-300 shadow-2xl overflow-hidden text-[#3B1E22] modal-scroll-container">
-            <div className="px-6 py-4 bg-gradient-to-r from-[#5B0D15] via-[#7B121C] to-[#3B1E22] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Plus className="w-5 h-5 text-amber-300" />
-                <h3 className="font-serif font-bold text-lg text-amber-100">Create Consultation Slot</h3>
+          <div className="relative w-full max-w-md rounded-2xl bg-white border border-[#E8E1D7] shadow-2xl overflow-hidden text-[#1C1513] modal-scroll-container font-['Plus_Jakarta_Sans',system-ui,sans-serif]">
+            <div className="px-6 py-4 bg-gradient-to-r from-[#3D0810] via-[#5B0D15] to-[#2B050B] text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Plus className="w-4 h-4 text-[#F3C969]" />
+                <h3 className="font-['Playfair_Display',Georgia,serif] font-semibold text-lg text-white">
+                  Create Custom Slot
+                </h3>
               </div>
               <button
                 onClick={() => setCreateSlotModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -237,129 +347,78 @@ export default function AvailabilityModals({
 
             <form onSubmit={handleCreateSlot} className="p-6 space-y-4">
               {createSlotError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[#5B0D15]" />
                   <span>{createSlotError}</span>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Selected Date:
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Selected Date
                 </label>
                 <input
                   type="date"
                   disabled
                   value={availabilityDate}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-stone-100 text-stone-600 text-xs font-bold"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#EFECE6] text-[#5E524C] text-xs font-semibold"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Start Time:
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Start Time
                 </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    required
-                    value={splitTimeAndPeriod(newSlotTime).time}
-                    onChange={(e) => {
-                      const curPeriod = splitTimeAndPeriod(newSlotTime).period;
-                      const val = e.target.value.replace(/AM|PM/gi, '').trim();
-                      setNewSlotTime(`${val} ${curPeriod}`.trim());
-                    }}
-                    placeholder="10:00"
-                    className="flex-1 px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
-                  />
-                  <div className="flex rounded-xl bg-stone-100 p-1 border border-stone-200 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const curTime = splitTimeAndPeriod(newSlotTime).time || '10:00';
-                        setNewSlotTime(`${curTime} AM`);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        splitTimeAndPeriod(newSlotTime).period === 'AM'
-                          ? 'bg-[#5B0D15] text-amber-100 shadow-xs'
-                          : 'text-stone-600 hover:text-stone-900'
-                      }`}
-                    >
-                      AM
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const curTime = splitTimeAndPeriod(newSlotTime).time || '10:00';
-                        setNewSlotTime(`${curTime} PM`);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        splitTimeAndPeriod(newSlotTime).period === 'PM'
-                          ? 'bg-[#5B0D15] text-amber-100 shadow-xs'
-                          : 'text-stone-600 hover:text-stone-900'
-                      }`}
-                    >
-                      PM
-                    </button>
-                  </div>
-                </div>
+                <TimePickerField value={newSlotTime} onChange={setNewSlotTime} />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Duration (Minutes):
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Duration (Minutes)
                 </label>
-                <input
-                  type="number"
-                  min={10}
-                  max={240}
-                  required
-                  value={newSlotDuration}
-                  onChange={(e) => setNewSlotDuration(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
-                />
+                <DurationSelectField value={newSlotDuration} onChange={setNewSlotDuration} />
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex items-center gap-2.5 pt-0.5">
                 <input
                   type="checkbox"
                   id="newSlotPublished"
                   checked={newSlotPublished}
                   onChange={(e) => setNewSlotPublished(e.target.checked)}
-                  className="rounded text-[#5B0D15] focus:ring-[#5B0D15]"
+                  className="rounded accent-[#5B0D15] focus:ring-[#5B0D15]"
                 />
-                <label htmlFor="newSlotPublished" className="text-xs font-semibold text-stone-700 cursor-pointer">
-                  Publish immediately (visible on /appointment)
+                <label htmlFor="newSlotPublished" className="text-xs font-medium text-[#1C1513] cursor-pointer">
+                  Publish immediately (visible for booking)
                 </label>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Admin Notes (Optional remarks for this slot):
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Admin Notes <span className="font-normal text-[#786D67]">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={newSlotNotes}
                   onChange={(e) => setNewSlotNotes(e.target.value)}
-                  placeholder="e.g. Morning Brahma Muhurta sacred consultation"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
+                  placeholder="e.g. Morning consultation slot"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 text-xs font-medium text-[#1C1513] placeholder:text-[#8A7C75] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15]"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-stone-100">
+              <div className="pt-3 flex justify-end gap-2.5 border-t border-[#EFEAE2]">
                 <button
                   type="button"
                   onClick={() => setCreateSlotModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#DDD4C8] bg-white hover:bg-[#FAF7F2] text-[#5E524C] text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createSlotLoading}
-                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-amber-100 text-xs font-bold shadow transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  {createSlotLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                  {createSlotLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5 text-[#F3C969]" />}
                   <span>Create Slot</span>
                 </button>
               </div>
@@ -375,18 +434,20 @@ export default function AvailabilityModals({
           onWheel={(e) => e.stopPropagation()}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto overscroll-contain modal-backdrop-contain animate-fadeIn"
         >
-          <div className="relative w-full max-w-md rounded-3xl bg-[#FFFDF9] border border-amber-300 shadow-2xl overflow-hidden text-[#3B1E22] modal-scroll-container">
-            <div className="px-6 py-4 bg-gradient-to-r from-[#5B0D15] via-[#7B121C] to-[#3B1E22] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Edit3 className="w-5 h-5 text-amber-300" />
-                <h3 className="font-serif font-bold text-lg text-amber-100">Edit Consultation Slot</h3>
+          <div className="relative w-full max-w-md rounded-2xl bg-white border border-[#E8E1D7] shadow-2xl overflow-hidden text-[#1C1513] modal-scroll-container font-['Plus_Jakarta_Sans',system-ui,sans-serif]">
+            <div className="px-6 py-4 bg-gradient-to-r from-[#3D0810] via-[#5B0D15] to-[#2B050B] text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Edit3 className="w-4 h-4 text-[#F3C969]" />
+                <h3 className="font-['Playfair_Display',Georgia,serif] font-semibold text-lg text-white">
+                  Edit Consultation Slot
+                </h3>
               </div>
               <button
                 onClick={() => {
                   setEditSlotModalOpen(false);
                   setSlotToEdit(null);
                 }}
-                className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -394,129 +455,79 @@ export default function AvailabilityModals({
 
             <form onSubmit={handleUpdateSlot} className="p-6 space-y-4">
               {editSlotError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[#5B0D15]" />
                   <span>{editSlotError}</span>
                 </div>
               )}
 
               {slotToEdit.isBooked && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-[11px] leading-relaxed">
-                  ⚠️ <strong>Active booking confirmed:</strong> Start time is locked to preserve the confirmed customer appointment. You may still adjust duration, notes, or toggle visibility.
+                <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs leading-relaxed">
+                  <strong>Active booking confirmed:</strong> Start time is locked to preserve the customer appointment. You can still update duration, notes, or visibility.
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Start Time:
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Start Time
                 </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    required
-                    disabled={slotToEdit.isBooked}
-                    value={splitTimeAndPeriod(editSlotTime).time}
-                    onChange={(e) => {
-                      const curPeriod = splitTimeAndPeriod(editSlotTime).period;
-                      const val = e.target.value.replace(/AM|PM/gi, '').trim();
-                      setEditSlotTime(`${val} ${curPeriod}`.trim());
-                    }}
-                    placeholder="10:00"
-                    className="flex-1 px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] disabled:bg-stone-100 disabled:text-stone-500 text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
-                  />
-                  <div className="flex rounded-xl bg-stone-100 p-1 border border-stone-200 shrink-0">
-                    <button
-                      type="button"
-                      disabled={slotToEdit.isBooked}
-                      onClick={() => {
-                        const curTime = splitTimeAndPeriod(editSlotTime).time || '10:00';
-                        setEditSlotTime(`${curTime} AM`);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                        splitTimeAndPeriod(editSlotTime).period === 'AM'
-                          ? 'bg-[#5B0D15] text-amber-100 shadow-xs'
-                          : 'text-stone-600 hover:text-stone-900'
-                      }`}
-                    >
-                      AM
-                    </button>
-                    <button
-                      type="button"
-                      disabled={slotToEdit.isBooked}
-                      onClick={() => {
-                        const curTime = splitTimeAndPeriod(editSlotTime).time || '10:00';
-                        setEditSlotTime(`${curTime} PM`);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                        splitTimeAndPeriod(editSlotTime).period === 'PM'
-                          ? 'bg-[#5B0D15] text-amber-100 shadow-xs'
-                          : 'text-stone-600 hover:text-stone-900'
-                      }`}
-                    >
-                      PM
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Duration (Minutes):
-                </label>
-                <input
-                  type="number"
-                  min={10}
-                  max={240}
-                  required
-                  value={editSlotDuration}
-                  onChange={(e) => setEditSlotDuration(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
+                <TimePickerField
+                  value={editSlotTime}
+                  onChange={setEditSlotTime}
+                  disabled={slotToEdit.isBooked}
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-1">
+              <div>
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Duration (Minutes)
+                </label>
+                <DurationSelectField value={editSlotDuration} onChange={setEditSlotDuration} />
+              </div>
+
+              <div className="flex items-center gap-2.5 pt-0.5">
                 <input
                   type="checkbox"
                   id="editSlotPublished"
                   checked={editSlotPublished}
                   onChange={(e) => setEditSlotPublished(e.target.checked)}
-                  className="rounded text-[#5B0D15] focus:ring-[#5B0D15]"
+                  className="rounded accent-[#5B0D15] focus:ring-[#5B0D15]"
                 />
-                <label htmlFor="editSlotPublished" className="text-xs font-semibold text-stone-700 cursor-pointer">
-                  Published (visible on /appointment)
+                <label htmlFor="editSlotPublished" className="text-xs font-medium text-[#1C1513] cursor-pointer">
+                  Published (visible for booking)
                 </label>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Admin Notes:
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Admin Notes <span className="font-normal text-[#786D67]">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={editSlotNotes}
                   onChange={(e) => setEditSlotNotes(e.target.value)}
                   placeholder="Remarks or instructions"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 text-xs font-medium text-[#1C1513] placeholder:text-[#8A7C75] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15]"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-stone-100">
+              <div className="pt-3 flex justify-end gap-2.5 border-t border-[#EFEAE2]">
                 <button
                   type="button"
                   onClick={() => {
                     setEditSlotModalOpen(false);
                     setSlotToEdit(null);
                   }}
-                  className="px-4 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#DDD4C8] bg-white hover:bg-[#FAF7F2] text-[#5E524C] text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={editSlotLoading}
-                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-amber-100 text-xs font-bold shadow transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  {editSlotLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                  {editSlotLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C969]" />}
                   <span>Save Changes</span>
                 </button>
               </div>
@@ -532,53 +543,54 @@ export default function AvailabilityModals({
           onWheel={(e) => e.stopPropagation()}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto overscroll-contain modal-backdrop-contain animate-fadeIn"
         >
-          <div className="relative w-full max-w-md rounded-3xl bg-[#FFFDF9] border border-rose-300 shadow-2xl overflow-hidden text-[#3B1E22] modal-scroll-container">
-            <div className="px-6 py-4 bg-gradient-to-r from-rose-800 via-rose-900 to-[#3B1E22] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Ban className="w-5 h-5 text-rose-300" />
-                <h3 className="font-serif font-bold text-lg text-white">Block Sanctuary Date</h3>
+          <div className="relative w-full max-w-md rounded-2xl bg-white border border-[#E8E1D7] shadow-2xl overflow-hidden text-[#1C1513] modal-scroll-container font-['Plus_Jakarta_Sans',system-ui,sans-serif]">
+            <div className="px-6 py-4 bg-gradient-to-r from-[#3D0810] via-[#5B0D15] to-[#2B050B] text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Ban className="w-4 h-4 text-[#F3C969]" />
+                <h3 className="font-['Playfair_Display',Georgia,serif] font-semibold text-lg text-white">
+                  Block Date
+                </h3>
               </div>
               <button
                 onClick={() => setBlockDateModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleBlockDate} className="p-6 space-y-4">
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs leading-relaxed">
-                Blocking <strong>{availabilityDate}</strong> will prevent customers from reserving appointments on this date. Existing bookings remain recorded in the system.
+              <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs leading-relaxed">
+                New consultation bookings will be paused for <strong>{availabilityDate}</strong>. Existing confirmed appointments will remain unaffected.
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Reason for Blocking (e.g. Festival, Sanctuary Leave, Private Ritual):
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Reason <span className="font-normal text-[#786D67]">(Optional)</span>
                 </label>
                 <input
                   type="text"
-                  required
                   value={blockDateReason}
                   onChange={(e) => setBlockDateReason(e.target.value)}
-                  placeholder="e.g. Diwali Sanctuary Observance & Maha Homa"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  placeholder="e.g. Holiday, Festival, or Personal Leave"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 text-xs font-medium text-[#1C1513] placeholder:text-[#8A7C75] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15]"
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-stone-100">
+              <div className="pt-3 flex justify-end gap-2.5 border-t border-[#EFEAE2]">
                 <button
                   type="button"
                   onClick={() => setBlockDateModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#DDD4C8] bg-white hover:bg-[#FAF7F2] text-[#5E524C] text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={blockDateLoading}
-                  className="px-5 py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold shadow transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  {blockDateLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5" />}
+                  {blockDateLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Ban className="w-3.5 h-3.5 text-[#F3C969]" />}
                   <span>Block Date</span>
                 </button>
               </div>
@@ -772,15 +784,17 @@ export default function AvailabilityModals({
           onWheel={(e) => e.stopPropagation()}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto overscroll-contain modal-backdrop-contain animate-fadeIn"
         >
-          <div className="relative w-full max-w-md rounded-3xl bg-[#FFFDF9] border border-amber-300 shadow-2xl overflow-hidden text-[#3B1E22] modal-scroll-container">
-            <div className="px-6 py-4 bg-gradient-to-r from-[#5B0D15] via-[#7B121C] to-[#3B1E22] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Edit3 className="w-5 h-5 text-amber-300" />
-                <h3 className="font-serif font-bold text-lg text-amber-100">Edit Default Slots</h3>
+          <div className="relative w-full max-w-md rounded-2xl bg-white border border-[#E8E1D7] shadow-2xl overflow-hidden text-[#1C1513] modal-scroll-container font-['Plus_Jakarta_Sans',system-ui,sans-serif]">
+            <div className="px-6 py-4 bg-gradient-to-r from-[#3D0810] via-[#5B0D15] to-[#2B050B] text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Edit3 className="w-4 h-4 text-[#F3C969]" />
+                <h3 className="font-['Playfair_Display',Georgia,serif] font-semibold text-lg text-white">
+                  Edit Default Slots
+                </h3>
               </div>
               <button
                 onClick={() => setConfigureSlotsModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -788,16 +802,16 @@ export default function AvailabilityModals({
 
             <form onSubmit={handleConfigureSlots} className="p-6 space-y-4">
               {configSlotsError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[#5B0D15]" />
                   <span>{configSlotsError}</span>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Number of Slots:
+                  <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                    Number of Slots
                   </label>
                   <input
                     type="number"
@@ -806,78 +820,27 @@ export default function AvailabilityModals({
                     required
                     value={configSlotCount}
                     onChange={(e) => setConfigSlotCount(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 text-xs font-semibold text-[#1C1513] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Slot Duration (Mins):
+                  <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                    Slot Duration (Mins)
                   </label>
-                  <input
-                    type="number"
-                    min={10}
-                    max={240}
-                    required
-                    value={configSlotDuration}
-                    onChange={(e) => setConfigSlotDuration(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
-                  />
+                  <DurationSelectField value={configSlotDuration} onChange={setConfigSlotDuration} />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  First Slot Start Time:
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  First Slot Start Time
                 </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    required
-                    value={splitTimeAndPeriod(configStartTime).time}
-                    onChange={(e) => {
-                      const curPeriod = splitTimeAndPeriod(configStartTime).period;
-                      const val = e.target.value.replace(/AM|PM/gi, '').trim();
-                      setConfigStartTime(`${val} ${curPeriod}`.trim());
-                    }}
-                    placeholder="10:00"
-                    className="flex-1 px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
-                  />
-                  <div className="flex rounded-xl bg-stone-100 p-1 border border-stone-200 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const curTime = splitTimeAndPeriod(configStartTime).time || '10:00';
-                        setConfigStartTime(`${curTime} AM`);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        splitTimeAndPeriod(configStartTime).period === 'AM'
-                          ? 'bg-[#5B0D15] text-amber-100 shadow-xs'
-                          : 'text-stone-600 hover:text-stone-900'
-                      }`}
-                    >
-                      AM
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const curTime = splitTimeAndPeriod(configStartTime).time || '10:00';
-                        setConfigStartTime(`${curTime} PM`);
-                      }}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        splitTimeAndPeriod(configStartTime).period === 'PM'
-                          ? 'bg-[#5B0D15] text-amber-100 shadow-xs'
-                          : 'text-stone-600 hover:text-stone-900'
-                      }`}
-                    >
-                      PM
-                    </button>
-                  </div>
-                </div>
+                <TimePickerField value={configStartTime} onChange={setConfigStartTime} />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Break Between Slots (Minutes):
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Break Between Slots (Minutes)
                 </label>
                 <input
                   type="number"
@@ -886,28 +849,28 @@ export default function AvailabilityModals({
                   required
                   value={configGapMinutes}
                   onChange={(e) => setConfigGapMinutes(Number(e.target.value))}
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 text-xs font-medium text-[#1C1513] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15]"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
-                These settings apply as the default schedule across all dates. Already booked slots are always preserved.
+              <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs leading-relaxed">
+                These settings apply as the default schedule across all dates. Existing booked slots are always preserved.
               </div>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-stone-100">
+              <div className="pt-3 flex justify-end gap-2.5 border-t border-[#EFEAE2]">
                 <button
                   type="button"
                   onClick={() => setConfigureSlotsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#DDD4C8] bg-white hover:bg-[#FAF7F2] text-[#5E524C] text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={configSlotsLoading}
-                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-amber-100 text-xs font-bold shadow transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  {configSlotsLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                  {configSlotsLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C969]" />}
                   <span>Save Slot Settings</span>
                 </button>
               </div>
@@ -923,15 +886,17 @@ export default function AvailabilityModals({
           onWheel={(e) => e.stopPropagation()}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto overscroll-contain modal-backdrop-contain animate-fadeIn"
         >
-          <div className="relative w-full max-w-md rounded-3xl bg-[#FFFDF9] border border-amber-300 shadow-2xl overflow-hidden text-[#3B1E22] modal-scroll-container">
-            <div className="px-6 py-4 bg-gradient-to-r from-[#5B0D15] via-[#7B121C] to-[#3B1E22] text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Ban className="w-5 h-5 text-rose-300" />
-                <h3 className="font-serif font-bold text-lg text-amber-100">Block Weekly Days</h3>
+          <div className="relative w-full max-w-md rounded-2xl bg-white border border-[#E8E1D7] shadow-2xl overflow-hidden text-[#1C1513] modal-scroll-container font-['Plus_Jakarta_Sans',system-ui,sans-serif]">
+            <div className="px-6 py-4 bg-gradient-to-r from-[#3D0810] via-[#5B0D15] to-[#2B050B] text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Ban className="w-4 h-4 text-[#F3C969]" />
+                <h3 className="font-['Playfair_Display',Georgia,serif] font-semibold text-lg text-white">
+                  Block Weekly Days
+                </h3>
               </div>
               <button
                 onClick={() => setBlockedWeekdaysModalOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/20 text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-white/15 text-white transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -939,15 +904,19 @@ export default function AvailabilityModals({
 
             <form onSubmit={handleSaveBlockedWeekdays} className="p-6 space-y-4">
               {blockedWeekdaysError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-[#5B0D15]" />
                   <span>{blockedWeekdaysError}</span>
                 </div>
               )}
 
+              <div className="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#E8C9D0] text-[#4A1219] text-xs leading-relaxed">
+                Selected weekdays will be blocked automatically every week across the admin schedule and booking page.
+              </div>
+
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-2">
-                  Select Days to Block Every Week:
+                <label className="block text-xs font-semibold text-[#1C1513] mb-2">
+                  Select Days to Block Every Week
                 </label>
                 <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
                   {[
@@ -969,10 +938,10 @@ export default function AvailabilityModals({
                             prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
                           )
                         }
-                        className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                           isSelected
-                            ? 'bg-rose-600 border-rose-700 text-white shadow-xs'
-                            : 'bg-[#FFFDF9] border-stone-200 text-stone-700 hover:bg-stone-50'
+                            ? 'bg-[#5B0D15] border-[#5B0D15] text-white shadow-xs'
+                            : 'bg-[#FAF7F2]/60 border-[#DDD4C8] text-[#1C1513] hover:bg-[#FAF7F2]'
                         }`}
                       >
                         {label}
@@ -983,36 +952,32 @@ export default function AvailabilityModals({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Reason (Optional):
+                <label className="block text-xs font-semibold text-[#1C1513] mb-1.5">
+                  Reason <span className="font-normal text-[#786D67]">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   value={blockedWeekdaysReason}
                   onChange={(e) => setBlockedWeekdaysReason(e.target.value)}
-                  placeholder="e.g. Weekly Sanctuary Off (Every Sunday)"
-                  className="w-full px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs focus:outline-none focus:ring-2 focus:ring-[#5B0D15]"
+                  placeholder="e.g. Weekly Off (Every Sunday)"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD4C8] bg-[#FAF7F2]/60 text-xs font-medium text-[#1C1513] placeholder:text-[#8A7C75] focus:outline-none focus:ring-2 focus:ring-[#5B0D15]/25 focus:border-[#5B0D15]"
                 />
               </div>
 
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
-                Selected weekdays will be blocked automatically every week across the admin schedule and booking page.
-              </div>
-
-              <div className="pt-2 flex justify-end gap-2 border-t border-stone-100">
+              <div className="pt-3 flex justify-end gap-2.5 border-t border-[#EFEAE2]">
                 <button
                   type="button"
                   onClick={() => setBlockedWeekdaysModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#DDD4C8] bg-white hover:bg-[#FAF7F2] text-[#5E524C] text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={blockedWeekdaysLoading}
-                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-amber-100 text-xs font-bold shadow transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
-                  {blockedWeekdaysLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                  {blockedWeekdaysLoading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#F3C969]" />}
                   <span>Save Blocked Days</span>
                 </button>
               </div>

@@ -36,6 +36,7 @@ interface DashboardBookingsTabProps {
   bookingsLoading: boolean;
   profile?: any;
   onOpenEditProfile?: () => void;
+  globalSearch?: string;
   t: (en: string, hi: string) => string;
   currentPage?: number;
   totalPages?: number;
@@ -50,6 +51,7 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
   bookingsLoading,
   profile,
   onOpenEditProfile,
+  globalSearch = '',
   t,
   currentPage = 1,
   totalPages = 1,
@@ -228,13 +230,24 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
     if (filter === 'completed' && st !== 'COMPLETED') return false;
     if (filter === 'pending' && st !== 'PENDING' && st !== 'PENDING_PAYMENT') return false;
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+    const activeSearch = (searchQuery.trim() || globalSearch.trim()).toLowerCase();
+    if (activeSearch) {
       const title = (b.serviceTitle || b.service?.title || '').toLowerCase();
       const id = String(b.id || b._id || '').toLowerCase();
+      const ref = String(b.bookingRef || '').toLowerCase();
       const pandit = (b.pandit || b.panditName || b.astrologerName || b.astrologer?.name || '').toLowerCase();
+      const customer = (b.customerName || '').toLowerCase();
+      const status = String(b.status || '').toLowerCase();
       const notes = (b.notes || '').toLowerCase();
-      return title.includes(q) || id.includes(q) || pandit.includes(q) || notes.includes(q);
+      return (
+        title.includes(activeSearch) ||
+        id.includes(activeSearch) ||
+        ref.includes(activeSearch) ||
+        pandit.includes(activeSearch) ||
+        customer.includes(activeSearch) ||
+        status.includes(activeSearch) ||
+        notes.includes(activeSearch)
+      );
     }
     return true;
   });
@@ -242,24 +255,16 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
   return (
     <div className="font-['Manrope',sans-serif] space-y-6 animate-fadeIn text-[#29252A]">
       {/* Top Header Card */}
-      <div className="bg-[#FFFDF9] rounded-2xl border border-[#E7D8C4] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFF3DF] text-[#7A1F3D] border border-[#E9BD83]">
-              <Sparkles className="w-3 h-3 text-[#7A1F3D]" />
-              <span>{t('Vedic Consultations', 'वैदिक परामर्श')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F4F5F7] text-stone-600 border border-[#E7D8C4]">
-              <Calendar className="w-3 h-3 text-stone-500" />
-              <span>{bookings.length} {t('Total Records', 'कुल सत्र')}</span>
-            </span>
-          </div>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4A0A16] via-[#64143B] to-[#3B0710] text-white p-5 sm:p-6 shadow-xl border border-[#7A1D2E]/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-rose-500/10 blur-3xl" />
 
-          <h2 className="text-xl sm:text-2xl font-bold text-[#29252A] tracking-tight">
+        <div className="relative z-10 space-y-1">
+          <h2 className="font-['Cormorant_Garamond','Playfair_Display',serif] text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight">
             {t('Consultation Bookings & Sessions', 'परामर्श सत्र एवं अनुसूची')}
           </h2>
 
-          <p className="text-xs sm:text-sm text-stone-500 leading-relaxed max-w-xl">
+          <p className="text-xs sm:text-sm text-stone-200/90 leading-relaxed max-w-xl">
             {t(
               'Live video consultations, meeting room access, notes, and astrologer remedies.',
               'लाइव वीडियो परामर्श, गूगल मीट लिंक, शंका समाधान एवं ज्योतिषी परामर्श।'
@@ -267,7 +272,7 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 pt-1 md:pt-0">
+        <div className="relative z-10 flex items-center gap-2 shrink-0 pt-1 md:pt-0">
           <Link
             href="/appointment"
             onClick={() => {
@@ -275,9 +280,9 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
                 window.dispatchEvent(new CustomEvent('astro_reset_booking', { detail: { reset: true } }));
               }
             }}
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#7A1F3D] hover:bg-[#701322] text-white font-semibold text-xs shadow-xs hover:shadow-md transition-all whitespace-nowrap active:scale-95"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#2A0E13] font-bold text-xs shadow-md hover:shadow-lg transition-all whitespace-nowrap active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 transition-transform group-hover:scale-110" />
+            <Sparkles className="w-3.5 h-3.5 text-[#5B0D15] transition-transform group-hover:scale-110" />
             <span>{t('Book New Consultation', 'नया परामर्श बुक करें')}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
@@ -355,8 +360,18 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
             placeholder={t('Search topic, ID, astrologer...', 'विषय, आईडी, ज्योतिषी खोजें...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9 pl-9 pr-4 text-xs rounded-xl bg-[#FFFDF9] border border-[#E7D8C4] focus:border-[#7A1F3D]/40 outline-none transition-all placeholder:text-stone-400"
+            className="w-full h-9 pl-9 pr-8 text-xs rounded-xl bg-[#FFFDF9] border border-[#E7D8C4] focus:border-[#7A1F3D]/40 outline-none transition-all placeholder:text-stone-400"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-stone-400 hover:text-stone-700 cursor-pointer"
+              aria-label="Clear consultation search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -520,17 +535,13 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
             return (
               <div
                 key={bId}
-                className="bg-[#FFFDF9] rounded-2xl border border-stone-200/90 hover:border-amber-400 hover:shadow-md transition-all overflow-hidden group font-['Assistant',system-ui,-apple-system,sans-serif]"
+                className="bg-white rounded-2xl border border-[#E8E1D7] hover:border-[#D5C9BA] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 overflow-hidden group font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]"
               >
-                {/* 1. Header: Booking ID, Category, Status, Price */}
-                <div className="bg-stone-50/70 border-b border-stone-100 px-4 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                {/* 1. Header: Booking ID, Status, Price */}
+                <div className="bg-white px-4 pt-3 pb-1 sm:px-5 sm:pt-3.5 sm:pb-1 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-900 bg-amber-100/60 px-2 py-0.5 rounded border border-amber-200/60 inline-flex items-center gap-1">
-                      ✨ {booking.category || 'Vedic Consultation'}
-                    </span>
-
                     {/* Booking ID badge */}
-                    <div className="flex items-center gap-1 font-mono text-[11px] font-semibold text-stone-700 bg-[#FFFDF9] px-2.5 py-0.5 rounded-md border border-stone-200 shadow-2xs">
+                    <div className="flex items-center gap-1 font-mono text-[11px] font-semibold text-stone-700 bg-[#FAF7F2] px-2.5 py-0.5 rounded-md border border-[#E5DDD3]">
                       <span>{displayRef}</span>
                       <button
                         type="button"
@@ -584,24 +595,26 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
                 </div>
 
                 {/* 2. Main Content & Google Meet Action Button */}
-                <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div className="min-w-0 space-y-1 flex-1">
-                    <h4 className="font-bold text-[15px] sm:text-base text-stone-900 group-hover:text-[#5B0D15] transition-colors line-clamp-1 leading-snug">
-                      {serviceTitle}
-                    </h4>
-
-                    <div className="flex items-center gap-2.5 text-xs text-stone-500 flex-wrap pt-0.5">
-                      <span className="font-medium text-stone-800">
+                <div className="px-4 pt-3 pb-4 sm:px-5 sm:pt-3.5 sm:pb-4.5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="min-w-0 space-y-2.5 flex-1">
+                    <div className="space-y-1">
+                      <h4 className="font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif] font-semibold text-[16px] sm:text-[18px] text-[#1C1513] group-hover:text-[#5B0D15] transition-colors line-clamp-1 leading-snug tracking-normal">
+                        {String(serviceTitle || '')
+                          .toLowerCase()
+                          .replace(/\b\w/g, (c) => c.toUpperCase())}
+                      </h4>
+                      <p className="font-['Plus_Jakarta_Sans','Inter',sans-serif] text-[13.5px] font-semibold text-[#5B0D15]">
                         {panditName}
-                      </span>
-                      <span className="text-stone-300">•</span>
-                      <span className="inline-flex items-center gap-1 text-stone-600">
-                        <Calendar className="w-3.5 h-3.5 text-amber-700/80 shrink-0" />
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs text-[#2C2420] flex-wrap pt-0.5">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-[#E5DDD3] font-semibold text-[#2C2420]">
+                        <Calendar className="w-3.5 h-3.5 text-[#5B0D15] shrink-0" />
                         <span>{formattedDate}</span>
                       </span>
-                      <span className="text-stone-300">•</span>
-                      <span className="inline-flex items-center gap-1 text-stone-600">
-                        <Clock className="w-3.5 h-3.5 text-amber-700/80 shrink-0" />
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-[#E5DDD3] font-semibold text-[#2C2420]">
+                        <Clock className="w-3.5 h-3.5 text-[#5B0D15] shrink-0" />
                         <span>{slotTime} IST</span>
                       </span>
                     </div>
@@ -621,28 +634,78 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
                       </div>
                     )}
 
-
-
                     {(booking.customerName || booking.customerPhone) && (
-                      <div className="flex items-center gap-2 text-xs text-stone-600 pt-1 flex-wrap">
-                        <span className="font-semibold text-stone-700">
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FAF7F2] border border-[#E5DDD3] text-xs flex-wrap">
+                        <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8A7C75]">
                           {t('Attendee', 'परामर्शार्थी')}:
                         </span>
                         <span className="font-bold text-[#5B0D15]">
                           {booking.customerName || profile?.name || 'Devotee'}
                         </span>
                         {booking.customerPhone && (
-                          <span className="text-stone-500 font-mono text-[11px]">
+                          <span className="text-[#5E524C] font-medium text-[11.5px]">
                             ({booking.customerPhone})
                           </span>
                         )}
                         {booking.isBookingForSomeoneElse && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-purple-50 text-purple-800">
                             {t('Booked for family / friend', 'अन्य व्यक्ति हेतु बुक किया')}
                           </span>
                         )}
                       </div>
                     )}
+
+                    {/* Guruji's Consultation Suggestion & Recommended Mantra */}
+                    {(() => {
+                      const rawSuggestionFromNotes =
+                        typeof booking.notes === 'string'
+                          ? booking.notes.match(/GurujiSuggestion:\s*([^|]+)/i)?.[1]?.trim() || null
+                          : null;
+                      const displaySuggestion =
+                        booking.gurujiSuggestion ||
+                        (rawSuggestionFromNotes ? rawSuggestionFromNotes.replace(/\s*;;\s*/g, '\n') : null);
+                      const rawMantraFromNotes =
+                        typeof booking.notes === 'string'
+                          ? booking.notes.match(/RecommendedMantra:\s*([^|]+)/i)?.[1]?.trim() || null
+                          : null;
+                      const displayMantra =
+                        booking.recommendedMantra ||
+                        (rawMantraFromNotes ? rawMantraFromNotes.replace(/\s*;;\s*/g, '\n') : null);
+
+                      if (!displaySuggestion && !displayMantra) return null;
+
+                      return (
+                        <div className="mt-2.5 p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD3] space-y-2 text-xs">
+                          <div className="flex items-center gap-1.5 font-semibold text-[#5B0D15]">
+                            <Sparkles className="w-3.5 h-3.5 text-[#C95E00] shrink-0" />
+                            <span>{t("Guruji's Suggestion & Remedies", 'गुरुजी के सुझाव एवं उपाय')}</span>
+                          </div>
+
+                          {displaySuggestion && (
+                            <ul className="list-disc pl-4 space-y-1 text-[#2C2420] leading-relaxed">
+                              {String(displaySuggestion)
+                                .split('\n')
+                                .map((line: string) => line.trim())
+                                .filter(Boolean)
+                                .map((line: string, idx: number) => (
+                                  <li key={idx}>{line}</li>
+                                ))}
+                            </ul>
+                          )}
+
+                          {displayMantra && (
+                            <div className="px-3 py-2 rounded-xl bg-white border border-[#E8E1D7] flex flex-col gap-0.5">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
+                                {t('Recommended Mantra', 'सुझाया गया मंत्र')}
+                              </span>
+                              <span className="font-serif text-[13px] font-semibold text-[#5B0D15]">
+                                {displayMantra}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
 
                     {/* Devotee Rating Snippet if reviewed */}
                     {(consultationReviews[bId] || booking.rating) && (

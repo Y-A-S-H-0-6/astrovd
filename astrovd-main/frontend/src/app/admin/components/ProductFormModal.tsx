@@ -78,6 +78,7 @@ export interface ProductFormData {
   planet?: string;
   chakra?: string;
   mantra?: string;
+  mantraSiddhiPrice?: number;
   dayToWear?: string;
   beadSize?: string;
   sizeVariants?: ProductSizeVariantForm[];
@@ -123,6 +124,7 @@ export default function ProductFormModal({
   const [planet, setPlanet] = useState('Sun & Mars');
   const [chakra, setChakra] = useState('Solar Plexus (Manipura)');
   const [mantra, setMantra] = useState('ॐ सूर्याय नमः');
+  const [mantraSiddhiPrice, setMantraSiddhiPrice] = useState<number>(251);
   const [beadSize, setBeadSize] = useState('8mm Natural Beads');
 
   // Bead Size Variants State
@@ -263,6 +265,11 @@ export default function ProductFormModal({
       setPlanet(product.planet || 'Sun & Mars');
       setChakra(product.chakra || 'Solar Plexus (Manipura)');
       setMantra(product.mantra || 'ॐ सूर्याय नमः');
+      setMantraSiddhiPrice(
+        typeof product.mantraSiddhiPrice === 'number' && product.mantraSiddhiPrice >= 0
+          ? product.mantraSiddhiPrice
+          : 251
+      );
       setBeadSize(product.beadSize || '8mm Natural Beads');
 
       if (Array.isArray(product.sizeVariants) && product.sizeVariants.length > 0) {
@@ -298,6 +305,7 @@ export default function ProductFormModal({
       setPlanet('');
       setChakra('');
       setMantra('');
+      setMantraSiddhiPrice(251);
       setBeadSize('');
       setEnableSizeVariants(true);
       setSizeVariants([
@@ -508,6 +516,10 @@ export default function ProductFormModal({
           planet: planet.trim() || undefined,
           chakra: chakra.trim() || undefined,
           mantra: mantra.trim() || undefined,
+          mantraSiddhiPrice:
+            Number.isFinite(Number(mantraSiddhiPrice)) && Number(mantraSiddhiPrice) >= 0
+              ? Number(mantraSiddhiPrice)
+              : 251,
           beadSize: beadSize.trim() || undefined,
           sizeVariants: enableSizeVariants
             ? sizeVariants
@@ -846,7 +858,7 @@ export default function ProductFormModal({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="space-y-1">
                 <label className="text-[11px] sm:text-[12px] font-medium text-[#77727A] block">
                   Selling Price (₹) *
@@ -869,6 +881,21 @@ export default function ProductFormModal({
                       );
                     })
                   }
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E7E2E0] bg-[#FFFDF9] text-xs sm:text-[13px] font-medium font-sans tabular-nums text-[#29252A] focus:outline-none focus:border-[#64143B] focus:ring-1 focus:ring-[#64143B]/20 shadow-2xs"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] sm:text-[12px] font-medium text-[#77727A] block">
+                  Mantra Siddhi Price (₹)
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={mantraSiddhiPrice}
+                  onFocus={(e) => e.target.select()}
+                  onChange={(e) => handleNumericInput(e.target.value, setMantraSiddhiPrice)}
                   className="w-full px-3.5 py-2 rounded-xl border border-[#E7E2E0] bg-[#FFFDF9] text-xs sm:text-[13px] font-medium font-sans tabular-nums text-[#29252A] focus:outline-none focus:border-[#64143B] focus:ring-1 focus:ring-[#64143B]/20 shadow-2xs"
                 />
               </div>

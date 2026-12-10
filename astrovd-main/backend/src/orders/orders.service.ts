@@ -287,8 +287,14 @@ export class OrdersService {
     }
 
     let energizationFee = 0;
-    if (dto.energizationFee !== undefined && dto.energizationFee !== null) {
-      energizationFee = dto.energizationFee > 0 ? 251 : 0;
+    if (dto.energizationFee !== undefined && dto.energizationFee !== null && dto.energizationFee > 0) {
+      const siddhiPrices = resolvedItems.map((item) => {
+        const fbProd = fallbackProducts.find((p) => p.id === item.baseId);
+        return typeof fbProd?.mantraSiddhiPrice === 'number' && fbProd.mantraSiddhiPrice >= 0
+          ? fbProd.mantraSiddhiPrice
+          : 251;
+      });
+      energizationFee = siddhiPrices.length > 0 ? Math.max(...siddhiPrices) : 251;
     }
 
     const finalTotal = Math.max(0, calculatedSubtotal - discountAmount + shippingFee + energizationFee);
@@ -557,8 +563,14 @@ export class OrdersService {
 
         // Server-side validation of Vedic Energization add-on
         let energizationFee = 0;
-        if (dto.energizationFee !== undefined && dto.energizationFee !== null) {
-          energizationFee = dto.energizationFee > 0 ? 251 : 0;
+        if (dto.energizationFee !== undefined && dto.energizationFee !== null && dto.energizationFee > 0) {
+          const siddhiPrices = resolvedOrderItems.map((item) => {
+            const fbProd = fallbackCatalogue.find((p) => p.id === item.baseId);
+            return typeof fbProd?.mantraSiddhiPrice === 'number' && fbProd.mantraSiddhiPrice >= 0
+              ? fbProd.mantraSiddhiPrice
+              : 251;
+          });
+          energizationFee = siddhiPrices.length > 0 ? Math.max(...siddhiPrices) : 251;
         }
 
         const finalTotal = Math.max(0, calculatedSubtotal - discountAmount + shippingFee + energizationFee);

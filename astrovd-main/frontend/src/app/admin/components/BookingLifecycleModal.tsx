@@ -36,7 +36,10 @@ interface BookingLifecycleModalProps {
   setStatusNotes: (s: string) => void;
   statusError: string | null;
   updatingStatus: boolean;
-  onTransitionStatus: (status: string) => void;
+  onTransitionStatus: (
+    status: string,
+    extras?: { suggestionNotes?: string; recommendedMantra?: string }
+  ) => void;
   onClose: () => void;
   onDeleteBooking?: (booking: any) => void;
   onRescheduleBooking?: (bookingId: string, date: string, time: string, reason?: string) => Promise<void>;
@@ -143,6 +146,15 @@ export default function BookingLifecycleModal({
   const [customMeetLink, setCustomMeetLink] = useState('');
   const [meetLinkLoading, setMeetLinkLoading] = useState(false);
   const [meetLinkError, setMeetLinkError] = useState<string | null>(null);
+
+  // Guruji Suggestion & Recommended Mantra State
+  const [suggestionNotes, setSuggestionNotes] = useState('');
+  const [recommendedMantra, setRecommendedMantra] = useState('');
+
+  useEffect(() => {
+    setSuggestionNotes(activeBooking?.gurujiSuggestion || '');
+    setRecommendedMantra(activeBooking?.recommendedMantra || '');
+  }, [activeBooking?.id, activeBooking?.gurujiSuggestion, activeBooking?.recommendedMantra]);
 
   // Payment Verification Sub-form State
   const [showVerifyPayment, setShowVerifyPayment] = useState(false);
@@ -903,14 +915,9 @@ export default function BookingLifecycleModal({
           <div className="p-4 sm:p-4.5 rounded-2xl bg-[#FFFDF9] border border-[#E7E2E0] shadow-xs space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
-                <Settings className="w-4 h-4 text-[#C65A32] stroke-[1.75]" />
+                <Sparkles className="w-4 h-4 text-[#C65A32] stroke-[1.75]" />
                 <span className="text-[14px] sm:text-[15px] font-semibold text-[#64143B]">
-                  Consultation Lifecycle Stage
-                </span>
-                {/* Sage Green Pill for Status matching reference */}
-                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge.bg} ${statusBadge.textCol} flex items-center gap-1.5 border ${statusBadge.border}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${statusBadge.dot}`} />
-                  <span>{statusBadge.text}</span>
+                  Suggestion
                 </span>
               </div>
               <span className="text-[12px] font-normal text-[#77727A]">
@@ -1001,16 +1008,47 @@ export default function BookingLifecycleModal({
               </div>
             )}
 
-            {/* Optional Remarks Input with placeholder matching reference */}
+            {/* Guruji Suggestion Input (Sent to devotee when Marked as Completed) */}
             {!isTerminalState && (
-              <input
-                type="text"
-                value={statusNotes}
-                onChange={(e) => setStatusNotes(e.target.value)}
-                placeholder="Add optional consultation remarks for devotee..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E7E2E0] bg-[#FAF9F7] text-xs sm:text-[13px] text-[#29252A] placeholder:text-[#A09A9D] focus:outline-none focus:border-[#64143B] focus:ring-1 focus:ring-[#64143B]/20 shadow-2xs"
-              />
+              <div className="space-y-3 pt-1">
+                <div className="space-y-1">
+                  <textarea
+                    rows={3}
+                    value={suggestionNotes}
+                    onChange={(e) => setSuggestionNotes(e.target.value)}
+                    placeholder={"Write key points discussed, remedies, or mantras (use new lines for multiple points)...\ne.g. Offer water to Sun every morning\nWear yellow on Thursdays"}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E7E2E0] bg-[#FAF9F7] text-xs sm:text-[13px] text-[#29252A] placeholder:text-[#A09A9D] focus:outline-none focus:border-[#64143B] focus:ring-1 focus:ring-[#64143B]/20 shadow-2xs leading-relaxed"
+                  />
+                </div>
+              </div>
             )}
+
+            {/* Display Saved Suggestions when Completed */}
+            {activeBooking.status === 'COMPLETED' &&
+              (activeBooking.gurujiSuggestion || activeBooking.recommendedMantra) && (
+                <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E8E1D7] space-y-2 text-xs">
+                  <div className="font-semibold text-[#5B0D15] flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-[#C65A32]" />
+                    <span>Saved Suggestion &amp; Mantra (Visible to Devotee)</span>
+                  </div>
+                  {activeBooking.gurujiSuggestion && (
+                    <ul className="list-disc pl-4 space-y-1 text-[#29252A] leading-relaxed">
+                      {String(activeBooking.gurujiSuggestion)
+                        .split('\n')
+                        .map((line: string) => line.trim())
+                        .filter(Boolean)
+                        .map((line: string, i: number) => (
+                          <li key={i}>{line}</li>
+                        ))}
+                    </ul>
+                  )}
+                  {activeBooking.recommendedMantra && (
+                    <div className="px-3 py-2 rounded-lg bg-white border border-[#E5DDD3] text-[#5B0D15] font-serif font-semibold">
+                      Mantra: {activeBooking.recommendedMantra}
+                    </div>
+                  )}
+                </div>
+              )}
 
             {/* Action Buttons Row matching exact colors, buttons, and placement from reference */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
@@ -1056,7 +1094,12 @@ export default function BookingLifecycleModal({
                   <button
                     type="button"
                     disabled={updatingStatus}
-                    onClick={() => onTransitionStatus('COMPLETED')}
+                    onClick={() =>
+                      onTransitionStatus('COMPLETED', {
+                        suggestionNotes,
+                        recommendedMantra,
+                      })
+                    }
                     className="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-[#0D655E] active:scale-[0.98] text-white font-semibold text-xs sm:text-[13px] shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-all"
                   >
                     {updatingStatus ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 stroke-[2]" />}
@@ -1092,19 +1135,8 @@ export default function BookingLifecycleModal({
                 )}
               </div>
 
-              {/* Right Action Buttons (Pale Red for Delete Booking, Neutral Gray for Close) */}
+              {/* Right Action Buttons */}
               <div className="flex items-center gap-2.5 shrink-0 sm:ml-auto">
-                {onDeleteBooking && (
-                  <button
-                    type="button"
-                    onClick={() => onDeleteBooking(activeBooking)}
-                    className="px-4 py-2 rounded-xl bg-[#FEE2E2] hover:bg-[#FCD2D2] text-[#B91C1C] text-xs sm:text-[13px] font-semibold border border-[#FECACA] shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-                    title="Delete this booking record"
-                  >
-                    <Trash2 className="w-3.5 h-3.5 text-[#B91C1C] stroke-[1.75]" />
-                    <span>Delete Booking</span>
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={onClose}

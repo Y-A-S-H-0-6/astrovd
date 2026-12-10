@@ -214,6 +214,10 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updated[existingIndex] = {
           ...updated[existingIndex],
           quantity: updated[existingIndex].quantity + quantity,
+          mantraSiddhiPrice:
+            typeof (product as any).mantraSiddhiPrice === 'number'
+              ? (product as any).mantraSiddhiPrice
+              : updated[existingIndex].mantraSiddhiPrice,
         };
         return updated;
       } else {

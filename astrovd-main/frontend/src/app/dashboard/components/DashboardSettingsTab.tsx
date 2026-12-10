@@ -76,7 +76,7 @@ export const DashboardSettingsTab: React.FC<DashboardSettingsTabProps> = ({
       {/* Top Header */}
       <div className="bg-[#FFFDF9] rounded-2xl border border-[#E7D8C4] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
         <h2 className="text-xl sm:text-2xl font-bold text-[#29252A] tracking-tight">
-          {t('Account Settings & Delivery Addresses', 'खाता सेटिंग्स एवं शिपिंग पते')}
+          {t('Profile & Delivery Addresses', 'प्रोफ़ाइल एवं शिपिंग पते')}
         </h2>
         <p className="text-xs sm:text-sm text-stone-500 mt-1">
           {t(

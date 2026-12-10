@@ -12,22 +12,25 @@ export class CreateSlotDto {
   date!: string;
 
   @ApiProperty({
-    description: 'Slot start time (e.g. "10:00 AM" or "10:00")',
+    description: 'Slot start time in 12-hour format (e.g. "10:00 AM" or "06:30 PM")',
     example: '10:00 AM',
   })
   @IsString()
   @IsNotEmpty()
+  @Matches(/^(0?[1-9]|1[0-2]):[0-5]\d\s*(AM|PM)$/i, {
+    message: 'Start time must be a valid 12-hour time like "06:30 PM" or "10:00 AM"',
+  })
   startTime!: string;
 
   @ApiPropertyOptional({
-    description: 'Slot duration in minutes',
+    description: 'Slot duration in minutes (10-180)',
     example: 45,
     default: 45,
   })
   @IsOptional()
   @IsInt()
   @Min(10)
-  @Max(240)
+  @Max(180)
   durationMinutes?: number;
 
   @ApiPropertyOptional({

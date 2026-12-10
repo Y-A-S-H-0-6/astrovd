@@ -21,4 +21,20 @@ export class UpdateBookingStatusDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @ApiPropertyOptional({
+    description: "Guruji's overall discussion points, remedies, and guidance for the devotee",
+    example: 'Perform Surya Arghya every morning and wear yellow on Thursdays.',
+  })
+  @IsOptional()
+  @IsString()
+  suggestionNotes?: string;
+
+  @ApiPropertyOptional({
+    description: 'Recommended Vedic mantra and chanting instructions',
+    example: 'ॐ ग्रां ग्रीं ग्रौं सः गुरवे नमः (Chant 108 times daily)',
+  })
+  @IsOptional()
+  @IsString()
+  recommendedMantra?: string;
 }
