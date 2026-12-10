@@ -110,7 +110,8 @@ export const PageHero: React.FC<PageHeroProps> = ({
           fill
           priority
           sizes="100vw"
-          quality={85}
+          quality={100}
+          unoptimized
           className="astro-page-hero__img-desktop"
         />
         {imageMobile && (
@@ -121,7 +122,8 @@ export const PageHero: React.FC<PageHeroProps> = ({
             fill
             priority
             sizes="100vw"
-            quality={85}
+            quality={100}
+            unoptimized
             className="astro-page-hero__img-mobile"
           />
         )}

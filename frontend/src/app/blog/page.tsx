@@ -612,8 +612,8 @@ function BlogPageContent() {
           'Scholarly discourses on Kundali analysis, planetary transits, intuitive Tarot, Vastu energy, and ancient mantra sciences by AstroVD Acharyas.',
           'जन्म कुंडली विश्लेषण, ग्रह गोचर, इंट्यूटिव टैरो, वास्तु ऊर्जा एवं प्राचीन मंत्र विज्ञान पर AstroVD आचार्यों के प्रामाणिक शोध लेख।'
         )}
-        imageDesktop="/blog/blog_hero_panoramic_hd.png"
-        theme="dark"
+        imageDesktop="/images/blog-hero-banner.webp"
+        theme="light"
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 space-y-6 sm:space-y-8">

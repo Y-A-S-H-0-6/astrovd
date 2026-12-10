@@ -64,10 +64,40 @@ export default function DashboardPage() {
         localStorage.setItem('astrovd_dashboard_active_tab', tab);
         const url = new URL(window.location.href);
         url.searchParams.set('tab', tab);
-        window.history.replaceState(null, '', url.toString());
+        window.history.replaceState(window.history.state, '', url.toString());
       } catch (e) {}
     }
   };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const validTabs: DashboardTab[] = ['overview', 'consultations', 'orders', 'settings'];
+
+    const syncTabFromUrl = () => {
+      try {
+        const search = new URLSearchParams(window.location.search);
+        const tabParam = search.get('tab') as DashboardTab | null;
+        if (tabParam && validTabs.includes(tabParam)) {
+          setActiveTab(tabParam);
+          localStorage.setItem('astrovd_dashboard_active_tab', tabParam);
+        }
+      } catch {}
+    };
+
+    const handleTabEvent = (e: Event) => {
+      const targetTab = (e as CustomEvent<string>).detail as DashboardTab | undefined;
+      if (targetTab && validTabs.includes(targetTab)) {
+        switchDashboardTab(targetTab);
+      }
+    };
+
+    window.addEventListener('popstate', syncTabFromUrl);
+    window.addEventListener('astro-tab-change', handleTabEvent);
+    return () => {
+      window.removeEventListener('popstate', syncTabFromUrl);
+      window.removeEventListener('astro-tab-change', handleTabEvent);
+    };
+  }, []);
 
   // Core Data States
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -526,10 +556,10 @@ export default function DashboardPage() {
           <aside
             data-lenis-prevent="true"
             onWheel={(e) => e.stopPropagation()}
-            className="font-admin hidden md:flex w-64 bg-[#FFFDF9] text-stone-700 flex-col shrink-0 border-r border-[#E7D8C4] select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
+            className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] hidden md:flex w-64 bg-white text-[#2C2420] flex-col shrink-0 border-r border-[#EAE4DC] select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
           >
-            {/* Top Logo Container - h-20 & border-[#E7D8C4] to align seamlessly with Top Navigation Bar */}
-            <div className="h-20 px-6 border-b border-[#E7D8C4] flex items-center justify-between shrink-0 bg-[#FFFDF9]">
+            {/* Top Logo Container - h-20 & border-[#EAE4DC] to align seamlessly with Top Navigation Bar */}
+            <div className="h-20 px-6 border-b border-[#EAE4DC] flex items-center justify-between shrink-0 bg-white">
               <Link
                 href="/"
                 title="Return to AstroVD Homepage"
@@ -543,7 +573,7 @@ export default function DashboardPage() {
                   priority
                   className="h-9 w-auto object-contain group-hover:opacity-95 transition-all"
                 />
-                <span className="px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-[#FAF0EB] text-[#C65A32] border border-[#F5DDD2]">
+                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F6F3EE] text-[#5B0D15] border border-[#E5DDD3]">
                   Portal
                 </span>
               </Link>
@@ -553,109 +583,77 @@ export default function DashboardPage() {
             <div
               data-lenis-prevent="true"
               onWheel={(e) => e.stopPropagation()}
-              className="flex-1 overflow-y-auto px-4 py-6 space-y-6 overscroll-contain select-none admin-sidebar-scrollbar"
+              className="flex-1 overflow-y-auto px-3.5 py-5 space-y-6 overscroll-contain select-none admin-sidebar-scrollbar"
             >
               {/* Active Top Navigation: Dashboard */}
               <div>
                 <button
                   type="button"
                   onClick={() => switchDashboardTab('overview')}
-                  className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                  className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                     activeTab === 'overview'
-                      ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                      : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                      ? 'bg-[#5B0D15] text-white shadow-sm'
+                      : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                   }`}
                 >
-                  <Home className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'overview' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                  <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'overview' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                   <span>{t('Dashboard', 'डैशबोर्ड')}</span>
                 </button>
               </div>
 
               {/* Group 1: BOOKINGS & ORDERS */}
               <div>
-                <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                   {t('Bookings & Orders', 'बुकिंग्स एवं ऑर्डर्स')}
                 </div>
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('consultations')}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'consultations'
-                        ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5">
-                      <Calendar className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'consultations' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
-                      <span>{t('My Consultations', 'मेरे परामर्श')}</span>
-                    </div>
-                    {bookings.length > 0 && (
-                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
-                        activeTab === 'consultations'
-                          ? 'bg-[#7A1F3D] text-white shadow-2xs'
-                          : 'bg-stone-100 text-stone-600'
-                      }`}>
-                        {bookings.length}
-                      </span>
-                    )}
+                    <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'consultations' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                    <span>{t('My Consultations', 'मेरे परामर्श')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('orders')}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'orders'
-                        ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <div className="flex items-center gap-3.5">
-                      <Package className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'orders' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
-                      <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
-                    </div>
-                    {orders.length > 0 && (
-                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
-                        activeTab === 'orders'
-                          ? 'bg-[#7A1F3D] text-white shadow-2xs'
-                          : 'bg-stone-100 text-stone-600'
-                      }`}>
-                        {orders.length}
-                      </span>
-                    )}
+                    <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'orders' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                    <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
                   </button>
                 </div>
               </div>
 
               {/* Group 2: PREFERENCES */}
               <div>
-                <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                   {t('Preferences', 'सेटिंग्स')}
                 </div>
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('settings')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'settings'
-                        ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <Settings className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'settings' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
-                    <span>{t('Account Settings', 'खाता सेटिंग्स')}</span>
+                    <UserIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'settings' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                    <span>{t('Profile', 'प्रोफ़ाइल')}</span>
                   </button>
                 </div>
-              </div>
-
-              <div className="pt-2 border-t border-[#E7D8C4]">
-                <Link
-                  href="/"
-                  className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-semibold text-[#7A1F3D] bg-[#FFF3DF]/70 hover:bg-[#FFF3DF] transition-all"
-                >
-                  <ArrowLeft className="w-[19px] h-[19px] stroke-[1.75] shrink-0 text-[#7A1F3D]" />
-                  <span>{t('Back to Home', 'होम पर वापस जाएं')}</span>
-                </Link>
               </div>
             </div>
           </aside>
@@ -665,14 +663,14 @@ export default function DashboardPage() {
             <div
               data-lenis-prevent="true"
               onWheel={(e) => e.stopPropagation()}
-              className="font-admin fixed inset-0 z-50 md:hidden flex modal-backdrop-contain overscroll-contain"
+              className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] fixed inset-0 z-50 md:hidden flex modal-backdrop-contain overscroll-contain"
             >
               <div
                 onClick={() => setMobileSidebarOpen(false)}
                 className="fixed inset-0 bg-stone-900/40 backdrop-blur-xs modal-backdrop-contain"
               />
-              <div className="relative w-64 max-w-[80vw] bg-[#FFFDF9] text-stone-700 flex flex-col h-full shadow-2xl z-10 modal-scroll-container">
-                <div className="h-16 px-4 flex items-center justify-between border-b border-[#E7D8C4]">
+              <div className="relative w-64 max-w-[80vw] bg-white text-[#2C2420] flex flex-col h-full shadow-2xl z-10 modal-scroll-container border-r border-[#EAE4DC]">
+                <div className="h-16 px-4 flex items-center justify-between border-b border-[#EAE4DC] bg-white">
                   <Link
                     href="/"
                     onClick={() => setMobileSidebarOpen(false)}
@@ -687,14 +685,14 @@ export default function DashboardPage() {
                       priority
                       className="h-7.5 w-auto object-contain hover:opacity-95 transition-opacity"
                     />
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#FAF0EB] text-[#C65A32] border border-[#F5DDD2]">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F6F3EE] text-[#5B0D15] border border-[#E5DDD3]">
                       Portal
                     </span>
                   </Link>
                   <button
                     type="button"
                     onClick={() => setMobileSidebarOpen(false)}
-                    className="p-1 text-stone-400 hover:text-stone-800 cursor-pointer"
+                    className="p-1 text-[#8A7C75] hover:text-[#1C1513] cursor-pointer"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -707,46 +705,35 @@ export default function DashboardPage() {
                       switchDashboardTab('overview');
                       setMobileSidebarOpen(false);
                     }}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                       activeTab === 'overview'
-                        ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                        : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                        ? 'bg-[#5B0D15] text-white shadow-sm'
+                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                     }`}
                   >
-                    <Home className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'overview' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
+                    <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'overview' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
                     <span>{t('Dashboard', 'डैशबोर्ड')}</span>
                   </button>
 
                   <div>
-                    <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                    <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                       {t('Bookings & Orders', 'बुकिंग्स एवं ऑर्डर्स')}
                     </div>
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <button
                         type="button"
                         onClick={() => {
                           switchDashboardTab('consultations');
                           setMobileSidebarOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                           activeTab === 'consultations'
-                            ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                            : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                            ? 'bg-[#5B0D15] text-white shadow-sm'
+                            : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                         }`}
                       >
-                        <div className="flex items-center gap-3.5">
-                          <Calendar className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'consultations' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
-                          <span>{t('My Consultations', 'मेरे परामर्श')}</span>
-                        </div>
-                        {bookings.length > 0 && (
-                          <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
-                            activeTab === 'consultations'
-                              ? 'bg-[#7A1F3D] text-white'
-                              : 'bg-stone-100 text-stone-600'
-                          }`}>
-                            {bookings.length}
-                          </span>
-                        )}
+                        <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'consultations' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                        <span>{t('My Consultations', 'मेरे परामर्श')}</span>
                       </button>
 
                       <button
@@ -755,69 +742,47 @@ export default function DashboardPage() {
                           switchDashboardTab('orders');
                           setMobileSidebarOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                           activeTab === 'orders'
-                            ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                            : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                            ? 'bg-[#5B0D15] text-white shadow-sm'
+                            : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                         }`}
                       >
-                        <div className="flex items-center gap-3.5">
-                          <Package className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'orders' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
-                          <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
-                        </div>
-                        {orders.length > 0 && (
-                          <span className={`text-[11px] px-2 py-0.5 rounded-full font-semibold ${
-                            activeTab === 'orders'
-                              ? 'bg-[#7A1F3D] text-white'
-                              : 'bg-stone-100 text-stone-600'
-                          }`}>
-                            {orders.length}
-                          </span>
-                        )}
+                        <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'orders' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                        <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
                       </button>
                     </div>
                   </div>
 
                   <div>
-                    <div className="px-3.5 mb-2 text-[11px] font-semibold tracking-wider text-stone-400 uppercase">
+                    <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
                       {t('Preferences', 'सेटिंग्स')}
                     </div>
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       <button
                         type="button"
                         onClick={() => {
                           switchDashboardTab('settings');
                           setMobileSidebarOpen(false);
                         }}
-                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-medium transition-all cursor-pointer ${
+                        className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
                           activeTab === 'settings'
-                            ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                            : 'text-stone-700 hover:text-stone-950 hover:bg-stone-50/80'
+                            ? 'bg-[#5B0D15] text-white shadow-sm'
+                            : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
                         }`}
                       >
-                        <Settings className={`w-[19px] h-[19px] stroke-[1.75] shrink-0 ${activeTab === 'settings' ? 'text-[#7A1F3D]' : 'text-stone-400'}`} />
-                        <span>{t('Account Settings', 'खाता सेटिंग्स')}</span>
+                        <UserIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'settings' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                        <span>{t('Profile', 'प्रोफ़ाइल')}</span>
                       </button>
                     </div>
                   </div>
-
-                  <div className="pt-2 border-t border-[#E7D8C4]">
-                    <Link
-                      href="/"
-                      onClick={() => setMobileSidebarOpen(false)}
-                      className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[15px] font-semibold text-[#7A1F3D] bg-[#FFF3DF]/70 hover:bg-[#FFF3DF] transition-all"
-                    >
-                      <ArrowLeft className="w-[19px] h-[19px] stroke-[1.75] shrink-0 text-[#7A1F3D]" />
-                      <span>{t('Back to Home', 'होम पर वापस जाएं')}</span>
-                    </Link>
-                  </div>
                 </div>
 
-                <div className="p-3.5 border-t border-[#E7D8C4] bg-stone-50/40">
+                <div className="p-3.5 border-t border-[#EAE4DC] bg-[#FAF7F2]">
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#FFF3DF] text-[#7A1F3D] hover:bg-rose-100 font-semibold text-xs transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white text-[#7A1F3D] hover:bg-rose-50 border border-[#DFCFD5] font-semibold text-xs transition-colors cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>{t('Sign Out', 'लॉगआउट')}</span>
@@ -862,9 +827,9 @@ export default function DashboardPage() {
                 <div className="hidden md:flex items-center">
                   <Link
                     href="/"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFF3DF] hover:bg-[#7A1F3D] text-[#7A1F3D] hover:text-white border border-[#7A1F3D]/20 text-xs font-semibold transition-colors shrink-0"
+                    className="group h-8.5 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#5B0D15] hover:bg-[#3D0810] text-white text-xs font-semibold tracking-normal shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 shrink-0"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#F3C969] group-hover:-translate-x-0.5 transition-transform" />
                     <span>{t('Back to Home', 'होम पर वापस जाएं')}</span>
                   </Link>
                 </div>
@@ -878,8 +843,23 @@ export default function DashboardPage() {
                   placeholder={t('Search consultations, orders, remedies...', 'परामर्श, ऑर्डर्स खोजें...')}
                   value={globalSearch}
                   onChange={(e) => setGlobalSearch(e.target.value)}
-                  className="w-full h-11 pl-10 pr-4 text-[13.5px] rounded-full bg-[#F4F5F7] border border-stone-200/80 focus:border-[#7A1F3D]/40 focus:bg-[#FFFDF9] outline-none transition-all placeholder:text-stone-400 font-normal"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && activeTab === 'settings' && globalSearch.trim()) {
+                      switchDashboardTab('overview');
+                    }
+                  }}
+                  className="w-full h-11 pl-10 pr-10 text-[13.5px] rounded-full bg-[#F4F5F7] border border-stone-200/80 focus:border-[#7A1F3D]/40 focus:bg-[#FFFDF9] outline-none transition-all placeholder:text-stone-400 font-normal"
                 />
+                {globalSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setGlobalSearch('')}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-200/70 transition-colors cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
               {/* Right Header Items: Notifications & User Profile */}
@@ -990,8 +970,8 @@ export default function DashboardPage() {
                         }}
                         className="w-full px-4 py-2 hover:bg-stone-50 flex items-center gap-2 text-left cursor-pointer"
                       >
-                        <Settings className="w-3.5 h-3.5 text-stone-500" />
-                        <span>{t('Account Settings', 'खाता सेटिंग्स')}</span>
+                        <UserIcon className="w-3.5 h-3.5 text-stone-500" />
+                        <span>{t('Profile', 'प्रोफ़ाइल')}</span>
                       </button>
 
                       <div className="my-1 border-t border-stone-100" />
@@ -1015,18 +995,6 @@ export default function DashboardPage() {
 
             {/* Dashboard Inner Canvas Container */}
             <main className="flex-1 p-5 sm:p-7 lg:p-9 max-w-[1380px] w-full mx-auto">
-              {/* Section Breadcrumb */}
-              <div className="mb-4 flex items-center gap-2 text-[13px]">
-                <span className="text-stone-400 font-normal">{t('Portal', 'साधक कक्ष')}</span>
-                <ChevronRight className="w-3.5 h-3.5 text-stone-300 shrink-0" />
-                <span className="font-semibold text-stone-800 text-[14px] tracking-tight">
-                  {activeTab === 'overview' && t('Dashboard Overview', 'डैशबोर्ड अवलोकन')}
-                  {activeTab === 'consultations' && t('My Consultations', 'परामर्श सत्र')}
-                  {activeTab === 'orders' && t('My Orders', 'मेरे ऑर्डर्स')}
-                  {activeTab === 'settings' && t('Account Settings', 'खाता सेटिंग्स')}
-                </span>
-              </div>
-
               {activeTab === 'overview' && (
                 <DashboardOverviewTab
                   profile={profile}
@@ -1034,6 +1002,8 @@ export default function DashboardPage() {
                   orders={orders}
                   onTabChange={(tab) => switchDashboardTab(tab)}
                   formatGoogleMeetLink={formatGoogleMeetLink}
+                  globalSearch={globalSearch}
+                  onClearGlobalSearch={() => setGlobalSearch('')}
                   t={t}
                 />
               )}
@@ -1044,6 +1014,7 @@ export default function DashboardPage() {
                   bookingsLoading={bookingsLoading}
                   profile={profile}
                   onOpenEditProfile={() => switchDashboardTab('settings')}
+                  globalSearch={globalSearch}
                   t={t}
                   currentPage={bookingsPage}
                   totalPages={bookingsTotalPages}
@@ -1058,6 +1029,7 @@ export default function DashboardPage() {
                 <DashboardOrdersTab
                   orders={orders}
                   ordersLoading={ordersLoading}
+                  globalSearch={globalSearch}
                   t={t}
                   currentPage={ordersPage}
                   totalPages={ordersTotalPages}

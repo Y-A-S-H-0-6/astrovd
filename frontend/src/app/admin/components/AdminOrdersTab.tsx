@@ -626,58 +626,8 @@ export default function AdminOrdersTab({
                                     className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-stone-100/80 hover:text-stone-900 transition-colors cursor-pointer"
                                   >
                                     <Eye className="w-3.5 h-3.5 text-stone-400 stroke-[1.75]" />
-                                    <span>View Order Details</span>
+                                    <span>Inspect Details</span>
                                   </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      onSelectOrder(o);
-                                    }}
-                                    className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-amber-50 hover:text-amber-900 text-stone-700 transition-colors cursor-pointer"
-                                  >
-                                    <RefreshCw className="w-3.5 h-3.5 text-amber-600 stroke-[1.75]" />
-                                    <span>Update Fulfillment Status</span>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      onSelectOrder(o);
-                                    }}
-                                    className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-stone-50 text-stone-700 transition-colors cursor-pointer"
-                                  >
-                                    <Truck className="w-3.5 h-3.5 text-[#94170F] stroke-[1.75]" />
-                                    <span>View Shipping Details</span>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      onSelectOrder(o);
-                                    }}
-                                    className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-stone-50 text-stone-700 transition-colors cursor-pointer"
-                                  >
-                                    <CreditCard className="w-3.5 h-3.5 text-emerald-600 stroke-[1.75]" />
-                                    <span>View Payment Details</span>
-                                  </button>
-
-                                  {onDeleteOrder && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setActiveMenuId(null);
-                                        onDeleteOrder(o);
-                                      }}
-                                      className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-rose-50 text-rose-700 transition-colors cursor-pointer border-t border-stone-100 font-medium"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5 text-rose-600 stroke-[1.75]" />
-                                      <span>Delete Order</span>
-                                    </button>
-                                  )}
                                 </div>
                               </>
                             )}
@@ -774,43 +724,8 @@ export default function AdminOrdersTab({
                                   className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-stone-50"
                                 >
                                   <Eye className="w-3.5 h-3.5 text-stone-400 stroke-[1.75]" />
-                                  <span>View Details</span>
+                                  <span>Inspect Details</span>
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveMenuId(null);
-                                    onSelectOrder(o);
-                                  }}
-                                  className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-stone-50"
-                                >
-                                  <RefreshCw className="w-3.5 h-3.5 text-amber-600 stroke-[1.75]" />
-                                  <span>Update Status</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setActiveMenuId(null);
-                                    onSelectOrder(o);
-                                  }}
-                                  className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-stone-50"
-                                >
-                                  <Truck className="w-3.5 h-3.5 text-[#94170F] stroke-[1.75]" />
-                                  <span>Shipping Details</span>
-                                </button>
-                                {onDeleteOrder && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      onDeleteOrder(o);
-                                    }}
-                                    className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-rose-50 text-rose-700 border-t border-stone-100 font-medium"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 text-rose-600 stroke-[1.75]" />
-                                    <span>Delete Order</span>
-                                  </button>
-                                )}
                               </div>
                             </>
                           )}

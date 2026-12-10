@@ -162,7 +162,7 @@ export const BlogSection: React.FC = () => {
               <article
                 key={post.id}
                 suppressHydrationWarning
-                className="stagger-card rounded-3xl overflow-hidden bg-white/85 border border-amber-200/80 shadow-md hover:shadow-xl hover:border-amber-400 transition-all duration-300 flex flex-col justify-between group"
+                className="stagger-card rounded-3xl overflow-hidden bg-white/85 border border-stone-200/80 shadow-md hover:shadow-xl hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group"
               >
                 {/* Blog Card Image */}
                 <Link href={`/blog/${post.id}`} className="block relative h-52 sm:h-56 w-full overflow-hidden bg-stone-100">

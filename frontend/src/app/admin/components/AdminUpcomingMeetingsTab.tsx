@@ -620,11 +620,11 @@ export default function AdminUpcomingMeetingsTab({
 
             {/* ALL REMAINING UPCOMING SESSIONS */}
             {remainingSessions.length > 0 && (
-              <div className="space-y-2 pt-1">
-                <h4 className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              <div className="space-y-2.5 pt-1">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#8A7C75]">
                   {t('Subsequent Scheduled Sessions', 'आगामी अन्य सत्र')} ({remainingSessions.length})
                 </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                   {remainingSessions.map((b: any, bIdx: number) => {
                     const st = (b.status || 'PENDING').toUpperCase();
                     const meetLink =
@@ -638,39 +638,41 @@ export default function AdminUpcomingMeetingsTab({
                     return (
                       <div
                         key={b.id || bIdx}
-                        className="p-3.5 rounded-xl bg-[#FFFDF9] border border-stone-200/80 shadow-2xs space-y-2.5"
+                        className="p-4 rounded-2xl bg-white border border-[#E8E1D7] hover:border-[#D5C9BA] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 space-y-3"
                       >
-                        <div className="flex items-center justify-between gap-2 border-b border-stone-100 pb-2">
+                        <div className="flex items-center justify-between gap-2 border-b border-[#EFEAE2] pb-2.5">
                           <div className="flex items-center gap-1.5">
-                            <Clock className="w-3.5 h-3.5 text-amber-700 stroke-[1.75]" />
-                            <span className="font-medium text-[11.5px] text-stone-800 font-mono">
+                            <Clock className="w-3.5 h-3.5 text-[#5B0D15] stroke-[1.85]" />
+                            <span className="font-semibold text-[12px] text-[#2C2420]">
                               {b.scheduledDate} • {b.scheduledTime || 'Confirmed Slot'}
                             </span>
                           </div>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase tracking-wide bg-amber-50 text-amber-700 border border-amber-200/80">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-[#FAF7F2] text-[#5B0D15] border border-[#E5DDD3]">
                             {st}
                           </span>
                         </div>
 
                         <div>
-                          <h4 className="text-[13px] font-semibold text-stone-900">
-                            {b.serviceTitle || b.serviceType || 'Vedic Consultation'}
+                          <h4 className="text-[14px] font-bold text-[#1C1513] leading-snug">
+                            {String(b.serviceTitle || b.serviceType || 'Vedic Consultation')
+                              .toLowerCase()
+                              .replace(/\b\w/g, (c) => c.toUpperCase())}
                           </h4>
-                          <div className="text-[11.5px] text-stone-600 mt-1 flex items-center justify-between flex-wrap gap-1">
-                            <span className="font-medium text-stone-800 flex items-center gap-1">
-                              <User className="w-3 h-3 text-stone-400 stroke-[1.75]" />
+                          <div className="text-[12px] text-[#5E524C] mt-1.5 flex items-center justify-between flex-wrap gap-1">
+                            <span className="font-semibold text-[#2C2420] flex items-center gap-1.5">
+                              <User className="w-3.5 h-3.5 text-[#8A7C75] stroke-[1.75]" />
                               <span>{b.customerName || 'Vedic Seeker'}</span>
                             </span>
                             {b.customerPhone && (
-                              <span className="font-mono text-stone-500 flex items-center gap-1">
-                                <Phone className="w-3 h-3 text-stone-400 stroke-[1.75]" />
+                              <span className="text-[#5E524C] flex items-center gap-1">
+                                <Phone className="w-3 h-3 text-[#8A7C75] stroke-[1.75]" />
                                 <span>{b.customerPhone}</span>
                               </span>
                             )}
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-100 flex-wrap">
+                        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFEAE2] flex-wrap">
                           {(() => {
                             const joinWin = getMeetingWindowStatus(
                               b.scheduledDate,
@@ -685,7 +687,7 @@ export default function AdminUpcomingMeetingsTab({
                                   href={meetLink}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-[11.5px] shadow-2xs transition-all active:scale-95"
+                                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[11.5px] shadow-2xs transition-all active:scale-95"
                                 >
                                   <Video className="w-3 h-3 stroke-[1.75]" />
                                   <span>{t('Join Room', 'रूम से जुड़ें')}</span>
@@ -698,7 +700,7 @@ export default function AdminUpcomingMeetingsTab({
                                 type="button"
                                 disabled
                                 title={joinWin.opensAtLabel ? `Unlocks at ${joinWin.opensAtLabel}` : undefined}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-stone-200 text-stone-500 border border-stone-300 font-medium text-[11.5px] cursor-not-allowed opacity-85"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF7F2] text-[#8A7C75] border border-[#E5DDD3] font-semibold text-[11.5px] cursor-not-allowed"
                               >
                                 <Lock className="w-3 h-3 stroke-[1.75]" />
                                 <span>{joinWin.countdownText || t('Locked', 'लॉक्ड')}</span>
@@ -710,7 +712,7 @@ export default function AdminUpcomingMeetingsTab({
                             <button
                               type="button"
                               onClick={() => onOpenBooking(b)}
-                              className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-[#FFFDF9] border border-stone-200 hover:bg-stone-50 text-stone-700 font-medium text-[11.5px] transition-all cursor-pointer shadow-2xs active:scale-95"
+                              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#FAF7F2] border border-[#E5DDD3] hover:bg-[#5B0D15] hover:text-white hover:border-[#5B0D15] text-[#5B0D15] font-semibold text-[11.5px] transition-all cursor-pointer active:scale-95"
                             >
                               <span>{t('Manage Lifecycle →', 'प्रबंधन करें →')}</span>
                             </button>

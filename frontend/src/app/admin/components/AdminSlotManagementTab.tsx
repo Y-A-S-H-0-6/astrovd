@@ -96,8 +96,8 @@ export default function AdminSlotManagementTab({
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[11px] font-medium shadow-2xs">
                 <Ban className="w-3.5 h-3.5 text-rose-600 stroke-[1.75] shrink-0" />
                 <span>
-                  {t('Sanctuary Blocked', 'परामर्श अवरुद्ध')} (
-                  {availabilityData.blockedReason || t('Holiday', 'अवकाश')})
+                  {t('Date Blocked', 'दिनांक अवरुद्ध')}
+                  {availabilityData.blockedReason ? ` — ${availabilityData.blockedReason}` : ''}
                 </span>
               </div>
             </div>
@@ -289,41 +289,41 @@ export default function AdminSlotManagementTab({
               return (
                 <div
                   key={slot.id}
-                  className={`rounded-2xl border transition-all duration-200 flex flex-col justify-between overflow-hidden shadow-2xs relative group ${
+                  className={`rounded-2xl border transition-all duration-200 flex flex-col justify-between overflow-hidden shadow-[0_2px_10px_rgba(28,18,14,0.04)] relative group ${
                     isBooked
-                      ? 'bg-rose-50/20 border-rose-200/80 hover:border-rose-300'
+                      ? 'bg-white border-rose-200 hover:border-rose-300 hover:shadow-md'
                       : isDimmed
-                      ? 'bg-stone-50/80 border-stone-200'
+                      ? 'bg-[#FAF7F2]/80 border-[#E8E1D7]'
                       : isPublished && !availabilityData?.isBlocked
-                      ? 'bg-[#FFFDF9] border-stone-200/80 hover:border-amber-400/80'
-                      : 'bg-stone-50/70 border-stone-200/80'
+                      ? 'bg-white border-[#E8E1D7] hover:border-[#D5C9BA] hover:shadow-md hover:-translate-y-0.5'
+                      : 'bg-[#FAF7F2]/70 border-[#E8E1D7]'
                   }`}
                 >
                   {/* Card Header: Slot Time */}
-                  <div className="p-3.5 pb-2.5 bg-stone-50/40 border-b border-stone-100 flex items-center justify-between gap-2">
+                  <div className="p-4 pb-3 border-b border-[#EFEAE2] flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Clock
-                        className={`w-3.5 h-3.5 stroke-[1.75] shrink-0 ${
-                          isDimmed ? 'text-stone-400' : 'text-amber-700'
+                        className={`w-4 h-4 stroke-[1.85] shrink-0 ${
+                          isDimmed ? 'text-[#8A7C75]' : 'text-[#5B0D15]'
                         }`}
                       />
                       <div
                         className={`flex items-baseline gap-1 ${
-                          isDimmed ? 'opacity-50 blur-[0.5px]' : ''
+                          isDimmed ? 'opacity-65' : ''
                         }`}
                       >
-                        <span className="font-sans font-semibold text-[15px] sm:text-base text-stone-900 group-hover:text-[#5B0D15] transition-colors tabular-nums">
+                        <span className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] font-bold text-[16px] text-[#1C1513] group-hover:text-[#5B0D15] transition-colors tabular-nums">
                           {timeDigits}
                         </span>
                         {timePeriod && (
-                          <span className="font-sans font-medium text-[11px] text-stone-500 uppercase tracking-wide">
+                          <span className="font-semibold text-[11px] text-[#5E524C] uppercase tracking-wide">
                             {timePeriod}
                           </span>
                         )}
                       </div>
                       <span
-                        className={`px-1.5 py-0.5 rounded text-[10px] font-medium bg-stone-100 text-stone-600 border border-stone-200/60 ${
-                          isDimmed ? 'opacity-50 blur-[0.5px]' : ''
+                        className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-[#FAF7F2] text-[#5E524C] border border-[#E5DDD3] ${
+                          isDimmed ? 'opacity-65' : ''
                         }`}
                       >
                         {slot.durationMinutes}m
@@ -376,35 +376,35 @@ export default function AdminSlotManagementTab({
 
                   {/* Card Body: Meaningful Slot Context */}
                   <div
-                    className={`p-3.5 space-y-2 flex-1 transition-all duration-200 ${
-                      isDimmed ? 'filter blur-[1.5px] opacity-55 select-none' : ''
+                    className={`p-4 space-y-2 flex-1 transition-all duration-200 ${
+                      isDimmed ? 'opacity-70 select-none' : ''
                     }`}
                   >
                     {isBooked && slot.booking ? (
-                      <div className="p-2.5 rounded-xl bg-[#FFFDF9] border border-rose-200/70 space-y-1 shadow-2xs">
+                      <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E5DDD3] space-y-1">
                         <div className="flex items-center justify-between gap-1">
-                          <span className="font-medium text-stone-900 text-xs truncate">
+                          <span className="font-bold text-[#1C1513] text-xs truncate">
                             {slot.booking.customerName || 'Devotee Seeker'}
                           </span>
-                          <span className="px-2 py-0.5 rounded text-[9px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80 uppercase">
+                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-white text-[#5B0D15] border border-[#E5DDD3] uppercase">
                             {slot.booking.status}
                           </span>
                         </div>
-                        <p className="text-[11px] text-stone-600 truncate flex items-center gap-1.5">
-                          <Phone className="w-3 h-3 stroke-[1.75] text-emerald-600 shrink-0" />
+                        <p className="text-[11.5px] text-[#5E524C] truncate flex items-center gap-1.5">
+                          <Phone className="w-3 h-3 stroke-[1.75] text-[#5B0D15] shrink-0" />
                           <span>{slot.booking.customerPhone || 'Contact verified'}</span>
                         </p>
                       </div>
                     ) : (
-                      <p className="text-[12px] text-stone-500 leading-relaxed">
+                      <p className="text-[12.5px] text-[#5E524C] leading-relaxed">
                         {slot.notes ? (
-                          <span className="italic text-stone-700">{slot.notes}</span>
+                          <span className="italic text-[#2C2420]">{slot.notes}</span>
                         ) : isPublished && !availabilityData?.isBlocked ? (
                           <span>
                             Standard 1-on-1 consultation slot open for devotee bookings.
                           </span>
                         ) : (
-                          <span className="text-amber-800/90 italic font-normal">
+                          <span className="text-[#8A7C75] italic font-normal">
                             {t(
                               'Unpublished — Hidden from devotee booking catalogue.',
                               'अप्रकाशित — सार्वजनिक बुकिंग से छिपा हुआ।'
@@ -416,7 +416,7 @@ export default function AdminSlotManagementTab({
                   </div>
 
                   {/* Card Footer: Structured Action Controls */}
-                  <div className="px-3.5 py-2.5 bg-stone-50/60 border-t border-stone-100 flex items-center justify-between gap-2 z-20 relative">
+                  <div className="px-4 py-2.5 border-t border-[#EFEAE2] flex items-center justify-between gap-2 z-20 relative">
                     <button
                       type="button"
                       disabled={isDateBlocked}

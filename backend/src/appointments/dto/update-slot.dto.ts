@@ -1,23 +1,26 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsBoolean, IsInt, Min, Max } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsInt, Min, Max, Matches } from 'class-validator';
 
 export class UpdateSlotDto {
   @ApiPropertyOptional({
-    description: 'New start time (only allowed if slot has no active booking)',
+    description: 'New start time in 12-hour format (only allowed if slot has no active booking)',
     example: '10:30 AM',
   })
   @IsOptional()
   @IsString()
+  @Matches(/^(0?[1-9]|1[0-2]):[0-5]\d\s*(AM|PM)$/i, {
+    message: 'Start time must be a valid 12-hour time like "06:30 PM" or "10:00 AM"',
+  })
   startTime?: string;
 
   @ApiPropertyOptional({
-    description: 'Slot duration in minutes',
+    description: 'Slot duration in minutes (10-180)',
     example: 60,
   })
   @IsOptional()
   @IsInt()
   @Min(10)
-  @Max(240)
+  @Max(180)
   durationMinutes?: number;
 
   @ApiPropertyOptional({

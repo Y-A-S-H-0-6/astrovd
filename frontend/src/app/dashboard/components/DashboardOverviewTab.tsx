@@ -33,6 +33,8 @@ interface DashboardOverviewTabProps {
   onTabChange: (tab: DashboardTab) => void;
   onEditKundli?: () => void;
   formatGoogleMeetLink: (bookingId: string) => string;
+  globalSearch?: string;
+  onClearGlobalSearch?: () => void;
   t: (en: string, hi: string) => string;
 }
 
@@ -43,6 +45,8 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
   onTabChange,
   onEditKundli,
   formatGoogleMeetLink,
+  globalSearch = '',
+  onClearGlobalSearch,
   t,
 }) => {
   // Dynamic greeting based on current time
@@ -62,11 +66,26 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
     });
   }, []);
 
-  // Find next upcoming consultation
+  const normalizedSearch = globalSearch.trim().toLowerCase();
+
+  // Find next upcoming consultation (filtered by globalSearch if active)
   const upcomingBookings = bookings.filter(
     (b) => b.status === 'CONFIRMED' || b.status === 'PENDING_PAYMENT' || b.status === 'PAID'
   );
-  const nextBooking = upcomingBookings[0] || bookings[0] || null;
+  const filteredBookings = useMemo(() => {
+    if (!normalizedSearch) return bookings;
+    return bookings.filter((b) => {
+      const title = (b.serviceTitle || b.service?.title || '').toLowerCase();
+      const pandit = (b.pandit || b.panditName || b.astrologerName || b.astrologer?.name || '').toLowerCase();
+      const ref = String(b.bookingRef || b.id || b._id || '').toLowerCase();
+      const status = String(b.status || '').toLowerCase();
+      return title.includes(normalizedSearch) || pandit.includes(normalizedSearch) || ref.includes(normalizedSearch) || status.includes(normalizedSearch);
+    });
+  }, [bookings, normalizedSearch]);
+
+  const nextBooking = normalizedSearch
+    ? filteredBookings[0] || null
+    : upcomingBookings[0] || bookings[0] || null;
 
   // Flatten orders so each product has its own dedicated container
   const recentProductItems = useMemo(() => {
@@ -99,7 +118,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
             ? `Delivered on ${dateStr}`
             : status === 'SHIPPED' || status === 'IN_TRANSIT'
               ? `Expected by ${dateStr}`
-              : `Consecration in Progress`);
+              : `Order in Progress`);
 
         const rawSubtext =
           ord.deliverySubtext ||
@@ -107,11 +126,11 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
             ? 'Your item has been delivered'
             : status === 'SHIPPED' || status === 'IN_TRANSIT'
               ? 'Your item is in transit'
-              : 'Pran-Pratishtha underway');
+              : '');
 
         const deliverySubtext =
-          rawSubtext.toLowerCase().includes('pran-pratishtha') && rawSubtext.length > 25
-            ? 'Pran-Pratishtha underway'
+          rawSubtext.toLowerCase().includes('pran-pratishtha')
+            ? ''
             : rawSubtext;
 
         const items =
@@ -165,11 +184,41 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
           };
         });
       })
-      .slice(0, 3);
-  }, [orders]);
+      .filter((entry) => {
+        if (!normalizedSearch) return true;
+        const name = String(entry.item?.name || '').toLowerCase();
+        const heading = String(entry.deliveryHeading || '').toLowerCase();
+        const status = String(entry.status || '').toLowerCase();
+        const ordNum = String(entry.order?.orderNumber || entry.order?.id || entry.order?._id || '').toLowerCase();
+        return (
+          name.includes(normalizedSearch) ||
+          heading.includes(normalizedSearch) ||
+          status.includes(normalizedSearch) ||
+          ordNum.includes(normalizedSearch)
+        );
+      })
+      .slice(0, normalizedSearch ? 10 : 3);
+  }, [orders, normalizedSearch]);
 
   return (
     <div className="font-['Manrope',sans-serif] space-y-6 animate-fadeIn text-[#29252A] w-full min-w-0">
+      {normalizedSearch && (
+        <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-2xs text-xs">
+          <span className="text-[#4A2E35] font-medium">
+            {t('Search results for', 'खोज परिणाम')}: <strong className="text-[#5B0D15]">&ldquo;{globalSearch.trim()}&rdquo;</strong>
+            {' '}({filteredBookings.length} {t('consultations', 'परामर्श')}, {recentProductItems.length} {t('orders', 'ऑर्डर्स')})
+          </span>
+          {onClearGlobalSearch && (
+            <button
+              type="button"
+              onClick={onClearGlobalSearch}
+              className="px-3 py-1 rounded-full bg-[#FAF4EC] hover:bg-[#5B0D15] text-[#5B0D15] hover:text-white font-semibold transition-colors cursor-pointer"
+            >
+              {t('Clear', 'साफ़ करें')}
+            </button>
+          )}
+        </div>
+      )}
       {/* 1. Welcome Greeting Banner (Admin Executive Style) */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4A0A16] via-[#64143B] to-[#3B0710] text-white p-6 sm:p-7 shadow-xl border border-[#7A1D2E]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl" />
@@ -182,10 +231,6 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
               <span>{greeting}</span>
               <span className="text-white/40">•</span>
               <span className="text-white/85">{todayFormatted}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{t('Sanctuary Live', 'सक्रिय कक्ष')}</span>
             </span>
           </div>
 
@@ -220,12 +265,12 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
         </div>
       </div>
 
-      {/* 2. Top 3 Metric KPI Cards (Clean Modern Admin Style) */}
+      {/* 2. Top 3 Metric KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Metric 1: Zodiac Sign / Rashi */}
         <div
-          onClick={() => onTabChange('settings')}
-          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-amber-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+          onClick={() => (onEditKundli ? onEditKundli() : onTabChange('settings'))}
+          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-stone-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
@@ -252,7 +297,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
         {/* Metric 2: Consultations */}
         <div
           onClick={() => onTabChange('consultations')}
-          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-[#7A1F3D]/40 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-stone-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
@@ -278,14 +323,14 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
           </div>
         </div>
 
-        {/* Metric 3: Store Orders */}
+        {/* Metric 3: Orders */}
         <div
           onClick={() => onTabChange('orders')}
-          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-sky-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-stone-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
         >
           <div className="flex items-center justify-between mb-3">
             <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
-              {t('Sacred Orders', 'पावन ऑर्डर्स')}
+              {t('Orders', 'ऑर्डर्स')}
             </span>
             <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-700 flex items-center justify-center group-hover:scale-105 transition-transform">
               <Package className="w-4 h-4" />
@@ -304,54 +349,51 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
             <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
           </div>
         </div>
-
       </div>
 
       {/* 3. Upcoming Consultation Spotlight (If present) */}
       {nextBooking && (
-        <div className="rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] p-5 sm:p-6 overflow-hidden relative font-['Manrope',sans-serif]">
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#7A1F3D] via-amber-500 to-[#7A1F3D]" />
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1.5 uppercase tracking-wider">
-                  <Sparkles className="w-3 h-3 text-[#5B0D15]" />
-                  <span>{t('Next Scheduled Session', 'अगला निर्धारित परामर्श')}</span>
-                </span>
+        <div className="rounded-2xl bg-[#FFFDF9] border border-stone-200/90 hover:border-stone-300 hover:shadow-md transition-all duration-200 shadow-xs p-5 sm:p-6 overflow-hidden relative font-['Plus_Jakarta_Sans','Manrope',sans-serif]">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-3 flex-1 min-w-0">
+              <div className="flex items-center gap-2.5 flex-wrap">
                 {!['CANCELLED', 'REJECTED', 'COMPLETED'].includes(nextBooking.status) ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 uppercase">
-                    {t('Confirmed', 'पुष्टीकृत')}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wide">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                    <span>{t('Confirmed', 'पुष्टीकृत')}</span>
                   </span>
                 ) : nextBooking.status === 'COMPLETED' ? (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-stone-100 text-stone-700 border border-stone-300 uppercase">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-stone-700 border border-stone-200 uppercase tracking-wide">
                     {t('Completed', 'सम्पन्न')}
                   </span>
                 ) : (
-                  <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-stone-100 text-stone-500 border border-stone-300 uppercase">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold bg-stone-100 text-stone-500 border border-stone-200 uppercase tracking-wide">
                     {t('Cancelled', 'रद्द')}
                   </span>
                 )}
-                <span className="text-xs font-bold text-[#5B0D15] bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-[11.5px] font-bold text-[#5B0D15] bg-[#FAF4EC] border border-[#E7D8C4]">
                   Dakshina: ₹{Number(nextBooking.totalCost || nextBooking.fee || 2100).toLocaleString('en-IN')}
                 </span>
               </div>
 
-              <div>
-                <h3 className="font-bold text-lg sm:text-xl text-stone-900 leading-snug">
-                  {nextBooking.serviceTitle || nextBooking.service?.title || 'Vedic Astrological Consultation'}
+              <div className="space-y-1.5">
+                <h3 className="font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif] font-semibold text-[16px] sm:text-[18px] text-[#1C1513] leading-snug tracking-normal">
+                  {String(nextBooking.serviceTitle || nextBooking.service?.title || 'Vedic Astrological Consultation')
+                    .toLowerCase()
+                    .replace(/\b\w/g, (c) => c.toUpperCase())}
                 </h3>
-                <p className="text-xs text-stone-600 mt-0.5">
-                  {t('With', 'मार्गदर्शक')}: <strong className="text-stone-900">{nextBooking.panditName || 'Dr. Pandit Vishal Dubey'}</strong>
+                <p className="text-[12.5px] sm:text-[13px] text-[#5C3A42]">
+                  {t('With', 'मार्गदर्शक')}: <strong className="font-semibold text-[#2A0E13]">{nextBooking.panditName || 'Dr. Pandit Vishal Dubey'}</strong>
                 </p>
               </div>
 
-              <div className="flex items-center gap-4 text-xs text-stone-600 flex-wrap">
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Calendar className="w-4 h-4 text-amber-700" />
+              <div className="flex items-center gap-2.5 text-xs flex-wrap pt-0.5">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF4EC] border border-[#E7D8C4] font-semibold text-[#3D2429]">
+                  <Calendar className="w-3.5 h-3.5 text-[#7A1F3D] shrink-0" />
                   <span>{nextBooking.bookingDate || nextBooking.date || 'Scheduled Soon'}</span>
                 </span>
-                <span className="flex items-center gap-1.5 font-medium">
-                  <Clock className="w-4 h-4 text-amber-700" />
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF4EC] border border-[#E7D8C4] font-semibold text-[#3D2429]">
+                  <Clock className="w-3.5 h-3.5 text-[#7A1F3D] shrink-0" />
                   <span>{nextBooking.slot || nextBooking.time || 'Confirmed Time Slot'}</span>
                 </span>
               </div>
@@ -429,7 +471,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
         </div>
       )}
 
-      {/* 4. Recent Sacred Orders Tracker */}
+      {/* 4. Recent Orders Tracker */}
       <div className="w-full bg-[#FFFDF9] rounded-2xl border border-[#E7D8C4] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-[#EFE4D4]">
           <div className="flex items-center gap-2.5">
@@ -437,7 +479,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
               <Package className="w-4 h-4" />
             </div>
             <h3 className="text-[17px] font-bold text-[#29252A]">
-              {t('Recent Sacred Orders', 'हाल के सिद्ध ऑर्डर्स')}
+              {t('Recent Orders', 'हाल के ऑर्डर्स')}
             </h3>
           </div>
           <button
@@ -456,7 +498,9 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
               <ShoppingCart className="w-5 h-5" />
             </div>
             <p className="text-xs text-stone-500">
-              {t('You have not placed any sacred store orders yet.', 'अभी तक आपने कोई ऑर्डर नहीं दिया है।')}
+              {normalizedSearch
+                ? t('No orders match your search.', 'आपकी खोज से मेल खाने वाला कोई ऑर्डर नहीं मिला।')
+                : t('You have not placed any sacred store orders yet.', 'अभी तक आपने कोई ऑर्डर नहीं दिया है।')}
             </p>
             <Link
               href="/products"
@@ -484,7 +528,7 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     {/* Full-bleed Product Image */}
                     <div className="relative shrink-0">
-                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-stone-200/90 group-hover:border-amber-400 overflow-hidden shadow-xs transition-all duration-300">
+                      <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border border-stone-200/90 group-hover:border-stone-300 overflow-hidden shadow-xs transition-all duration-300">
                         <img
                           src={itImg}
                           alt={it.name}
@@ -500,10 +544,12 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
                     <div className="min-w-0 flex-1 space-y-1">
                       {/* 1. Product Name */}
                       <h4
-                        className="font-serif font-bold text-base sm:text-[17px] text-stone-900 group-hover:text-[#5B0D15] transition-colors line-clamp-1 leading-snug tracking-tight"
+                        className="font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif] font-semibold text-[16px] sm:text-[18px] text-[#1C1513] group-hover:text-[#5B0D15] transition-colors line-clamp-1 leading-snug tracking-normal"
                         title={it.name}
                       >
-                        {it.name}
+                        {String(it.name || '')
+                          .toLowerCase()
+                          .replace(/\b\w/g, (c) => c.toUpperCase())}
                       </h4>
 
                       {/* 2. Subtitle / Energization Description */}
@@ -537,9 +583,11 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
                         />
                         <span>{deliveryHeading}</span>
                       </div>
-                      <p className="text-xs text-stone-500 line-clamp-1 sm:text-right">
-                        {deliverySubtext}
-                      </p>
+                      {deliverySubtext && (
+                        <p className="text-xs text-stone-500 line-clamp-1 sm:text-right">
+                          {deliverySubtext}
+                        </p>
+                      )}
                     </div>
 
                     <div className="pt-0.5 flex sm:justify-end">

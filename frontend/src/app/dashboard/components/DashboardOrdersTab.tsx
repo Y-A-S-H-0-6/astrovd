@@ -237,6 +237,7 @@ function getStageTimestamp(
 interface DashboardOrdersTabProps {
   orders: any[];
   ordersLoading: boolean;
+  globalSearch?: string;
   t: (en: string, hi: string) => string;
   currentPage?: number;
   totalPages?: number;
@@ -249,6 +250,7 @@ interface DashboardOrdersTabProps {
 export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
   orders,
   ordersLoading,
+  globalSearch = '',
   t,
   currentPage = 1,
   totalPages = 1,
@@ -609,11 +611,22 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
       return false;
     }
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
+    const activeSearch = (searchQuery.trim() || globalSearch.trim()).toLowerCase();
+    if (activeSearch) {
       const id = entry.rawOrderId.toLowerCase();
+      const dispId = entry.displayOrderNum.toLowerCase();
       const pName = entry.item.name.toLowerCase();
-      return id.includes(q) || pName.includes(q);
+      const variant = String(entry.item.variant || '').toLowerCase();
+      const status = String(entry.status || '').toLowerCase();
+      const heading = String(entry.deliveryHeading || '').toLowerCase();
+      return (
+        id.includes(activeSearch) ||
+        dispId.includes(activeSearch) ||
+        pName.includes(activeSearch) ||
+        variant.includes(activeSearch) ||
+        status.includes(activeSearch) ||
+        heading.includes(activeSearch)
+      );
     }
     return true;
   });
@@ -621,24 +634,16 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
   return (
     <div className="font-['Manrope',sans-serif] space-y-5 text-[#29252A]">
       {/* 1. Orders Header Card */}
-      <div className="bg-[#FFFDF9] rounded-2xl border border-[#E7D8C4] p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFF3DF] text-[#7A1F3D] border border-[#E9BD83]">
-              <Sparkles className="w-3 h-3 text-[#7A1F3D]" />
-              <span>{t('Sacred Store Products', 'पावन स्टोर उत्पाद')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#F4F5F7] text-stone-600 border border-[#E7D8C4]">
-              <Package className="w-3 h-3 text-stone-500" />
-              <span>{allProductItems.length} {t('Consecrated Items', 'कुल उत्पाद')}</span>
-            </span>
-          </div>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4A0A16] via-[#64143B] to-[#3B0710] text-white p-5 sm:p-6 shadow-xl border border-[#7A1D2E]/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-rose-500/10 blur-3xl" />
 
-          <h2 className="text-xl sm:text-2xl font-bold text-[#29252A] tracking-tight">
+        <div className="relative z-10 space-y-1">
+          <h2 className="font-['Cormorant_Garamond','Playfair_Display',serif] text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight">
             {t('My Sacred Orders & Deliveries', 'मेरे ऑर्डर्स एवं पार्सल ट्रैकिंग')}
           </h2>
 
-          <p className="text-xs sm:text-sm text-stone-500 leading-relaxed max-w-xl">
+          <p className="text-xs sm:text-sm text-stone-200/90 leading-relaxed max-w-xl">
             {t(
               'Every product has its dedicated tracking, consecrated photo, invoice, and reviews.',
               'प्रत्येक उत्पाद का अपना अलग बॉक्स, वास्तविक तस्वीर, ट्रैकिंग एवं समीक्षा।'
@@ -646,12 +651,12 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 pt-1 md:pt-0">
+        <div className="relative z-10 flex items-center gap-2 shrink-0 pt-1 md:pt-0">
           <Link
             href="/products"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#7A1F3D] hover:bg-[#701322] text-white font-semibold text-xs shadow-xs hover:shadow-md transition-all whitespace-nowrap active:scale-95"
+            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#2A0E13] font-bold text-xs shadow-md hover:shadow-lg transition-all whitespace-nowrap active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 transition-transform group-hover:scale-110" />
+            <Sparkles className="w-3.5 h-3.5 text-[#5B0D15] transition-transform group-hover:scale-110" />
             <span>{t('Browse Sacred Store', 'स्टोर देखें')}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
@@ -719,8 +724,18 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
             placeholder={t('Search by order ID or item...', 'ऑर्डर आईडी या वस्तु खोजें...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full h-9 pl-9 pr-3 text-xs rounded-xl bg-[#FFFDF9] border border-[#E7D8C4] focus:border-[#7A1F3D]/40 outline-none transition-all placeholder:text-stone-400"
+            className="w-full h-9 pl-9 pr-8 text-xs rounded-xl bg-[#FFFDF9] border border-[#E7D8C4] focus:border-[#7A1F3D]/40 outline-none transition-all placeholder:text-stone-400"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-stone-400 hover:text-stone-700 cursor-pointer"
+              aria-label="Clear order search"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -771,13 +786,13 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
             return (
               <div
                 key={entry.uniqueKey}
-                className="bg-[#FFFDF9] rounded-2xl border border-stone-200 hover:border-stone-300 hover:shadow-md transition-all overflow-hidden group font-sans"
+                className="bg-white rounded-2xl border border-[#E8E1D7] hover:border-[#D5C9BA] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden group font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif]"
               >
                 {/* 1. Header of this Product: Order ID, Date, Status pill, Price */}
-                <div className="bg-stone-50/70 border-b border-stone-100 px-4 py-2.5 sm:px-5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+                <div className="bg-white px-4 pt-3 pb-1 sm:px-5 sm:pt-3.5 sm:pb-1 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     {/* Order ID badge */}
-                    <div className="flex items-center gap-1 font-mono text-[11px] font-semibold text-stone-700 bg-[#FFFDF9] px-2.5 py-0.5 rounded-md border border-stone-200 shadow-2xs">
+                    <div className="flex items-center gap-1 font-mono text-[11px] font-semibold text-stone-700 bg-[#FAF7F2] px-2.5 py-0.5 rounded-md border border-[#E5DDD3]">
                       <span>{entry.displayOrderNum}</span>
                       <button
                         type="button"
@@ -819,20 +834,20 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
                       </span>
                     )}
                     {entry.isPacked && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFF3DF] text-indigo-900 border border-[#E9BD83]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200 shadow-2xs">
+                        <Package className="w-3 h-3 text-indigo-600" />
                         <span>Packed</span>
                       </span>
                     )}
                     {entry.isProcessing && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-900 border border-sky-200">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-sky-50 text-sky-900 border border-sky-200">
                         <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-pulse" />
                         <span>Processing</span>
                       </span>
                     )}
                     {entry.isConfirmed && (
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFF3DF] text-blue-900 border border-[#E9BD83]">
-                        <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-800 border border-blue-200 shadow-2xs">
+                        <CheckCircle2 className="w-3 h-3 text-blue-600" />
                         <span>Confirmed</span>
                       </span>
                     )}
@@ -863,7 +878,7 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
                 </div>
 
                 {/* 2. Main Product Details Content */}
-                <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div className="px-4 pt-3 pb-4 sm:px-5 sm:pt-3.5 sm:pb-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-start sm:items-center gap-4 min-w-0 flex-1">
                     {/* Full-bleed Product Image - Clickable to open product details */}
                     <div
@@ -888,61 +903,69 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
                       </div>
                     </div>
 
-                    <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="min-w-0 flex-1 space-y-2">
                       {/* 1. Product Name - Clickable to open product details */}
                       <h4
                         onClick={() => setSelectedProductDetail(findProductInCatalog(entry.item))}
-                        className="font-['Playfair_Display',Georgia,serif] font-bold text-base sm:text-[18px] text-stone-900 group-hover:text-[#5B0D15] hover:underline cursor-pointer transition-colors line-clamp-1 leading-snug tracking-normal"
+                        className="font-['Plus_Jakarta_Sans','Inter',system-ui,sans-serif] font-semibold text-[16px] sm:text-[18px] text-[#1C1513] group-hover:text-[#5B0D15] hover:underline cursor-pointer transition-colors line-clamp-1 leading-snug tracking-normal"
                         title={t('Click to view details', 'विवरण देखने के लिए क्लिक करें')}
                       >
-                        {entry.item.name}
+                        {String(entry.item.name || '')
+                          .toLowerCase()
+                          .replace(/\b\w/g, (c) => c.toUpperCase())}
                       </h4>
 
-                      {/* 2. Subtitle / Details */}
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-600 bg-stone-100/90 px-2 py-0.5 rounded-md border border-stone-200/60">
-                          <Sparkles className="w-3 h-3 text-amber-600 shrink-0" />
-                          <span>{entry.item.subtitle || entry.item.variant || 'Vedic Consecrated & Energized'}</span>
-                        </span>
-                      </div>
+                      {/* 2. Variant (if present and not generic placeholder) */}
+                      {entry.item.variant &&
+                        !String(entry.item.variant).toLowerCase().includes('authentic vedic item') && (
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="inline-flex items-center text-[11.5px] font-medium text-[#5C3A42] bg-[#FAF4EC] px-2.5 py-0.5 rounded-md border border-[#E7D8C4]">
+                            {entry.item.variant}
+                          </span>
+                        </div>
+                      )}
 
                       {/* 3. Price & Quantity */}
                       <div className="flex items-center gap-2.5 pt-0.5">
                         <span className="text-base sm:text-lg font-bold text-[#5B0D15]">
                           ₹{Number(itPrice).toLocaleString('en-IN')}
                         </span>
-                        <span className="text-[11px] font-semibold text-stone-600 bg-stone-100 border border-stone-200/70 px-2.5 py-0.5 rounded-md">
+                        <span className="text-[11px] font-bold text-[#4A2E35] bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-md">
                           Qty: {itQty}
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Delivery milestone (Clean Flipkart / Amazon style) */}
-                  <div className="md:w-64 shrink-0 md:pl-5 md:border-l md:border-stone-100 flex flex-col justify-center space-y-1.5 bg-stone-50/50 md:bg-transparent p-3 md:p-0 rounded-xl border border-stone-100 md:border-0">
+                  {/* Delivery milestone */}
+                  <div className="md:w-72 shrink-0 md:pl-5 md:border-l md:border-[#EFEAE2] flex flex-col justify-center space-y-1">
                     <div className="flex items-center gap-2">
                       <span
                         className={`w-2.5 h-2.5 rounded-full shrink-0 ${
                           entry.isDelivered
                             ? 'bg-emerald-600'
+                            : entry.isPacked
+                            ? 'bg-indigo-600'
                             : entry.isShipped
-                            ? 'bg-blue-600 animate-pulse'
+                            ? 'bg-purple-600 animate-pulse'
+                            : entry.isConfirmed
+                            ? 'bg-blue-600'
                             : 'bg-amber-600 animate-pulse'
                         }`}
                       />
-                      <span className="font-bold text-xs sm:text-[13px] text-stone-900 tracking-tight leading-snug">
+                      <span className="font-bold text-[13px] text-[#1C1513] tracking-tight leading-snug">
                         {entry.deliveryHeading}
                       </span>
                     </div>
 
-                    <p className="text-xs text-stone-500 pl-4.5 leading-normal">
+                    <p className="text-[11.5px] text-[#5E524C] pl-4.5 leading-relaxed">
                       {entry.deliverySubtext}
                     </p>
                   </div>
                 </div>
 
                 {/* 3. Action Buttons Footer */}
-                <div className="bg-stone-50/60 border-t border-stone-100 px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="bg-white px-4 pt-1 pb-3.5 sm:px-5 sm:pt-1 sm:pb-4 flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     {/* Track Shipment Button */}
                     <button
@@ -970,11 +993,6 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
                         <span>{t('Rate & Review', 'समीक्षा लिखें')}</span>
                       </button>
                     )}
-                  </div>
-
-                  <div className="text-xs text-stone-400 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-stone-300" />
-                    <span>{t('Authentic Vedic Item', 'प्रामाणिक वैदिक सामग्री')}</span>
                   </div>
                 </div>
               </div>

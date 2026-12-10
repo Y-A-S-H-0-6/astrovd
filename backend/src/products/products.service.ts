@@ -1291,6 +1291,10 @@ export class ProductsService {
       chakra: dto.chakra?.trim() || 'All Chakras',
       chakraHi: dto.chakraHi?.trim() || 'सर्व चक्र',
       mantra: dto.mantra?.trim() || 'ॐ नमः शिवाय',
+      mantraSiddhiPrice:
+        dto.mantraSiddhiPrice !== undefined && dto.mantraSiddhiPrice !== null
+          ? Math.max(0, Number(dto.mantraSiddhiPrice) || 0)
+          : 251,
       dayToWear: dto.dayToWear?.trim() || 'Any auspicious morning after bath',
       dayToWearHi: dto.dayToWearHi?.trim() || 'स्नान के पश्चात शुभ मुहूर्त में',
       beadSize: dto.beadSize?.trim() || '8mm Natural Certified Beads',
@@ -1415,6 +1419,10 @@ export class ProductsService {
       chakra: dto.chakra !== undefined ? dto.chakra.trim() : current.chakra,
       chakraHi: dto.chakraHi !== undefined ? dto.chakraHi.trim() : current.chakraHi,
       mantra: dto.mantra !== undefined ? dto.mantra.trim() : current.mantra,
+      mantraSiddhiPrice:
+        dto.mantraSiddhiPrice !== undefined && dto.mantraSiddhiPrice !== null
+          ? Math.max(0, Number(dto.mantraSiddhiPrice) || 0)
+          : current.mantraSiddhiPrice ?? 251,
       dayToWear: dto.dayToWear !== undefined ? dto.dayToWear.trim() : current.dayToWear,
       dayToWearHi: dto.dayToWearHi !== undefined ? dto.dayToWearHi.trim() : current.dayToWearHi,
       beadSize: dto.beadSize !== undefined ? dto.beadSize.trim() : current.beadSize,

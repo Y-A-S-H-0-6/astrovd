@@ -8,6 +8,7 @@ import { WishlistProvider } from "../context/WishlistContext";
 import { SmoothScroll } from "../components/SmoothScroll";
 import { ScrollRevealInit } from "../components/ScrollRevealInit";
 import { ScrollToTop } from "../components/ScrollToTop";
+import { ScrollRestoration } from "../components/ScrollRestoration";
 import { GlobalJsonLd } from "../components/JsonLd";
 import { cormorant, lato, notoDeva } from "../components/founder-section/fonts";
 
@@ -142,6 +143,7 @@ export default function RootLayout({
             <WishlistProvider>
               {children}
               <Suspense fallback={null}>
+                <ScrollRestoration />
                 <ScrollToTop />
               </Suspense>
             </WishlistProvider>

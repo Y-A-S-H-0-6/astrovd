@@ -605,8 +605,51 @@ export default function CartPage() {
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
   const [couponError, setCouponError] = useState<string | null>(null);
 
-  // Mantra Siddhi (Vedic Energization) optional add-on (validated server-side at ₹251)
-  const MANTRA_SIDDHI_FEE = 251;
+  // Mantra Siddhi (Vedic Energization) optional add-on (live-synced from backend per-product, default ₹251)
+  const [liveSiddhiPrices, setLiveSiddhiPrices] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    let active = true;
+    const apiBase = (process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:5001/api').replace(/\/api\/?$/, '');
+    fetch(`${apiBase}/api/products?limit=100`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const list = Array.isArray(data.data)
+          ? data.data
+          : Array.isArray(data.products)
+          ? data.products
+          : Array.isArray(data)
+          ? data
+          : [];
+        const priceMap: Record<string, number> = {};
+        for (const p of list) {
+          if (typeof p?.mantraSiddhiPrice === 'number' && p.mantraSiddhiPrice >= 0) {
+            if (p.id) priceMap[p.id] = p.mantraSiddhiPrice;
+            if (p.slug) priceMap[p.slug] = p.mantraSiddhiPrice;
+          }
+        }
+        setLiveSiddhiPrices(priceMap);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [items.length]);
+
+  const resolveItemSiddhiPrice = (it: CartItem): number => {
+    if (typeof liveSiddhiPrices[it.id] === 'number') return liveSiddhiPrices[it.id];
+    const matchedKey = Object.keys(liveSiddhiPrices).find((pid) => it.id.startsWith(`${pid}-`));
+    if (matchedKey) return liveSiddhiPrices[matchedKey];
+    if (typeof it.mantraSiddhiPrice === 'number' && it.mantraSiddhiPrice >= 0) {
+      return it.mantraSiddhiPrice;
+    }
+    return 251;
+  };
+
+  const MANTRA_SIDDHI_FEE =
+    items.length > 0 ? Math.max(...items.map(resolveItemSiddhiPrice)) : 251;
   const [mantraSiddhi, setMantraSiddhi] = useState<boolean>(false);
 
   const handleApplyCoupon = (codeToApply?: string) => {

@@ -50,10 +50,17 @@ export default function ServicesPage() {
     const syncFromUrl = () => {
       const params = new URLSearchParams(window.location.search);
       const urlSearch = params.get('search') || params.get('q') || '';
-      if (urlSearch) {
-        setSearchQuery(urlSearch);
-        resetPagination();
+      const urlCat = params.get('category') || 'all';
+      const urlSort = params.get('sort') as 'featured' | 'price-low' | 'price-high' | 'duration' | null;
+
+      setSearchQuery(urlSearch);
+      setSelectedCategory(urlCat);
+      if (urlSort && ['featured', 'price-low', 'price-high', 'duration'].includes(urlSort)) {
+        setSortBy(urlSort);
+      } else {
+        setSortBy('featured');
       }
+      resetPagination();
     };
 
     syncFromUrl();
@@ -367,6 +374,15 @@ export default function ServicesPage() {
 
   const handleCategoryChange = (catId: string) => {
     setSelectedCategory(catId);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (catId && catId !== 'all') {
+        url.searchParams.set('category', catId);
+      } else {
+        url.searchParams.delete('category');
+      }
+      window.history.replaceState(window.history.state, '', url.toString());
+    }
   };
 
   const handleSearchChange = (query: string) => {
@@ -379,12 +395,21 @@ export default function ServicesPage() {
         url.searchParams.delete('search');
         url.searchParams.delete('q');
       }
-      window.history.replaceState({}, '', url.toString());
+      window.history.replaceState(window.history.state, '', url.toString());
     }
   };
 
   const handleSortChange = (newSort: 'featured' | 'price-low' | 'price-high' | 'duration') => {
     setSortBy(newSort);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (newSort && newSort !== 'featured') {
+        url.searchParams.set('sort', newSort);
+      } else {
+        url.searchParams.delete('sort');
+      }
+      window.history.replaceState(window.history.state, '', url.toString());
+    }
   };
 
   // Safe batch loader: loads the next 9 services via backend pagination

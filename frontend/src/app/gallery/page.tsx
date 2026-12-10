@@ -385,8 +385,8 @@ export default function GalleryPage() {
           'Visual glimpses of holy yagyas, temple consecrations, Vedic awards, and divine ceremonies presided over by Dr. Pandit Vishal Dubey (AstroVD).',
           'पूज्य डॉ. पंडित विशाल दुबे (AstroVD) के सानिध्य में संपन्न हुए पावन यज्ञों, प्राण-प्रतिष्ठा, राष्ट्रीय पुरस्कारों एवं दिव्य अनुष्ठानों की पावन झलकियां।'
         )}
-        imageDesktop="/gallery/gallery_hero_panoramic_hd.png"
-        theme="dark"
+        imageDesktop="/images/gallery-hero-banner.webp"
+        theme="light"
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 space-y-6 sm:space-y-8">

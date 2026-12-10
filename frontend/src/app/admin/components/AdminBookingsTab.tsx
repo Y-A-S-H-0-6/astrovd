@@ -530,57 +530,8 @@ export default function AdminBookingsTab({
                                     className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-stone-100/80 hover:text-stone-900 transition-colors cursor-pointer"
                                   >
                                     <Eye className="w-3.5 h-3.5 text-stone-400 stroke-[1.75]" />
-                                    <span>View Details</span>
+                                    <span>Inspect Details</span>
                                   </button>
-
-                                  {canMeet && (
-                                    <a
-                                      href={b.meetLink && b.meetLink.startsWith('http') ? b.meetLink : formatGoogleMeetLink(b.meetLink || b.id)}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      onClick={() => setActiveMenuId(null)}
-                                      className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-emerald-50 hover:text-emerald-900 text-emerald-800 transition-colors cursor-pointer"
-                                    >
-                                      <Video className="w-3.5 h-3.5 text-emerald-600 stroke-[1.75]" />
-                                      <span>Join Meeting</span>
-                                    </a>
-                                  )}
-
-                                  {canConfirm && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleQuickStatus(b, 'CONFIRMED')}
-                                      className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-emerald-50 hover:text-emerald-900 text-emerald-800 transition-colors cursor-pointer font-medium"
-                                    >
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 stroke-[1.75]" />
-                                      <span>Confirm Booking</span>
-                                    </button>
-                                  )}
-
-                                  {(b.status === 'APPROVED' || b.status === 'CONFIRMED') && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleQuickStatus(b, 'COMPLETED')}
-                                      className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-[#FFF3DF] hover:text-blue-900 text-[#94170F] transition-colors cursor-pointer font-semibold"
-                                    >
-                                      <CheckCircle2 className="w-3.5 h-3.5 text-[#94170F] stroke-[1.75]" />
-                                      <span>Mark as Completed</span>
-                                    </button>
-                                  )}
-
-                                  {onDeleteBooking && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setActiveMenuId(null);
-                                        onDeleteBooking(b);
-                                      }}
-                                      className="w-full px-3 py-2 text-left flex items-center gap-2 hover:bg-rose-50 text-rose-700 transition-colors cursor-pointer border-t border-stone-100 font-medium"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5 text-rose-600 stroke-[1.75]" />
-                                      <span>Delete Booking</span>
-                                    </button>
-                                  )}
                                 </div>
                               </>
                             )}
@@ -732,57 +683,8 @@ export default function AdminBookingsTab({
                                   className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-stone-50"
                                 >
                                   <Eye className="w-3.5 h-3.5 text-stone-400 stroke-[1.75]" />
-                                  <span>View Details</span>
+                                  <span>Inspect Details</span>
                                 </button>
-
-                                {canMeet && (
-                                  <a
-                                    href={b.meetLink && b.meetLink.startsWith('http') ? b.meetLink : formatGoogleMeetLink(b.meetLink || b.id)}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    onClick={() => setActiveMenuId(null)}
-                                    className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-emerald-50 text-emerald-800"
-                                  >
-                                    <Video className="w-3.5 h-3.5 text-emerald-600 stroke-[1.75]" />
-                                    <span>Join Meeting</span>
-                                  </a>
-                                )}
-
-                                {canConfirm && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleQuickStatus(b, 'CONFIRMED')}
-                                    className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-emerald-50 text-emerald-800 font-medium"
-                                  >
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 stroke-[1.75]" />
-                                    <span>Confirm</span>
-                                  </button>
-                                )}
-
-                                {(b.status === 'APPROVED' || b.status === 'CONFIRMED') && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleQuickStatus(b, 'COMPLETED')}
-                                    className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-[#FFF3DF] text-[#94170F] font-semibold"
-                                  >
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#94170F] stroke-[1.75]" />
-                                    <span>Mark Completed</span>
-                                  </button>
-                                )}
-
-                                {onDeleteBooking && (
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      onDeleteBooking(b);
-                                    }}
-                                    className="w-full px-3 py-1.5 text-left flex items-center gap-2 hover:bg-rose-50 text-rose-700 border-t border-stone-100 font-medium"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5 text-rose-600 stroke-[1.75]" />
-                                    <span>Delete</span>
-                                  </button>
-                                )}
                               </div>
                             </>
                           )}

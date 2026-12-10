@@ -180,9 +180,15 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
     const syncFromUrl = () => {
       if (typeof window === 'undefined') return;
       const params = new URLSearchParams(window.location.search);
-      const urlQuery = params.get('search') || params.get('q');
-      if (urlQuery !== null && urlQuery !== undefined) {
-        setSearchQuery(urlQuery);
+      const urlQuery = params.get('search') || params.get('q') || '';
+      const urlCat = params.get('category') || 'all';
+      const urlSort = params.get('sort') as typeof sortBy | null;
+      setSearchQuery(urlQuery);
+      setActiveCategory(urlCat);
+      if (urlSort) {
+        setSortBy(urlSort);
+      } else {
+        setSortBy('featured');
       }
     };
     syncFromUrl();
@@ -778,6 +784,28 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   const handleCategoryChange = (catId: string) => {
     setActiveCategory(catId);
     setActiveSubcategory('all');
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (catId && catId !== 'all') {
+        url.searchParams.set('category', catId);
+      } else {
+        url.searchParams.delete('category');
+      }
+      window.history.replaceState(window.history.state, '', url.toString());
+    }
+  };
+
+  const handleSortChange = (newSort: typeof sortBy) => {
+    setSortBy(newSort);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (newSort && newSort !== 'featured') {
+        url.searchParams.set('sort', newSort);
+      } else {
+        url.searchParams.delete('sort');
+      }
+      window.history.replaceState(window.history.state, '', url.toString());
+    }
   };
 
   const handleSearchChange = (query: string) => {
@@ -790,7 +818,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         url.searchParams.delete('search');
         url.searchParams.delete('q');
       }
-      window.history.replaceState({}, '', url.toString());
+      window.history.replaceState(window.history.state, '', url.toString());
     }
   };
 
@@ -809,7 +837,9 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
       const url = new URL(window.location.href);
       url.searchParams.delete('search');
       url.searchParams.delete('q');
-      window.history.replaceState({}, '', url.toString());
+      url.searchParams.delete('category');
+      url.searchParams.delete('sort');
+      window.history.replaceState(window.history.state, '', url.toString());
     }
   };
 
@@ -1203,7 +1233,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                   <ChevronDown className="w-3.5 h-3.5 text-[#573323] shrink-0 ml-0.5" />
                   <select
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value as any)}
+                    onChange={(e) => handleSortChange(e.target.value as any)}
                     className="absolute inset-0 opacity-0 cursor-pointer w-full h-full text-xs"
                     aria-label={t('Sort by', 'क्रमबद्ध करें')}
                   >

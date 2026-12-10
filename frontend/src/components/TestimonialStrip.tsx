@@ -124,7 +124,7 @@ export const TestimonialStrip: React.FC<TestimonialStripProps> = ({ items = DEFA
           return (
             <div
               key={`${item.id}-${index}`}
-              className="w-[290px] sm:w-[350px] shrink-0 rounded-2xl bg-white/95 border border-[#E9BD83]/70 p-4 sm:p-5 shadow-sm hover:shadow-lg hover:border-amber-400 transition-all duration-300 flex flex-col justify-between space-y-3 cursor-default"
+              className="w-[290px] sm:w-[350px] shrink-0 rounded-2xl bg-white/95 border border-stone-200/80 p-4 sm:p-5 shadow-sm hover:shadow-lg hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between space-y-3 cursor-default"
             >
               {/* Header: 5 Stars */}
               <div className="flex items-center gap-0.5 text-amber-500">

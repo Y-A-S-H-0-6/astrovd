@@ -127,6 +127,13 @@ export class CreateProductDto {
   @IsString()
   mantra?: string;
 
+  @ApiPropertyOptional({ description: 'Mantra Siddhi (Vedic Energization) add-on price in INR', example: 251 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  mantraSiddhiPrice?: number;
+
   @ApiPropertyOptional({ description: 'Recommended day/time to wear in English', example: 'Sunday Morning' })
   @IsOptional()
   @IsString()

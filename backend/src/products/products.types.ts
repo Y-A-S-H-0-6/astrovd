@@ -57,6 +57,7 @@ export interface ProductItem {
   chakra: string;
   chakraHi: string;
   mantra: string;
+  mantraSiddhiPrice?: number;
   dayToWear: string;
   dayToWearHi: string;
   beadSize: string;

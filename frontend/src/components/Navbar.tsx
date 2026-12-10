@@ -1825,6 +1825,7 @@ export const Navbar: React.FC = () => {
                                 setProfileDropdownOpen(false);
                                 if (typeof window !== 'undefined') {
                                   window.dispatchEvent(new CustomEvent('astro-auth-change'));
+                                  window.dispatchEvent(new CustomEvent('astro-tab-change', { detail: 'overview' }));
                                 }
                               }}
                               className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-amber-500/10 text-[#5B0D15] font-bold hover:bg-amber-500/20 transition-colors"
@@ -1849,7 +1850,12 @@ export const Navbar: React.FC = () => {
                             <Link
                               href="/dashboard?tab=orders"
                               prefetch={true}
-                              onClick={() => setProfileDropdownOpen(false)}
+                              onClick={() => {
+                                setProfileDropdownOpen(false);
+                                if (typeof window !== 'undefined') {
+                                  window.dispatchEvent(new CustomEvent('astro-tab-change', { detail: 'orders' }));
+                                }
+                              }}
                               className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-stone-100/80 transition-colors"
                             >
                               <ShoppingCart className="w-4 h-4 text-stone-600" />
@@ -2100,7 +2106,7 @@ export const Navbar: React.FC = () => {
                       <div className="text-[11px] text-stone-500 font-normal truncate">{user.email || 'Verified Seeker'}</div>
                     </div>
                   </div>
-                  {(user.role === 'ADMIN' || user.role === 'SUPERADMIN') && (
+                  {user.role === 'ADMIN' || user.role === 'SUPERADMIN' ? (
                     <Link
                       href="/admin"
                       onClick={() => setMobileMenuOpen(false)}
@@ -2108,6 +2114,15 @@ export const Navbar: React.FC = () => {
                     >
                       <ShieldCheck className="w-3.5 h-3.5 text-[#5B0D15]" />
                       <span>Admin Control Panel</span>
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full py-2.5 px-4 rounded-xl bg-amber-500/10 text-[#5B0D15] border border-amber-500/20 font-semibold text-xs flex items-center justify-center gap-2 shadow-2xs"
+                    >
+                      <UserIcon className="w-3.5 h-3.5 text-[#5B0D15]" />
+                      <span>{t('Customer Dashboard', 'ग्राहक डैशबोर्ड')}</span>
                     </Link>
                   )}
                   <button
