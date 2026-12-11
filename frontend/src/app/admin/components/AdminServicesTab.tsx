@@ -24,6 +24,7 @@ import {
   SlidersHorizontal,
   Eye,
   EyeOff,
+  ExternalLink,
 } from 'lucide-react';
 import ServiceFormModal, { ServiceFormData } from './ServiceFormModal';
 
@@ -360,45 +361,55 @@ export default function AdminServicesTab({
         />
       ) : (
         <>
-          {/* Control Header */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-stone-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <h2 className="text-[20px] sm:text-[21px] font-semibold text-[#5B0D15] flex items-center gap-2 tracking-tight">
-            <Flame className="w-5 h-5 text-amber-600 stroke-[1.75] shrink-0" />
-            <span>Divine Services &amp; Consultation Offerings</span>
-          </h2>
-          <p className="text-[12px] sm:text-[12.5px] text-stone-500 font-normal">
-            Manage Vedic consultations, ritual poojas, durations, pricing, and availability. Total: {totalCount}
-          </p>
-        </div>
+          {/* Header Section (matching Products Catalog Design) */}
+          <div className="space-y-3 pb-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FAF3E3] border border-[#E8D9B5] text-[#7A5915] text-[11px] font-semibold">
+                <Flame className="w-3 h-3 text-[#9B7830]" />
+                <span>Consultations &amp; Rituals</span>
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-stone-950 text-[10.5px] font-semibold">
+                {totalCount} {totalCount === 1 ? 'Service' : 'Services'}
+              </span>
+            </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-          <button
-            type="button"
-            onClick={() => fetchServices()}
-            disabled={loading}
-            className="p-2 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-600 transition-colors cursor-pointer disabled:opacity-50 shadow-2xs"
-            title="Refresh Services Catalogue"
-          >
-            <RefreshCw className={`w-4 h-4 stroke-[1.75] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-500'}`} />
-          </button>
+            <div className="space-y-1">
+              <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+                Services Catalog
+              </h2>
+              <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
+                Manage Vedic consultations, ritual poojas, durations, pricing, and live availability.
+              </p>
+            </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setSelectedService(null);
-              setFormModalOpen(true);
-            }}
-            className="px-4 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-[12.5px] sm:text-[13px] font-medium flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
-          >
-            <Plus className="w-4 h-4 stroke-[1.75] text-amber-200" />
-            <span>Add New Service</span>
-          </button>
-        </div>
-      </div>
+            <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
+              <button
+                type="button"
+                onClick={() => fetchServices()}
+                disabled={loading}
+                className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
+                title="Refresh Services Catalogue"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 stroke-[2] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'}`} />
+                <span>Refresh</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedService(null);
+                  setFormModalOpen(true);
+                }}
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
+                <span>ADD SERVICE</span>
+              </button>
+            </div>
+          </div>
 
       {/* Search & Filter Bar */}
-      <div className="p-3.5 rounded-2xl bg-[#FFFDF9] border border-stone-200/80 shadow-xs grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+      <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
         <div className="relative sm:col-span-6">
           <Search className="w-4 h-4 text-stone-400 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -406,7 +417,7 @@ export default function AdminServicesTab({
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search by title, spiritual guide, or description..."
-            className="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-200 bg-[#FFFDF9] text-[12.5px] font-normal text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 transition-all"
+            className="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-[12.5px] font-normal text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-all"
           />
           {search && (
             <button
@@ -423,7 +434,7 @@ export default function AdminServicesTab({
           <select
             value={categoryFilter}
             onChange={(e) => handleCategoryChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FFFDF9] text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
           >
             <option value="ALL">All Categories</option>
             <option value="astrology">Astrology</option>
@@ -437,7 +448,7 @@ export default function AdminServicesTab({
           <select
             value={statusFilter}
             onChange={(e) => handleStatusChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FFFDF9] text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Available (Published)</option>
@@ -446,14 +457,14 @@ export default function AdminServicesTab({
         </div>
       </div>
 
-      {/* Services List / Table */}
+      {/* Services Table */}
       {loading ? (
-        <div className="p-12 text-center flex flex-col items-center justify-center space-y-3 bg-[#FFFDF9] rounded-3xl border border-stone-200/80">
+        <div className="p-12 text-center flex flex-col items-center justify-center space-y-3 bg-white rounded-2xl border border-stone-200/80 shadow-xs">
           <RefreshCw className="w-6 h-6 animate-spin text-[#5B0D15] stroke-[1.75]" />
           <p className="text-[12.5px] text-stone-500 font-normal">Loading divine services catalogue...</p>
         </div>
       ) : error ? (
-        <div className="p-8 text-center bg-rose-50 rounded-3xl border border-rose-200 text-rose-800 space-y-2">
+        <div className="p-8 text-center bg-rose-50 rounded-2xl border border-rose-200 text-rose-800 space-y-2">
           <AlertCircle className="w-6 h-6 text-rose-600 mx-auto stroke-[1.75]" />
           <p className="text-sm font-semibold">{error}</p>
           <button
@@ -465,7 +476,7 @@ export default function AdminServicesTab({
           </button>
         </div>
       ) : services.length === 0 ? (
-        <div className="p-12 text-center bg-[#FFFDF9] rounded-3xl border border-stone-200/80 space-y-3">
+        <div className="p-12 text-center bg-white rounded-2xl border border-stone-200/80 shadow-xs space-y-3">
           <Sparkles className="w-8 h-8 text-stone-400 mx-auto stroke-[1.75]" />
           <h3 className="text-base font-semibold text-stone-800">No Services Found</h3>
           <p className="text-[12.5px] text-stone-500 max-w-md mx-auto">
@@ -488,141 +499,160 @@ export default function AdminServicesTab({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3">
-          {services.map((item) => {
-            const isUnavailable = !item.isActive;
-            return (
-              <div
-                key={item.id}
-                className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 relative ${
-                  item.isActive
-                    ? 'bg-[#FFFDF9] border-stone-200/80 hover:border-amber-400/80 shadow-2xs'
-                    : 'bg-stone-50/80 border-stone-200 opacity-80'
-                }`}
-              >
-                <div className="space-y-2">
-                  {/* 1. Top row — status and identification */}
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-medium border ${
-                          item.isActive
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
-                            : 'bg-rose-50 text-rose-700 border-rose-200/80'
-                        }`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${item.isActive ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                        <span>{item.isActive ? 'Available' : 'Unavailable'}</span>
-                      </span>
+        <div className="rounded-2xl bg-white border border-stone-200/80 shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[780px]">
+              <thead>
+                <tr className="bg-stone-50/70 border-b border-stone-200/80 text-[10.5px] font-semibold uppercase tracking-wider text-stone-500">
+                  <th className="py-3.5 px-5">Service</th>
+                  <th className="py-3.5 px-4">Category</th>
+                  <th className="py-3.5 px-4">Guide &amp; Duration</th>
+                  <th className="py-3.5 px-4">Price</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {services.map((item) => {
+                  const categoryLabel =
+                    item.categoryTag ||
+                    (item.categoryKey === 'astrology'
+                      ? 'Astrology'
+                      : item.categoryKey === 'pooja'
+                      ? 'Pooja & Rituals'
+                      : item.categoryKey === 'occult'
+                      ? 'Occult & Vastu'
+                      : item.categoryKey === 'education'
+                      ? 'Vedic Education'
+                      : item.categoryKey);
 
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-amber-50 text-amber-800 border border-amber-200/80 uppercase tracking-wide">
-                        {item.categoryTag || item.categoryKey}
-                      </span>
+                  return (
+                    <tr
+                      key={item.id}
+                      className={`hover:bg-stone-50/60 transition-colors group ${
+                        !item.isActive ? 'opacity-75' : ''
+                      }`}
+                    >
+                      {/* SERVICE */}
+                      <td className="py-4 px-5">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-12 h-12 rounded-xl bg-[#FAF7F2] border border-stone-200/80 overflow-hidden shrink-0 flex items-center justify-center">
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              />
+                            ) : (
+                              <Flame className="w-5 h-5 text-amber-600" />
+                            )}
+                          </div>
 
-                      {item.badge && (
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-medium bg-purple-50 text-purple-800 border border-purple-200/80">
-                          ★ {item.badge}
-                        </span>
-                      )}
-                    </div>
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="text-[14px] font-semibold text-stone-900 tracking-tight truncate max-w-[250px]">
+                              {item.title}
+                            </div>
+                            <div className="text-[12px] text-stone-500 line-clamp-1 max-w-[250px]">
+                              {item.desc}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
 
-                    <span className="font-mono text-[11px] text-stone-400 select-all shrink-0">
-                      ID: {item.id}
-                    </span>
-                  </div>
+                      {/* CATEGORY */}
+                      <td className="py-4 px-4 align-middle">
+                        <div className="text-[12.5px] font-semibold text-stone-800 truncate max-w-[150px]">
+                          {categoryLabel}
+                        </div>
+                      </td>
 
-                  {/* 2. Service title */}
-                  <h3 className="text-[15px] sm:text-[16px] font-semibold text-stone-900 tracking-tight uppercase">
-                    {item.title}
-                  </h3>
+                      {/* GUIDE & DURATION */}
+                      <td className="py-4 px-4 align-middle">
+                        <div className="space-y-1">
+                          <div className="text-[12.5px] font-semibold text-stone-800 flex items-center gap-1.5">
+                            <User className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                            <span className="truncate max-w-[180px]">{item.pandit}</span>
+                          </div>
+                          <div>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-stone-100 text-stone-600 text-[11px] font-medium">
+                              <Clock className="w-3 h-3 text-blue-600" />
+                              <span>{item.durationMinutes} mins</span>
+                            </span>
+                          </div>
+                        </div>
+                      </td>
 
-                  {/* 3. Description & Right Action Controls */}
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                    <p className="text-[12px] sm:text-[12.5px] text-stone-500 font-normal leading-relaxed max-w-3xl flex-1">
-                      {item.desc}
-                    </p>
+                      {/* PRICE */}
+                      <td className="py-4 px-4 align-middle">
+                        <div className="text-[14.5px] font-bold text-[#64143B] tabular-nums">
+                          {item.price ||
+                            (item.priceNumber === 0
+                              ? 'Free'
+                              : `₹${item.priceNumber.toLocaleString('en-IN')}`)}
+                        </div>
+                      </td>
 
-                    <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleStatus(item)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11.5px] font-medium transition cursor-pointer active:scale-95 ${
-                          item.isActive
-                            ? 'border-emerald-200 bg-emerald-50/80 hover:bg-emerald-100 text-emerald-700'
-                            : 'border-stone-200 bg-stone-100 hover:bg-stone-200 text-stone-600'
-                        }`}
-                        title={item.isActive ? 'Currently Available. Click to unpublish.' : 'Currently Unavailable. Click to publish.'}
-                      >
-                        {item.isActive ? (
-                          <>
-                            <Eye className="w-3.5 h-3.5 stroke-[1.75] text-emerald-600" />
-                            <span>Publish</span>
-                          </>
-                        ) : (
-                          <>
-                            <EyeOff className="w-3.5 h-3.5 stroke-[1.75] text-stone-500" />
-                            <span>Unpublish</span>
-                          </>
-                        )}
-                      </button>
+                      {/* STATUS */}
+                      <td className="py-4 px-4 align-middle">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleStatus(item)}
+                          className={`px-3 py-1 rounded-full text-[11px] font-semibold border inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                            item.isActive
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                              : 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200'
+                          }`}
+                          title={
+                            item.isActive
+                              ? 'Currently Available. Click to unpublish.'
+                              : 'Currently Unavailable. Click to publish.'
+                          }
+                        >
+                          {item.isActive ? (
+                            <>
+                              <Eye className="w-3 h-3 text-emerald-600" />
+                              <span>Published</span>
+                            </>
+                          ) : (
+                            <>
+                              <EyeOff className="w-3 h-3 text-stone-500" />
+                              <span>Unpublished</span>
+                            </>
+                          )}
+                        </button>
+                      </td>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedService(item);
-                          setFormModalOpen(true);
-                        }}
-                        className="p-1.5 sm:p-2 rounded-xl bg-amber-50/60 hover:bg-amber-100/70 text-amber-700 border border-amber-200/80 transition-colors cursor-pointer"
-                        title="Edit Service Details"
-                      >
-                        <Edit3 className="w-3.5 h-3.5 stroke-[1.75]" />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setServiceToDelete(item);
-                          setDeleteError(null);
-                          setDeleteModalOpen(true);
-                        }}
-                        className="p-1.5 sm:p-2 rounded-xl bg-rose-50/60 hover:bg-rose-100/70 text-rose-600 border border-rose-200/80 transition-colors cursor-pointer"
-                        title="Delete Service (Safely guarded)"
-                      >
-                        <Trash2 className="w-3.5 h-3.5 stroke-[1.75]" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* 4. Service Metadata Row */}
-                  <div className="flex items-center flex-wrap gap-x-4 gap-y-1.5 text-[11px] sm:text-[11.5px] text-stone-600 pt-1">
-                    <div className="flex items-center gap-1.5">
-                      <User className="w-3.5 h-3.5 text-amber-600 stroke-[1.75] shrink-0" />
-                      <span className="text-stone-400 font-normal">Astrologer:</span>
-                      <span className="font-medium text-stone-700">{item.pandit}</span>
-                    </div>
-
-                    <span className="text-stone-300">|</span>
-
-                    <div className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-amber-600 stroke-[1.75] shrink-0" />
-                      <span className="text-stone-400 font-normal">Duration:</span>
-                      <span className="font-medium text-stone-700">{item.durationMinutes} mins</span>
-                    </div>
-
-                    <span className="text-stone-300">|</span>
-
-                    <div className="flex items-center gap-1.5">
-                      <IndianRupee className="w-3.5 h-3.5 text-stone-600 stroke-[1.75] shrink-0" />
-                      <span className="text-stone-400 font-normal">Price:</span>
-                      <span className="font-semibold text-stone-900">
-                        {item.price || (item.priceNumber === 0 ? '100% Free' : `₹${item.priceNumber.toLocaleString('en-IN')}`)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                      {/* ACTIONS */}
+                      <td className="py-4 px-4 align-middle text-center">
+                        <div className="inline-flex items-center gap-1.5">
+                          <a
+                            href={`/services/${item.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-8 h-8 rounded-lg border border-stone-200 bg-white text-stone-600 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center transition-colors"
+                            title="View Service on Storefront"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedService(item);
+                              setFormModalOpen(true);
+                            }}
+                            className="w-8 h-8 rounded-lg border border-stone-200 bg-white text-amber-700 hover:bg-amber-50 hover:border-amber-200 flex items-center justify-center transition-colors cursor-pointer"
+                            title="Edit Service Details"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

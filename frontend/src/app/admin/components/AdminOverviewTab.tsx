@@ -272,233 +272,208 @@ export default function AdminOverviewTab({
   return (
     <div className="font-['Manrope',sans-serif] space-y-6 animate-fadeIn text-[#29252A] w-full min-w-0">
       {/* 1. TOP GREETING & EXECUTIVE ANALYTICS HERO BANNER */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4A0A16] via-[#64143B] to-[#3B0710] text-white p-6 sm:p-7 shadow-xl border border-[#7A1D2E]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6 w-full min-w-0">
-        {/* Subtle Ambient Glowing Orbs */}
-        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-rose-500/10 blur-3xl" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#240915] via-[#34111F] to-[#3B1B24] text-white px-6 py-6 sm:px-8 sm:py-7 shadow-lg border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 w-full min-w-0">
+        {/* Subtle Warm Ambient Glow */}
+        <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
-        {/* Left: Dynamic Greeting, Role & Context */}
-        <div className="relative z-10 flex items-start sm:items-center gap-4 sm:gap-5 min-w-0 flex-1">
-          <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 flex items-center justify-center shrink-0 shadow-inner group">
-            <div className="p-2.5 rounded-xl bg-amber-400/20 text-amber-300">
-              {greetingData.icon}
-            </div>
+        {/* Left: Greeting Pill, Serif Title & Subtitle */}
+        <div className="relative z-10 space-y-2.5 min-w-0 flex-1">
+          {/* Top Gold-Brown Pill Badge */}
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4A2D1A]/65 border border-[#9B7830]/45 text-[#E5C168] text-[11px] font-semibold tracking-wide">
+            <span className="shrink-0">{greetingData.icon}</span>
+            <span>{greetingData.text}</span>
+            <span className="text-[#E5C168]/50">•</span>
+            <span>{greetingData.period}</span>
           </div>
 
-          <div className="space-y-1 min-w-0 flex-1">
-            {/* Greeting pill badge */}
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-200 text-xs font-semibold tracking-wide shadow-inner">
-                <span>{greetingData.text}</span>
-                <span className="text-white/40">•</span>
-                <span className="text-white/80">{greetingData.period}</span>
-              </span>
+          {/* Display Name */}
+          <h1
+            className="text-2xl sm:text-[32px] font-bold tracking-tight text-white font-serif leading-tight"
+            title={adminDisplayName}
+          >
+            {adminDisplayName}
+          </h1>
 
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span>Sanctuary Live</span>
-              </span>
-            </div>
-
-            {/* Display Name with Crown / Shield */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-              <h1
-                className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-serif truncate"
-                title={adminDisplayName}
-              >
-                {adminDisplayName}
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-[11px] font-semibold uppercase tracking-wider">
-                {currentUser?.role === 'SUPERADMIN' ? 'Super Admin' : 'Admin'}
-              </span>
-            </div>
-
-            {/* Subtitle */}
-            <p
-              className="text-xs sm:text-sm text-stone-200/90 font-normal leading-relaxed max-w-xl truncate"
-              title="Here's what's happening across your AstroVD platform today."
-            >
-              Here&apos;s what&apos;s happening across your AstroVD platform today. All Vedic services, sacred store orders &amp; seekers synchronized.
-            </p>
-          </div>
+          {/* Subtitle */}
+          <p className="text-[12.5px] sm:text-[13.5px] text-stone-300/90 font-normal leading-relaxed max-w-2xl">
+            Here&apos;s what&apos;s happening across your AstroVD platform today. All Vedic services, sacred store orders &amp; seekers synchronized.
+          </p>
         </div>
 
-        {/* Right: Glassmorphic Date & Quick Analytics Hub */}
-        <div className="relative z-10 flex flex-wrap sm:flex-nowrap items-center gap-3 self-start lg:self-auto shrink-0">
-          <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 flex items-center gap-3.5 shadow-lg shadow-black/10">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-200 shrink-0">
-              <Calendar className="w-5 h-5 stroke-[1.75]" />
-            </div>
+        {/* Right: Date Card & Audit Report CTA */}
+        <div className="relative z-10 flex flex-wrap sm:flex-nowrap items-center gap-3 self-start lg:self-center shrink-0">
+          {onCreateReport && (
+            <button
+              type="button"
+              onClick={onCreateReport}
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold transition-all flex items-center gap-2 cursor-pointer shadow-md active:scale-95"
+              title="Generate Platform Audit Report"
+            >
+              <FileText className="w-4 h-4 stroke-[2]" />
+              <span>Audit Report</span>
+            </button>
+          )}
+
+          <div className="bg-white/8 backdrop-blur-md border border-white/12 rounded-xl px-4 py-2.5 flex items-center gap-3 shadow-sm">
+            <Calendar className="w-4 h-4 text-[#E5C168] stroke-[2] shrink-0" />
             <div>
-              <div className="text-[10px] font-semibold text-stone-300 uppercase tracking-wider">
+              <div className="text-[10px] font-semibold text-stone-400 uppercase tracking-wider leading-none">
                 Today&apos;s Date
               </div>
               <div
-                className="text-sm sm:text-[15px] font-bold text-white tracking-wide"
+                className="text-[13px] font-semibold text-white tracking-wide mt-1"
                 title={todayFormatted}
               >
                 {todayFormatted}
               </div>
             </div>
           </div>
-
-          {onCreateReport && (
-            <button
-              type="button"
-              onClick={onCreateReport}
-              className="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold backdrop-blur-md transition-all flex items-center gap-2 cursor-pointer shadow-sm hover:scale-[1.02] active:scale-[0.98]"
-              title="Generate Platform Audit Report"
-            >
-              <FileText className="w-4 h-4 text-amber-200" />
-              <span>Audit Report</span>
-            </button>
-          )}
         </div>
       </div>
 
-      {/* 2. FOUR LUXURY ANALYTICAL METRIC CARDS */}
+      {/* 2. FOUR ANALYTICAL METRIC CARDS */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 w-full min-w-0">
-        {/* Card 1: Registered Users - Amethyst / Violet Theme */}
+        {/* Card 1: Registered Users */}
         <div
           onClick={() => onNavigateTab('seekers')}
-          className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
+          className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs hover:shadow-md hover:border-stone-300 transition-all duration-200 hover:-translate-y-0.5 group cursor-pointer flex flex-col justify-between min-w-0"
         >
-          <div>
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-100 text-violet-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-violet-600 group-hover:text-white transition-all duration-300 shadow-2xs">
-                <Users className="w-5 h-5 stroke-[1.75]" />
-              </div>
-
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-100">
-                <TrendingUp className="w-3 h-3 text-violet-600" />
-                <span>Seekers</span>
-              </span>
-            </div>
-
-            <div className="mt-4 min-w-0">
-              <div className="text-xs font-semibold text-[#77727A] uppercase tracking-wider truncate">
+          <div className="flex items-start justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider truncate">
                 Registered Users
               </div>
               <div
-                className="text-3xl sm:text-[34px] font-bold text-stone-900 tracking-tight leading-none mt-1.5 font-serif group-hover:text-violet-700 transition-colors truncate"
+                className="text-2xl sm:text-[28px] font-bold text-stone-950 tracking-tight leading-tight mt-1.5 font-serif truncate"
                 title={String(registeredUsersCount)}
               >
                 {registeredUsersCount}
               </div>
+              <div className="text-[12px] text-stone-500 mt-1 truncate">
+                Registered seeker accounts
+              </div>
+            </div>
+
+            <div className="w-12 h-12 rounded-2xl bg-[#9B7830] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <Users className="w-5 h-5 stroke-[2]" />
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-[#77727A]">
-            <span className="truncate">Registered accounts</span>
-            <ArrowUpRight className="w-4 h-4 text-violet-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF3E3] text-[#7A5915]">
+              Active Seekers
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4A1228] group-hover:translate-x-0.5 transition-transform shrink-0">
+              <span>Manage →</span>
+            </span>
           </div>
         </div>
 
-        {/* Card 2: Active Astrologers - Emerald / Sage Green Theme */}
+        {/* Card 2: Active Astrologers */}
         <div
           onClick={() => onNavigateTab('pandits')}
-          className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
+          className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs hover:shadow-md hover:border-stone-300 transition-all duration-200 hover:-translate-y-0.5 group cursor-pointer flex flex-col justify-between min-w-0"
         >
-          <div>
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300 shadow-2xs">
-                <UserCheck className="w-5 h-5 stroke-[1.75]" />
-              </div>
-
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Online</span>
-              </span>
-            </div>
-
-            <div className="mt-4 min-w-0">
-              <div className="text-xs font-semibold text-[#77727A] uppercase tracking-wider truncate">
+          <div className="flex items-start justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider truncate">
                 Active Astrologers
               </div>
               <div
-                className="text-3xl sm:text-[34px] font-bold text-stone-900 tracking-tight leading-none mt-1.5 font-serif group-hover:text-emerald-700 transition-colors truncate"
+                className="text-2xl sm:text-[28px] font-bold text-stone-950 tracking-tight leading-tight mt-1.5 font-serif truncate"
                 title={String(activeAstrologersCount)}
               >
                 {activeAstrologersCount}
               </div>
+              <div className="text-[12px] text-stone-500 mt-1 truncate">
+                Available Vedic experts
+              </div>
+            </div>
+
+            <div className="w-12 h-12 rounded-2xl bg-[#4A1228] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <UserCheck className="w-5 h-5 stroke-[2]" />
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-[#77727A]">
-            <span className="truncate">Available experts</span>
-            <ArrowUpRight className="w-4 h-4 text-emerald-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF3E3] text-[#7A5915]">
+              Online
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4A1228] group-hover:translate-x-0.5 transition-transform shrink-0">
+              <span>Manage →</span>
+            </span>
           </div>
         </div>
 
-        {/* Card 3: Pending Approvals - Amber / Terracotta Theme */}
+        {/* Card 3: Pending Approvals */}
         <div
           onClick={() => onNavigateTab('pending_bookings')}
-          className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
+          className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs hover:shadow-md hover:border-stone-300 transition-all duration-200 hover:-translate-y-0.5 group cursor-pointer flex flex-col justify-between min-w-0"
         >
-          <div>
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-300 shadow-2xs">
-                <Clock className="w-5 h-5 stroke-[1.75]" />
-              </div>
-
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                <AlertCircle className="w-3 h-3 text-amber-600" />
-                <span>Review</span>
-              </span>
-            </div>
-
-            <div className="mt-4 min-w-0">
-              <div className="text-xs font-semibold text-[#77727A] uppercase tracking-wider truncate">
+          <div className="flex items-start justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider truncate">
                 Pending Approvals
               </div>
               <div
-                className="text-3xl sm:text-[34px] font-bold text-stone-900 tracking-tight leading-none mt-1.5 font-serif group-hover:text-amber-700 transition-colors truncate"
+                className="text-2xl sm:text-[28px] font-bold text-stone-950 tracking-tight leading-tight mt-1.5 font-serif truncate"
                 title={String(pendingApprovalsCount)}
               >
                 {pendingApprovalsCount}
               </div>
+              <div className="text-[12px] text-stone-500 mt-1 truncate">
+                Awaiting confirmation
+              </div>
+            </div>
+
+            <div className="w-12 h-12 rounded-2xl bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <Clock className="w-5 h-5 stroke-[2]" />
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
-            <span className="text-[#EA580C] font-semibold truncate">Needs attention</span>
-            <ArrowUpRight className="w-4 h-4 text-amber-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF3E3] text-[#7A5915]">
+              Needs Review
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4A1228] group-hover:translate-x-0.5 transition-transform shrink-0">
+              <span>Manage →</span>
+            </span>
           </div>
         </div>
 
-        {/* Card 4: Total Orders - Deep Plum / Burgundy Theme */}
+        {/* Card 4: Total Orders */}
         <div
           onClick={() => onNavigateTab('orders')}
-          className="bg-[#FFFDF9] rounded-3xl p-5 sm:p-5.5 border border-[#E7E2E0] shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group cursor-pointer relative overflow-hidden flex flex-col justify-between min-w-0"
+          className="bg-white rounded-2xl p-5 border border-stone-200/80 shadow-xs hover:shadow-md hover:border-stone-300 transition-all duration-200 hover:-translate-y-0.5 group cursor-pointer flex flex-col justify-between min-w-0"
         >
-          <div>
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 text-[#64143B] flex items-center justify-center shrink-0 group-hover:scale-110 group-hover:bg-[#64143B] group-hover:text-white transition-all duration-300 shadow-2xs">
-                <Package className="w-5 h-5 stroke-[1.75]" />
-              </div>
-
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-[#64143B] border border-rose-100">
-                <ShoppingBag className="w-3 h-3 text-[#64143B]" />
-                <span>Store</span>
-              </span>
-            </div>
-
-            <div className="mt-4 min-w-0">
-              <div className="text-xs font-semibold text-[#77727A] uppercase tracking-wider truncate">
+          <div className="flex items-start justify-between gap-3 min-w-0">
+            <div className="min-w-0">
+              <div className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider truncate">
                 Total Orders
               </div>
               <div
-                className="text-3xl sm:text-[34px] font-bold text-stone-900 tracking-tight leading-none mt-1.5 font-serif group-hover:text-[#64143B] transition-colors truncate"
+                className="text-2xl sm:text-[28px] font-bold text-stone-950 tracking-tight leading-tight mt-1.5 font-serif truncate"
                 title={String(totalOrdersCount)}
               >
                 {totalOrdersCount}
               </div>
+              <div className="text-[12px] text-stone-500 mt-1 truncate">
+                Sacred store orders
+              </div>
+            </div>
+
+            <div className="w-12 h-12 rounded-2xl bg-[#1D4ED8] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <Package className="w-5 h-5 stroke-[2]" />
             </div>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-[#77727A]">
-            <span className="truncate">Orders received</span>
-            <ArrowUpRight className="w-4 h-4 text-[#64143B] opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF3E3] text-[#7A5915]">
+              Realtime
+            </span>
+            <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4A1228] group-hover:translate-x-0.5 transition-transform shrink-0">
+              <span>Manage →</span>
+            </span>
           </div>
         </div>
       </div>

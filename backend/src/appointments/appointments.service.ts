@@ -3116,9 +3116,21 @@ export class AppointmentsService {
         fb.updatedAt = new Date().toISOString();
         this.saveFallbackBookings();
 
+        const formattedFb = this.formatBookingPayload(
+          fb,
+          { id: fb.userId, email: fb.customerEmail, phone: fb.customerPhone },
+          fb.astrologer,
+        );
+        this.eventsService?.emitBookingChanged({
+          action: 'UPDATED',
+          bookingId,
+          userId: fb.userId || '',
+          booking: formattedFb,
+        });
+
         return {
           message: 'Consultation room meeting link updated successfully.',
-          booking: this.formatBookingPayload(fb, { id: fb.userId, email: fb.customerEmail, phone: fb.customerPhone }, fb.astrologer),
+          booking: formattedFb,
         };
       }
       throw new NotFoundException(`Booking with ID "${bookingId}" was not found.`);
@@ -3187,9 +3199,17 @@ export class AppointmentsService {
       this.saveFallbackBookings();
     }
 
+    const formattedBooking = this.formatBookingPayload(updated, updated.user, updated.astrologer);
+    this.eventsService?.emitBookingChanged({
+      action: 'UPDATED',
+      bookingId,
+      userId: updated.userId || updated.user?.id || '',
+      booking: formattedBooking,
+    });
+
     return {
       message: 'Consultation room meeting link updated successfully.',
-      booking: this.formatBookingPayload(updated, updated.user, updated.astrologer),
+      booking: formattedBooking,
     };
   }
 

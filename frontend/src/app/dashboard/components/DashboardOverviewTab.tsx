@@ -219,25 +219,22 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
           )}
         </div>
       )}
-      {/* 1. Welcome Greeting Banner (Admin Executive Style) */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4A0A16] via-[#64143B] to-[#3B0710] text-white p-6 sm:p-7 shadow-xl border border-[#7A1D2E]/40 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-amber-400/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-rose-500/10 blur-3xl" />
+      {/* 1. Welcome Greeting Banner (Unified Dark Plum Style) */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#240915] via-[#34111F] to-[#3B1B24] text-white px-6 py-6 sm:px-8 sm:py-7 shadow-lg border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
-        <div className="relative z-10 space-y-2 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-amber-200 text-xs font-semibold tracking-wide shadow-inner">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-              <span>{greeting}</span>
-              <span className="text-white/40">•</span>
-              <span className="text-white/85">{todayFormatted}</span>
-            </span>
+        <div className="relative z-10 space-y-2.5 max-w-2xl">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4A2D1A]/65 border border-[#9B7830]/45 text-[#E5C168] text-[11px] font-semibold tracking-wide">
+            <Sparkles className="w-3.5 h-3.5 text-[#E5C168]" />
+            <span>{greeting}</span>
+            <span className="text-[#E5C168]/50">•</span>
+            <span>{todayFormatted}</span>
           </div>
 
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white">
+          <h1 className="font-serif text-2xl sm:text-[32px] font-bold tracking-tight text-white leading-tight">
             {t(`Namaste, ${profile.name}`, `नमस्ते, ${profile.name}`)}
           </h1>
-          <p className="text-stone-200/90 text-xs sm:text-sm leading-relaxed">
+          <p className="text-stone-300/90 text-[12.5px] sm:text-[13.5px] leading-relaxed">
             {t(
               'Welcome to your personal astrological portal. Access sacred appointments, live consultations, and energized Vedic store artifacts.',
               'आपके पावन वैदिक कक्ष में आपका स्वागत है। अपनी जन्म कुंडली, लाइव परामर्श एवं सिद्ध उत्पादों का विवरण यहां देखें।'
@@ -249,104 +246,116 @@ export const DashboardOverviewTab: React.FC<DashboardOverviewTabProps> = ({
           <button
             type="button"
             onClick={() => onTabChange('consultations')}
-            className="px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#2A0E13] text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer active:scale-95"
           >
-            <Calendar className="w-4 h-4" />
+            <Calendar className="w-4 h-4 stroke-[2]" />
             <span>{t('My Consultations', 'मेरे परामर्श')}</span>
           </button>
           <button
             type="button"
             onClick={() => onTabChange('orders')}
-            className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold backdrop-blur-xs transition-all flex items-center gap-2 cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-white/8 hover:bg-white/15 border border-white/12 text-white text-xs font-semibold backdrop-blur-xs transition-all flex items-center gap-2 cursor-pointer"
           >
-            <Package className="w-4 h-4" />
+            <Package className="w-4 h-4 text-[#E5C168]" />
             <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
           </button>
         </div>
       </div>
 
       {/* 2. Top 3 Metric KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {/* Metric 1: Zodiac Sign / Rashi */}
         <div
           onClick={() => (onEditKundli ? onEditKundli() : onTabChange('settings'))}
-          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-stone-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+          className="p-5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
-              {t('Sun Sign / Rashi', 'राशि / लग्न')}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider block">
+                {t('Sun Sign / Rashi', 'राशि / लग्न')}
+              </span>
+              <div className="font-serif font-bold text-2xl sm:text-[26px] text-stone-950 tracking-tight leading-tight mt-1.5 truncate">
+                {formatZodiacName(profile.zodiacSign)}
+              </div>
+              <p className="text-[12px] text-stone-500 mt-1">
+                {profile.dateOfBirth ? `${profile.dateOfBirth}` : t('Coordinates verified', 'सत्यापित विवरण')}
+              </p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-[#9B7830] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <Compass className="w-5 h-5 stroke-[2]" />
+            </div>
+          </div>
+          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF3E3] text-[#7A5915]">
+              {t('Birth Chart', 'जन्म कुंडली')}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-700 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Compass className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <div className="font-bold text-lg sm:text-xl text-[#29252A] truncate">
-              {formatZodiacName(profile.zodiacSign)}
-            </div>
-            <p className="text-xs text-stone-500 mt-0.5">
-              {profile.dateOfBirth ? `${profile.dateOfBirth}` : t('Coordinates verified', 'सत्यापित विवरण')}
-            </p>
-          </div>
-          <div className="mt-3.5 pt-2.5 border-t border-[#EFE4D4] flex items-center justify-between text-xs text-amber-800 font-semibold">
-            <span>{t('View Birth Chart', 'कुंडली देखें')}</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            <span className="text-[12px] font-semibold text-[#4A1228] group-hover:translate-x-0.5 transition-transform">
+              {t('View →', 'देखें →')}
+            </span>
           </div>
         </div>
 
         {/* Metric 2: Consultations */}
         <div
           onClick={() => onTabChange('consultations')}
-          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-stone-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+          className="p-5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
-              {t('Consultations', 'परामर्श सत्र')}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider block">
+                {t('Consultations', 'परामर्श सत्र')}
+              </span>
+              <div className="font-serif font-bold text-2xl sm:text-[28px] text-stone-950 tracking-tight leading-tight mt-1.5">
+                {bookings.length}
+              </div>
+              <p className="text-[12px] text-stone-500 mt-1">
+                {upcomingBookings.length > 0
+                  ? `${upcomingBookings.length} ${t('Active Sessions', 'सक्रिय सत्र')}`
+                  : t('No upcoming sessions', 'कोई आगामी सत्र नहीं')}
+              </p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-[#4A1228] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <Calendar className="w-5 h-5 stroke-[2]" />
+            </div>
+          </div>
+          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF3E3] text-[#7A5915]">
+              {t('Schedule', 'अनुसूची')}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-[#FFF3DF] border border-[#E9BD83] text-[#7A1F3D] flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Calendar className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#29252A]">
-              {bookings.length}
-            </div>
-            <p className="text-xs text-stone-500 mt-0.5">
-              {upcomingBookings.length > 0
-                ? `${upcomingBookings.length} ${t('Active Sessions', 'सक्रिय सत्र')}`
-                : t('No upcoming sessions', 'कोई आगामी सत्र नहीं')}
-            </p>
-          </div>
-          <div className="mt-3.5 pt-2.5 border-t border-[#EFE4D4] flex items-center justify-between text-xs text-[#7A1F3D] font-semibold">
-            <span>{t('View Schedule', 'अनुसूची देखें')}</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            <span className="text-[12px] font-semibold text-[#4A1228] group-hover:translate-x-0.5 transition-transform">
+              {t('View →', 'देखें →')}
+            </span>
           </div>
         </div>
 
         {/* Metric 3: Orders */}
         <div
           onClick={() => onTabChange('orders')}
-          className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-[0_1px_3px_rgba(0,0,0,0.03)] hover:border-stone-300 hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between"
+          className="p-5 rounded-2xl bg-white border border-stone-200/80 shadow-xs hover:border-stone-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group flex flex-col justify-between"
         >
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-stone-500 uppercase tracking-wider">
-              {t('Orders', 'ऑर्डर्स')}
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider block">
+                {t('Orders', 'ऑर्डर्स')}
+              </span>
+              <div className="font-serif font-bold text-2xl sm:text-[28px] text-stone-950 tracking-tight leading-tight mt-1.5">
+                {orders.length}
+              </div>
+              <p className="text-[12px] text-stone-500 mt-1">
+                {orders.length > 0 ? t('Artifacts dispatched', 'पार्सल प्रेषित') : t('0 parcels active', 'कोई पार्सल नहीं')}
+              </p>
+            </div>
+            <div className="w-12 h-12 rounded-2xl bg-[#047857] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+              <Package className="w-5 h-5 stroke-[2]" />
+            </div>
+          </div>
+          <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FAF3E3] text-[#7A5915]">
+              {t('Deliveries', 'डिलीवरी')}
             </span>
-            <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200/80 text-sky-700 flex items-center justify-center group-hover:scale-105 transition-transform">
-              <Package className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <div className="text-2xl font-bold text-[#29252A]">
-              {orders.length}
-            </div>
-            <p className="text-xs text-stone-500 mt-0.5">
-              {orders.length > 0 ? t('Artifacts dispatched', 'पार्सल प्रेषित') : t('0 parcels active', 'कोई पार्सल नहीं')}
-            </p>
-          </div>
-          <div className="mt-3.5 pt-2.5 border-t border-[#EFE4D4] flex items-center justify-between text-xs text-sky-700 font-semibold">
-            <span>{t('Track Deliveries', 'डिलीवरी ट्रैक करें')}</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            <span className="text-[12px] font-semibold text-[#4A1228] group-hover:translate-x-0.5 transition-transform">
+              {t('Track →', 'ट्रैक →')}
+            </span>
           </div>
         </div>
       </div>

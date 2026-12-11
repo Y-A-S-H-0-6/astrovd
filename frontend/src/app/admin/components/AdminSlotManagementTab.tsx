@@ -58,148 +58,181 @@ export default function AdminSlotManagementTab({
   const [unblockLoading, setUnblockLoading] = useState(false);
   useScrollLock(unblockConfirmOpen);
 
-  const formattedDate = availabilityDate
-    ? new Date(`${availabilityDate}T00:00:00`).toLocaleDateString(
-        language === 'hi' ? 'hi-IN' : 'en-IN',
-        { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }
-      )
+  const parsedDateObj = availabilityDate ? new Date(`${availabilityDate}T00:00:00`) : null;
+  const formattedDay = parsedDateObj
+    ? parsedDateObj.toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long' })
+    : '';
+  const formattedDateOnly = parsedDateObj
+    ? `${parsedDateObj.toLocaleDateString(language === 'hi' ? 'hi-IN' : 'en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).replace(/,/g, '')}`
     : '';
 
   return (
     <div className="font-admin space-y-4 sm:space-y-5 text-stone-900 w-full min-w-0">
-      {/* Control Bar: Date Selector, Action Controls & Sanctuary Status */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-stone-200/80 shadow-xs space-y-3.5">
-        {/* Top Row: Date Picker & Sanctuary Status */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-stone-100">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-amber-700 stroke-[1.75]" />
-              <span className="text-[12px] sm:text-[12.5px] font-medium text-stone-700">
-                {t('Date:', 'दिनांक:')}
-              </span>
-            </div>
+      {/* Header Section (matching Products, Services, Bookings & Orders Design) */}
+      <div className="space-y-3 pb-1">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FAF3E3] border border-[#E8D9B5] text-[#7A5915] text-[11px] font-semibold">
+            <Calendar className="w-3 h-3 text-[#9B7830]" />
+            <span>{t('Schedule & Availability', 'समय सारिणी एवं उपलब्धता')}</span>
+          </span>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-stone-950 text-[10.5px] font-semibold">
+            {availabilityData?.totalSlots || 0} {t('Slots', 'स्लॉट्स')}
+          </span>
+        </div>
 
-            <input
-              type="date"
-              value={availabilityDate}
-              onChange={(e) => {
-                setAvailabilityDate(e.target.value);
-                fetchAvailability(e.target.value);
-              }}
-              className="px-3 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 shadow-2xs"
+        <div className="space-y-1">
+          <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+            {t('Slot Management', 'स्लॉट प्रबंधन')}
+          </h2>
+          <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
+            {t(
+              'Configure consultation slots, block dates or weekly holidays, and manage live booking availability.',
+              'परामर्श स्लॉट कॉन्फ़िगर करें, अवकाश ब्लॉक करें और लाइव बुकिंग उपलब्धता प्रबंधित करें।'
+            )}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
+          <button
+            type="button"
+            onClick={() => fetchAvailability(availabilityDate)}
+            disabled={availabilityLoading}
+            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
+            title={t('Refresh slot schedule', 'स्लॉट सूची रीफ्रेश करें')}
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 stroke-[2] ${
+                availabilityLoading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'
+              }`}
             />
+            <span>{t('Refresh', 'रीफ्रेश')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCreateSlotModalOpen(true)}
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+          >
+            <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span>{t('Create Custom Slot', 'कस्टम स्लॉट बनाएं')}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Control Bar: Date Selector & Action Controls */}
+      <div className="p-4 rounded-2xl bg-white border border-stone-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-blue-600 stroke-[2]" />
+            <span className="text-[12.5px] font-semibold text-stone-800">
+              {t('Date:', 'दिनांक:')}
+            </span>
           </div>
 
-          {/* Sanctuary Blocked Pill (only shown when date is blocked) */}
+          <input
+            type="date"
+            value={availabilityDate}
+            onChange={(e) => {
+              setAvailabilityDate(e.target.value);
+              fetchAvailability(e.target.value);
+            }}
+            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-50/80 hover:bg-white text-[12.5px] font-semibold text-stone-900 focus:outline-none focus:bg-white focus:border-stone-400 transition-all shadow-2xs"
+          />
+
           {availabilityData?.isBlocked && (
-            <div className="flex items-center gap-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[11px] font-medium shadow-2xs">
-                <Ban className="w-3.5 h-3.5 text-rose-600 stroke-[1.75] shrink-0" />
-                <span>
-                  {t('Date Blocked', 'दिनांक अवरुद्ध')}
-                  {availabilityData.blockedReason ? ` — ${availabilityData.blockedReason}` : ''}
-                </span>
-              </div>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-[11px] font-semibold shadow-2xs">
+              <Ban className="w-3.5 h-3.5 text-rose-600 stroke-[1.75] shrink-0" />
+              <span>
+                {t('Date Blocked', 'दिनांक अवरुद्ध')}
+                {availabilityData.blockedReason ? ` — ${availabilityData.blockedReason}` : ''}
+              </span>
             </div>
           )}
         </div>
 
-        {/* Bottom Row: Harmonized Action Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
-          <div className="flex flex-wrap items-center gap-2">
-            {availabilityData?.isBlocked ? (
-              availabilityData?.isWeekdayBlocked && !availabilityData?.isDateBlocked ? (
-                <button
-                  type="button"
-                  onClick={handleOpenBlockedWeekdays}
-                  className="px-3.5 py-1.5 rounded-xl border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white font-medium text-[12px] shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-                >
-                  <Unlock className="w-3.5 h-3.5 text-white stroke-[1.75]" />
-                  <span>{t('Manage Weekly Off', 'साप्ताहिक अवकाश बदलें')}</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setUnblockConfirmOpen(true)}
-                  className="px-3.5 py-1.5 rounded-xl border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white font-medium text-[12px] shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-                >
-                  <Unlock className="w-3.5 h-3.5 text-white stroke-[1.75]" />
-                  <span>{t('Unblock This Date', 'दिनांक अनब्लॉक करें')}</span>
-                </button>
-              )
+        <div className="flex flex-wrap items-center gap-2">
+          {availabilityData?.isBlocked ? (
+            availabilityData?.isWeekdayBlocked && !availabilityData?.isDateBlocked ? (
+              <button
+                type="button"
+                onClick={handleOpenBlockedWeekdays}
+                className="px-3.5 py-2 rounded-xl border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+              >
+                <Unlock className="w-3.5 h-3.5 text-white stroke-[2]" />
+                <span>{t('Manage Weekly Off', 'साप्ताहिक अवकाश बदलें')}</span>
+              </button>
             ) : (
               <button
                 type="button"
-                onClick={() => setBlockDateModalOpen(true)}
-                className="px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 font-medium text-[12px] shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-                title={t('Mark this date as holiday / sanctuary closed', 'इस तिथि को अवकाश के रूप में ब्लॉक करें')}
+                onClick={() => setUnblockConfirmOpen(true)}
+                className="px-3.5 py-2 rounded-xl border border-rose-600 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <Lock className="w-3.5 h-3.5 text-stone-500 stroke-[1.75]" />
-                <span>{t('Block Date', 'दिनांक ब्लॉक करें')}</span>
+                <Unlock className="w-3.5 h-3.5 text-white stroke-[2]" />
+                <span>{t('Unblock This Date', 'दिनांक अनब्लॉक करें')}</span>
               </button>
-            )}
-
+            )
+          ) : (
             <button
               type="button"
-              onClick={handleOpenBlockedWeekdays}
-              className="px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 font-medium text-[12px] shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-              title={t('Block recurring days of the week (e.g. every Sunday or Saturday)', 'सप्ताह के दिन (जैसे हर रविवार या शनिवार) ब्लॉक करें')}
+              onClick={() => setBlockDateModalOpen(true)}
+              className="px-3.5 py-2 rounded-xl border border-amber-200/80 bg-amber-50/70 hover:bg-amber-100/80 text-amber-900 font-semibold text-xs shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+              title={t('Mark this date as holiday / sanctuary closed', 'इस तिथि को अवकाश के रूप में ब्लॉक करें')}
             >
-              <Ban className="w-3.5 h-3.5 text-rose-600 stroke-[1.75]" />
-              <span>{t('Block Days', 'दिन ब्लॉक करें')}</span>
+              <Lock className="w-3.5 h-3.5 text-amber-600 stroke-[2]" />
+              <span>{t('Block Date', 'दिनांक ब्लॉक करें')}</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setCreateSlotModalOpen(true)}
-              className="px-3.5 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 font-medium text-[12px] shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-            >
-              <Plus className="w-3.5 h-3.5 text-amber-700 stroke-[1.75]" />
-              <span>{t('Create Custom Slot', 'कस्टम स्लॉट बनाएं')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleOpenConfigureSlots}
-              className="px-3.5 py-1.5 rounded-xl border border-amber-300 bg-[#FFF8EB] hover:bg-amber-100/70 text-[#5B0D15] font-medium text-[12px] shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
-              title={t('Edit default number of slots and slot duration across all dates', 'सभी तिथियों के लिए डिफ़ॉल्ट स्लॉट की संख्या और अवधि संपादित करें')}
-            >
-              <Edit3 className="w-3.5 h-3.5 text-[#5B0D15] stroke-[1.75]" />
-              <span>{t('Edit Default Slots', 'डिफ़ॉल्ट स्लॉट संपादित करें')}</span>
-            </button>
-          </div>
+          )}
 
           <button
             type="button"
-            onClick={() => fetchAvailability(availabilityDate)}
-            className="p-2 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-600 transition-all cursor-pointer shadow-2xs disabled:opacity-50"
-            title={t('Refresh slot schedule', 'स्लॉट सूची रीफ्रेश करें')}
+            onClick={handleOpenBlockedWeekdays}
+            className="px-3.5 py-2 rounded-xl border border-rose-200/80 bg-rose-50/70 hover:bg-rose-100/80 text-rose-800 font-semibold text-xs shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            title={t('Block recurring days of the week (e.g. every Sunday or Saturday)', 'सप्ताह के दिन (जैसे हर रविवार या शनिवार) ब्लॉक करें')}
           >
-            <RefreshCw
-              className={`w-4 h-4 stroke-[1.75] ${
-                availabilityLoading ? 'animate-spin text-[#5B0D15]' : 'text-stone-500'
-              }`}
-            />
+            <Ban className="w-3.5 h-3.5 text-rose-600 stroke-[2]" />
+            <span>{t('Block Days', 'दिन ब्लॉक करें')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenConfigureSlots}
+            className="px-3.5 py-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 hover:bg-indigo-100/80 text-indigo-900 font-semibold text-xs shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+            title={t('Edit default number of slots and slot duration across all dates', 'सभी तिथियों के लिए डिफ़ॉल्ट स्लॉट की संख्या और अवधि संपादित करें')}
+          >
+            <Edit3 className="w-3.5 h-3.5 text-indigo-600 stroke-[2]" />
+            <span>{t('Edit Default Slots', 'डिफ़ॉल्ट स्लॉट संपादित करें')}</span>
           </button>
         </div>
       </div>
 
       {/* CONSULTATION SLOT INVENTORY */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-stone-200/80 shadow-xs space-y-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-white border border-stone-200/80 shadow-xs space-y-4">
         {/* Section Header with Stats Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-100">
           <div className="space-y-0.5">
             <h3 className="text-[19px] sm:text-[20px] font-semibold text-stone-900 flex items-center gap-2 tracking-tight">
-              <Calendar className="w-4.5 h-4.5 text-amber-700 stroke-[1.75]" />
+              <Calendar className="w-4.5 h-4.5 text-blue-600 stroke-[2]" />
               <span>
                 {t(
                   'Consultation Slot Inventory & Availability',
                   'परामर्श स्लॉट सूची एवं उपलब्धता'
                 )}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#5B0D15] bg-[#FFF8EB] px-3 py-0.5 rounded-full border border-[#E5B84B] shadow-2xs">
-                <Calendar className="w-3 h-3 text-[#B8821B] stroke-[2]" />
-                <span>{formattedDate || availabilityDate}</span>
+              <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium bg-stone-100 text-stone-700 px-3 py-1 rounded-full border border-stone-200">
+                <Calendar className="w-3.5 h-3.5 text-blue-600 stroke-[2]" />
+                {formattedDay && formattedDateOnly ? (
+                  <>
+                    <span className="font-semibold text-stone-900">{formattedDay}</span>
+                    <span className="text-stone-400">•</span>
+                    <span className="tabular-nums">{formattedDateOnly}</span>
+                  </>
+                ) : (
+                  <span>{availabilityDate}</span>
+                )}
               </span>
             </h3>
             <p className="text-[12px] sm:text-[12.5px] text-stone-500 font-normal">
@@ -250,8 +283,8 @@ export default function AdminSlotManagementTab({
           </div>
         ) : !availabilityData?.slots || availabilityData.slots.length === 0 ? (
           <div className="py-16 text-center text-xs text-stone-500 space-y-3 max-w-md mx-auto">
-            <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-800 flex items-center justify-center mx-auto border border-amber-200/80 shadow-2xs">
-              <Calendar className="w-7 h-7 text-[#5B0D15] stroke-[1.75]" />
+            <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto border border-blue-200/80 shadow-2xs">
+              <Calendar className="w-7 h-7 text-blue-600 stroke-[1.75]" />
             </div>
             <h4 className="font-semibold text-base text-stone-800">
               {t('No slots for this date', 'इस तिथि के लिए कोई स्लॉट नहीं')}
@@ -289,22 +322,26 @@ export default function AdminSlotManagementTab({
               return (
                 <div
                   key={slot.id}
-                  className={`rounded-2xl border transition-all duration-200 flex flex-col justify-between overflow-hidden shadow-[0_2px_10px_rgba(28,18,14,0.04)] relative group ${
+                  className={`rounded-2xl border transition-all duration-200 flex flex-col justify-between overflow-hidden shadow-2xs relative group ${
                     isBooked
-                      ? 'bg-white border-rose-200 hover:border-rose-300 hover:shadow-md'
+                      ? 'bg-white border-rose-200/80 hover:border-rose-300 hover:shadow-[0_10px_25px_-6px_rgba(225,29,72,0.12)] hover:-translate-y-1'
                       : isDimmed
-                      ? 'bg-[#FAF7F2]/80 border-[#E8E1D7]'
+                      ? 'bg-stone-50/80 border-stone-200/70 hover:border-stone-300/80'
                       : isPublished && !availabilityData?.isBlocked
-                      ? 'bg-white border-[#E8E1D7] hover:border-[#D5C9BA] hover:shadow-md hover:-translate-y-0.5'
-                      : 'bg-[#FAF7F2]/70 border-[#E8E1D7]'
+                      ? 'bg-white border-stone-200/80 hover:border-stone-300 hover:shadow-[0_10px_25px_-6px_rgba(28,25,23,0.1)] hover:-translate-y-1'
+                      : 'bg-stone-50/70 border-stone-200/70'
                   }`}
                 >
                   {/* Card Header: Slot Time */}
-                  <div className="p-4 pb-3 border-b border-[#EFEAE2] flex items-center justify-between gap-2">
+                  <div className="px-4 sm:px-5 py-3.5 border-b border-stone-100 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Clock
-                        className={`w-4 h-4 stroke-[1.85] shrink-0 ${
-                          isDimmed ? 'text-[#8A7C75]' : 'text-[#5B0D15]'
+                        className={`w-4 h-4 stroke-[2] shrink-0 transition-colors ${
+                          isBooked
+                            ? 'text-rose-600'
+                            : isDimmed
+                            ? 'text-stone-400'
+                            : 'text-blue-600 group-hover:text-blue-700'
                         }`}
                       />
                       <div
@@ -312,17 +349,17 @@ export default function AdminSlotManagementTab({
                           isDimmed ? 'opacity-65' : ''
                         }`}
                       >
-                        <span className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] font-bold text-[16px] text-[#1C1513] group-hover:text-[#5B0D15] transition-colors tabular-nums">
+                        <span className="font-semibold text-[16px] text-stone-900 group-hover:text-[#5B0D15] transition-colors tabular-nums tracking-tight">
                           {timeDigits}
                         </span>
                         {timePeriod && (
-                          <span className="font-semibold text-[11px] text-[#5E524C] uppercase tracking-wide">
+                          <span className="font-semibold text-[11px] text-stone-500 uppercase tracking-wide">
                             {timePeriod}
                           </span>
                         )}
                       </div>
                       <span
-                        className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-[#FAF7F2] text-[#5E524C] border border-[#E5DDD3] ${
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-600 border border-stone-200/80 ${
                           isDimmed ? 'opacity-65' : ''
                         }`}
                       >
@@ -376,35 +413,41 @@ export default function AdminSlotManagementTab({
 
                   {/* Card Body: Meaningful Slot Context */}
                   <div
-                    className={`p-4 space-y-2 flex-1 transition-all duration-200 ${
+                    className={`px-4 sm:px-5 py-4 space-y-2 flex-1 transition-all duration-200 ${
                       isDimmed ? 'opacity-70 select-none' : ''
                     }`}
                   >
                     {isBooked && slot.booking ? (
-                      <div className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E5DDD3] space-y-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="font-bold text-[#1C1513] text-xs truncate">
+                      <div className="p-3.5 rounded-xl bg-stone-50/90 border border-stone-200/80 group-hover:bg-rose-50/40 group-hover:border-rose-200/80 transition-colors space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-stone-900 text-[13px] truncate">
                             {slot.booking.customerName || 'Devotee Seeker'}
                           </span>
-                          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-white text-[#5B0D15] border border-[#E5DDD3] uppercase">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border shrink-0 ${
+                              ['CONFIRMED', 'PAID'].includes(String(slot.booking.status || '').toUpperCase())
+                                ? 'bg-[#DCFCE7]/80 text-[#16A34A] border-[#BBF7D0]'
+                                : 'bg-white text-stone-700 border-stone-200'
+                            }`}
+                          >
                             {slot.booking.status}
                           </span>
                         </div>
-                        <p className="text-[11.5px] text-[#5E524C] truncate flex items-center gap-1.5">
-                          <Phone className="w-3 h-3 stroke-[1.75] text-[#5B0D15] shrink-0" />
+                        <p className="text-[12px] font-medium text-stone-600 tabular-nums truncate flex items-center gap-1.5">
+                          <Phone className="w-3.5 h-3.5 stroke-[2] text-emerald-600 shrink-0" />
                           <span>{slot.booking.customerPhone || 'Contact verified'}</span>
                         </p>
                       </div>
                     ) : (
-                      <p className="text-[12.5px] text-[#5E524C] leading-relaxed">
+                      <p className="text-[13px] text-stone-600 leading-relaxed">
                         {slot.notes ? (
-                          <span className="italic text-[#2C2420]">{slot.notes}</span>
+                          <span className="italic text-stone-800">{slot.notes}</span>
                         ) : isPublished && !availabilityData?.isBlocked ? (
                           <span>
                             Standard 1-on-1 consultation slot open for devotee bookings.
                           </span>
                         ) : (
-                          <span className="text-[#8A7C75] italic font-normal">
+                          <span className="text-stone-400 italic font-normal">
                             {t(
                               'Unpublished — Hidden from devotee booking catalogue.',
                               'अप्रकाशित — सार्वजनिक बुकिंग से छिपा हुआ।'
@@ -416,7 +459,7 @@ export default function AdminSlotManagementTab({
                   </div>
 
                   {/* Card Footer: Structured Action Controls */}
-                  <div className="px-4 py-2.5 border-t border-[#EFEAE2] flex items-center justify-between gap-2 z-20 relative">
+                  <div className="px-4 sm:px-5 py-3 bg-stone-50/50 border-t border-stone-100 flex items-center justify-between gap-2 z-20 relative">
                     <button
                       type="button"
                       disabled={isDateBlocked}
@@ -453,7 +496,7 @@ export default function AdminSlotManagementTab({
                       <button
                         type="button"
                         onClick={() => handleOpenEditSlot(slot)}
-                        className="p-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-600 transition-colors cursor-pointer shadow-2xs"
+                        className="p-1.5 rounded-xl border border-stone-200 bg-white hover:border-indigo-200 hover:bg-indigo-50/70 text-stone-500 hover:text-indigo-600 transition-all cursor-pointer shadow-2xs active:scale-95"
                         title={t('Edit slot timing or notes', 'स्लॉट समय या विवरण संपादित करें')}
                       >
                         <Edit3 className="w-3.5 h-3.5 stroke-[1.75]" />

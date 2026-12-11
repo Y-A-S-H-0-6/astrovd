@@ -552,30 +552,41 @@ export default function DashboardPage() {
       {profile && (
         <div className="flex-1 flex min-h-screen relative bg-[#F5EFE6]">
           {/* ===================== 1. DESKTOP SIDEBAR (Admin-Styled Aesthetic) ===================== */}
-          {/* ===================== 1. DESKTOP SIDEBAR (Exact Admin Aesthetic) ===================== */}
+          {/* ===================== 1. DESKTOP SIDEBAR (Unified Dark Plum Aesthetic) ===================== */}
           <aside
             data-lenis-prevent="true"
             onWheel={(e) => e.stopPropagation()}
-            className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] hidden md:flex w-64 bg-white text-[#2C2420] flex-col shrink-0 border-r border-[#EAE4DC] select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
+            className="font-['Plus_Jakarta_Sans',system-ui,sans-serif] hidden md:flex w-64 bg-gradient-to-b from-[#1E0A13] via-[#190810] to-[#13060C] text-stone-200 flex-col shrink-0 border-r border-white/10 select-none fixed top-0 bottom-0 left-0 z-30 h-screen overflow-hidden overscroll-contain"
           >
-            {/* Top Logo Container - h-20 & border-[#EAE4DC] to align seamlessly with Top Navigation Bar */}
-            <div className="h-20 px-6 border-b border-[#EAE4DC] flex items-center justify-between shrink-0 bg-white">
+            {/* Top Logo Container */}
+            <div className="h-16 px-5 border-b border-white/10 flex items-center justify-between shrink-0 bg-[#1B0912]">
               <Link
                 href="/"
                 title="Return to AstroVD Homepage"
-                className="flex items-center gap-3 group transition-all"
+                className="flex items-center gap-3 group transition-all w-full"
               >
-                <Image
-                  src="/astro-vd-logo.png"
-                  alt="AstroVD"
-                  width={150}
-                  height={38}
-                  priority
-                  className="h-9 w-auto object-contain group-hover:opacity-95 transition-all"
-                />
-                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F6F3EE] text-[#5B0D15] border border-[#E5DDD3]">
-                  Portal
-                </span>
+                <div className="w-9.5 h-9.5 rounded-xl bg-gradient-to-br from-[#3D1426] to-[#230B16] border border-[#E5C168]/40 shadow-[0_0_16px_rgba(229,193,104,0.15)] flex items-center justify-center shrink-0 group-hover:border-[#E5C168]/70 group-hover:scale-105 transition-all">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="w-5 h-5 text-[#E5C168]"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3M4.93 19.07l2.12-2.12M16.95 7.05l2.12-2.12" />
+                  </svg>
+                </div>
+                <div className="min-w-0 flex flex-col">
+                  <span className="font-serif text-[18px] font-bold tracking-wide text-white leading-none">
+                    Astro<span className="text-[#E5C168]">VD</span>
+                  </span>
+                  <span className="text-[9.5px] font-semibold uppercase tracking-[0.22em] text-[#F2A88B]/90 mt-1 leading-none">
+                    Portal
+                  </span>
+                </div>
               </Link>
             </div>
 
@@ -590,46 +601,55 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => switchDashboardTab('overview')}
-                  className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
+                  className={`group relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer border ${
                     activeTab === 'overview'
-                      ? 'bg-[#5B0D15] text-white shadow-sm'
-                      : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
+                      ? 'bg-white/12 border-white/15 text-white shadow-sm'
+                      : 'text-stone-300/80 hover:text-white hover:bg-white/6 border-transparent'
                   }`}
                 >
-                  <Home className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'overview' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                  {activeTab === 'overview' && (
+                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#E57C4E]" />
+                  )}
+                  <Home className={`w-[17px] h-[17px] stroke-[1.85] shrink-0 transition-colors ${activeTab === 'overview' ? 'text-[#F2A88B]' : 'text-stone-400 group-hover:text-stone-200'}`} />
                   <span>{t('Dashboard', 'डैशबोर्ड')}</span>
                 </button>
               </div>
 
               {/* Group 1: BOOKINGS & ORDERS */}
               <div>
-                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
+                <div className="px-3.5 mb-2 text-[10px] font-bold tracking-[0.14em] text-stone-500 uppercase">
                   {t('Bookings & Orders', 'बुकिंग्स एवं ऑर्डर्स')}
                 </div>
                 <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('consultations')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
+                    className={`group relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer border ${
                       activeTab === 'consultations'
-                        ? 'bg-[#5B0D15] text-white shadow-sm'
-                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
+                        ? 'bg-white/12 border-white/15 text-white shadow-sm'
+                        : 'text-stone-300/80 hover:text-white hover:bg-white/6 border-transparent'
                     }`}
                   >
-                    <Calendar className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'consultations' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                    {activeTab === 'consultations' && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#E57C4E]" />
+                    )}
+                    <Calendar className={`w-[17px] h-[17px] stroke-[1.85] shrink-0 transition-colors ${activeTab === 'consultations' ? 'text-[#F2A88B]' : 'text-stone-400 group-hover:text-stone-200'}`} />
                     <span>{t('My Consultations', 'मेरे परामर्श')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('orders')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
+                    className={`group relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer border ${
                       activeTab === 'orders'
-                        ? 'bg-[#5B0D15] text-white shadow-sm'
-                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
+                        ? 'bg-white/12 border-white/15 text-white shadow-sm'
+                        : 'text-stone-300/80 hover:text-white hover:bg-white/6 border-transparent'
                     }`}
                   >
-                    <Package className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'orders' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                    {activeTab === 'orders' && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#E57C4E]" />
+                    )}
+                    <Package className={`w-[17px] h-[17px] stroke-[1.85] shrink-0 transition-colors ${activeTab === 'orders' ? 'text-[#F2A88B]' : 'text-stone-400 group-hover:text-stone-200'}`} />
                     <span>{t('My Orders', 'मेरे ऑर्डर्स')}</span>
                   </button>
                 </div>
@@ -637,20 +657,23 @@ export default function DashboardPage() {
 
               {/* Group 2: PREFERENCES */}
               <div>
-                <div className="px-3.5 mb-2 text-[10.5px] font-bold tracking-wider text-[#8A7C75] uppercase">
+                <div className="px-3.5 mb-2 text-[10px] font-bold tracking-[0.14em] text-stone-500 uppercase">
                   {t('Preferences', 'सेटिंग्स')}
                 </div>
                 <div className="space-y-1">
                   <button
                     type="button"
                     onClick={() => switchDashboardTab('settings')}
-                    className={`w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-[14px] font-semibold transition-all cursor-pointer ${
+                    className={`group relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer border ${
                       activeTab === 'settings'
-                        ? 'bg-[#5B0D15] text-white shadow-sm'
-                        : 'text-[#4A3F3A] hover:text-[#1C1513] hover:bg-[#F6F3EE]'
+                        ? 'bg-white/12 border-white/15 text-white shadow-sm'
+                        : 'text-stone-300/80 hover:text-white hover:bg-white/6 border-transparent'
                     }`}
                   >
-                    <UserIcon className={`w-[18px] h-[18px] stroke-[1.85] shrink-0 ${activeTab === 'settings' ? 'text-[#F3C969]' : 'text-[#8A7C75]'}`} />
+                    {activeTab === 'settings' && (
+                      <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#E57C4E]" />
+                    )}
+                    <UserIcon className={`w-[17px] h-[17px] stroke-[1.85] shrink-0 transition-colors ${activeTab === 'settings' ? 'text-[#F2A88B]' : 'text-stone-400 group-hover:text-stone-200'}`} />
                     <span>{t('Profile', 'प्रोफ़ाइल')}</span>
                   </button>
                 </div>
@@ -827,9 +850,9 @@ export default function DashboardPage() {
                 <div className="hidden md:flex items-center">
                   <Link
                     href="/"
-                    className="group h-8.5 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#5B0D15] hover:bg-[#3D0810] text-white text-xs font-semibold tracking-normal shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 shrink-0"
+                    className="group h-8.5 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-stone-100 hover:bg-stone-200/80 text-stone-700 border border-stone-200/80 text-xs font-semibold tracking-normal shadow-2xs active:scale-[0.98] transition-all duration-200 shrink-0"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5 text-[#F3C969] group-hover:-translate-x-0.5 transition-transform" />
+                    <ArrowLeft className="w-3.5 h-3.5 text-stone-500 group-hover:-translate-x-0.5 transition-transform" />
                     <span>{t('Back to Home', 'होम पर वापस जाएं')}</span>
                   </Link>
                 </div>

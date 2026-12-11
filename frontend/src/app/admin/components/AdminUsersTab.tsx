@@ -496,35 +496,6 @@ export default function AdminUsersTab({
                                       <span>Inspect Details</span>
                                     </button>
 
-                                    {/* BLOCK / UNBLOCK TOGGLE */}
-                                    {canBlockUser(u) && (
-                                      <button
-                                        type="button"
-                                        disabled={actionLoading}
-                                        onClick={() => {
-                                          setActiveMenuId(null);
-                                          onToggleStatus(u.id, u.status);
-                                        }}
-                                        className={`w-full px-3 py-2 text-left flex items-center gap-2 transition-colors cursor-pointer font-medium ${
-                                          u.status === 'ACTIVE'
-                                            ? 'hover:bg-rose-50 text-rose-700'
-                                            : 'hover:bg-emerald-50 text-emerald-700'
-                                        }`}
-                                      >
-                                        {u.status === 'ACTIVE' ? (
-                                          <>
-                                            <UserX className="w-[15px] h-[15px] stroke-[1.75] text-rose-600" />
-                                            <span>Suspend / Block</span>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <UserCheck className="w-[15px] h-[15px] stroke-[1.75] text-emerald-600" />
-                                            <span>Unblock Account</span>
-                                          </>
-                                        )}
-                                      </button>
-                                    )}
-
                                     {/* SUPERADMIN ROLE MANAGEMENT */}
                                     {isSuperadmin && u.id !== currentUser?.id && (
                                       <>
@@ -661,22 +632,6 @@ export default function AdminUsersTab({
                                   <Eye className="w-[15px] h-[15px] stroke-[1.75] text-stone-500" />
                                   <span>Inspect Details</span>
                                 </button>
-                                {canBlockUser(u) && (
-                                  <button
-                                    type="button"
-                                    disabled={actionLoading}
-                                    onClick={() => {
-                                      setActiveMenuId(null);
-                                      onToggleStatus(u.id, u.status);
-                                    }}
-                                    className={`w-full px-3 py-2 text-left flex items-center gap-2 cursor-pointer font-medium ${
-                                      u.status === 'ACTIVE' ? 'text-rose-700 hover:bg-rose-50' : 'text-emerald-700 hover:bg-emerald-50'
-                                    }`}
-                                  >
-                                    {u.status === 'ACTIVE' ? <UserX className="w-[15px] h-[15px] stroke-[1.75]" /> : <UserCheck className="w-[15px] h-[15px] stroke-[1.75]" />}
-                                    <span>{u.status === 'ACTIVE' ? 'Block User' : 'Unblock User'}</span>
-                                  </button>
-                                )}
                                 {isSuperadmin && u.id !== currentUser?.id && (
                                   <button
                                     type="button"

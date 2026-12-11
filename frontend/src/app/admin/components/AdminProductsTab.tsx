@@ -20,6 +20,7 @@ import {
   Sparkles,
   Tag,
   ShieldAlert,
+  ExternalLink,
 } from 'lucide-react';
 import ProductFormModal, { ProductFormData } from './ProductFormModal';
 import { resolveProductImage } from '../../dashboard/utils';
@@ -399,27 +400,37 @@ export default function AdminProductsTab({
         />
       ) : (
         <>
-      {/* Control Header - Styled exactly like AdminServicesTab */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-stone-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <h2 className="text-[20px] sm:text-[21px] font-semibold text-[#5B0D15] flex items-center gap-2 tracking-tight">
-            <Package className="w-5 h-5 text-amber-600 stroke-[1.75] shrink-0" />
-            <span>Sacred Store Products &amp; Inventory</span>
+      {/* Header Section (matching Reference Design) */}
+      <div className="space-y-3 pb-1">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FAF3E3] border border-[#E8D9B5] text-[#7A5915] text-[11px] font-semibold">
+            <Sparkles className="w-3 h-3 text-[#9B7830]" />
+            <span>Inventory &amp; Listings</span>
+          </span>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-stone-950 text-[10.5px] font-semibold">
+            {totalCount} {totalCount === 1 ? 'Product' : 'Products'}
+          </span>
+        </div>
+
+        <div className="space-y-1">
+          <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+            Products Catalog
           </h2>
-          <p className="text-[12px] sm:text-[12.5px] text-stone-500 font-normal">
-            Manage energized gemstone bracelets, pricing, stock levels, and spiritual specifications. Total: {totalCount}
+          <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
+            Manage sacred Vedic products, spiritual specifications, pricing, and live storefront listings.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+        <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
           <button
             type="button"
             onClick={() => fetchProducts()}
             disabled={loading}
-            className="p-2 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-600 transition-colors cursor-pointer disabled:opacity-50 shadow-2xs"
+            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
             title="Refresh Products Catalogue"
           >
-            <RefreshCw className={`w-4 h-4 stroke-[1.75] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-500'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 stroke-[2] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'}`} />
+            <span>Refresh</span>
           </button>
 
           <button
@@ -428,24 +439,24 @@ export default function AdminProductsTab({
               setSelectedProduct(null);
               setFormModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-[12.5px] sm:text-[13px] font-medium flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer shrink-0"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
           >
-            <Plus className="w-4 h-4 stroke-[1.75] text-amber-200" />
-            <span>Add New Product</span>
+            <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
+            <span>ADD PRODUCT</span>
           </button>
         </div>
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="p-3.5 rounded-2xl bg-[#FFFDF9] border border-stone-200/80 shadow-xs grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+      <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
         <div className="relative sm:col-span-6">
           <Search className="w-4 h-4 text-stone-400 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search by title, specs, or product ID..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 bg-[#FFFDF9] text-[12.5px] font-normal text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-stone-400 transition-all"
+            placeholder="Search by name, specs, tags or product ID..."
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-[12.5px] font-normal text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-all"
           />
           {search && (
             <button
@@ -462,7 +473,7 @@ export default function AdminProductsTab({
           <select
             value={categoryFilter}
             onChange={(e) => handleCategoryChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FFFDF9] text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
           >
             <option value="ALL">All Categories</option>
             {categories.map((cat) => (
@@ -477,7 +488,7 @@ export default function AdminProductsTab({
           <select
             value={stockFilter}
             onChange={(e) => handleStockFilterChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-[#FFFDF9] text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
           >
             <option value="ALL">All Stock Statuses</option>
             <option value="IN_STOCK">In Stock (Available)</option>
@@ -486,14 +497,14 @@ export default function AdminProductsTab({
         </div>
       </div>
 
-      {/* Products List Cards */}
+      {/* Products Table */}
       {loading ? (
-        <div className="p-12 text-center flex flex-col items-center justify-center space-y-3 bg-[#FFFDF9] rounded-3xl border border-stone-200/80">
+        <div className="p-12 text-center flex flex-col items-center justify-center space-y-3 bg-white rounded-2xl border border-stone-200/80 shadow-xs">
           <RefreshCw className="w-6 h-6 animate-spin text-[#5B0D15] stroke-[1.75]" />
           <p className="text-[12.5px] text-stone-500 font-normal">Loading sacred store products &amp; inventory...</p>
         </div>
       ) : error ? (
-        <div className="p-8 text-center bg-rose-50 rounded-3xl border border-rose-200 text-rose-800 space-y-2">
+        <div className="p-8 text-center bg-rose-50 rounded-2xl border border-rose-200 text-rose-800 space-y-2">
           <AlertCircle className="w-6 h-6 text-rose-600 mx-auto stroke-[1.75]" />
           <p className="text-sm font-semibold">{error}</p>
           <button
@@ -505,7 +516,7 @@ export default function AdminProductsTab({
           </button>
         </div>
       ) : products.length === 0 ? (
-        <div className="p-12 text-center bg-[#FFFDF9] rounded-3xl border border-stone-200/80 space-y-3">
+        <div className="p-12 text-center bg-white rounded-2xl border border-stone-200/80 shadow-xs space-y-3">
           <Package className="w-8 h-8 text-stone-400 mx-auto stroke-[1.75]" />
           <h3 className="font-semibold text-stone-800 text-sm">No Products Found</h3>
           <p className="text-xs text-stone-500 max-w-md mx-auto">
@@ -528,101 +539,122 @@ export default function AdminProductsTab({
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3.5">
-          {products.map((item) => {
-            const productImg = resolveProductImage(item);
+        <div className="rounded-2xl bg-white border border-stone-200/80 shadow-xs overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse min-w-[780px]">
+              <thead>
+                <tr className="bg-stone-50/70 border-b border-stone-200/80 text-[10.5px] font-semibold uppercase tracking-wider text-stone-500">
+                  <th className="py-3.5 px-5">Product</th>
+                  <th className="py-3.5 px-4">Category</th>
+                  <th className="py-3.5 px-4">Specs &amp; Origin</th>
+                  <th className="py-3.5 px-4">Price</th>
+                  <th className="py-3.5 px-5 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {products.map((item) => {
+                  const productImg = resolveProductImage(item);
+                  const stockCount = Number(item.stock ?? 0);
+                  const isLowStock = item.inStock && stockCount > 0 && stockCount <= 5;
+                  const catLabel =
+                    item.categoryLabel ||
+                    categories.find((c) => c.id === item.category)?.labelEn ||
+                    item.category ||
+                    'Sacred Store';
 
-            return (
-              <div
-                key={item.id}
-                className="p-3.5 sm:p-4 rounded-2xl bg-[#FFFDF9] border border-stone-200/80 hover:border-amber-300/80 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs group"
-              >
-                {/* Product Media & Identifiers */}
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-stone-100 border border-stone-200 overflow-hidden shrink-0 flex items-center justify-center shadow-inner">
-                    {productImg ? (
-                      <img
-                        src={productImg}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/products/prod-tiger-eye-macro.jpg';
-                        }}
-                      />
-                    ) : (
-                      <Package className="w-6 h-6 text-stone-400" />
-                    )}
-                  </div>
-
-                  <div className="min-w-0 space-y-1">
-                    <div className="font-['Plus_Jakarta_Sans','Inter',sans-serif] text-[15px] sm:text-[16px] font-semibold text-[#5B1835] tracking-tight truncate">
-                      {item.name}
-                    </div>
-                    {item.desc && (
-                      <p className="text-[12.5px] sm:text-[13px] font-normal text-stone-600 leading-relaxed line-clamp-2 max-w-2xl">
-                        {item.desc}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Price, Stock Status & Action Buttons */}
-                <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-stone-100">
-                  {/* Price */}
-                  <div className="text-left sm:text-right pr-2">
-                    <div className="text-[14px] sm:text-[15px] font-bold text-stone-900 flex items-center sm:justify-end gap-0.5">
-                      <span>₹{Number(item.price || 0).toLocaleString('en-IN')}</span>
-                    </div>
-                    <div className="text-[11px] text-stone-500 font-medium">
-                      Stock: {item.stock || 0} units
-                    </div>
-                  </div>
-
-                  {/* Stock Availability Toggle Pill */}
-                  <button
-                    type="button"
-                    onClick={() => handleToggleStock(item)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border flex items-center gap-1.5 transition-colors cursor-pointer ${
-                      item.inStock
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                        : 'bg-stone-100 text-stone-600 border-stone-200 hover:bg-stone-200'
-                    }`}
-                    title="Click to toggle in-stock / out-of-stock"
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${item.inStock ? 'bg-emerald-600' : 'bg-stone-400'}`} />
-                    <span>{item.inStock ? 'In Stock' : 'Out of Stock'}</span>
-                  </button>
-
-                  {/* Action Buttons */}
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedProduct(item);
-                        setFormModalOpen(true);
-                      }}
-                      className="p-1.5 rounded-lg border border-stone-200 text-stone-600 hover:text-[#5B0D15] hover:bg-stone-50 transition-colors cursor-pointer"
-                      title="Edit Product Details"
+                  return (
+                    <tr
+                      key={item.id}
+                      className="hover:bg-stone-50/60 transition-colors group"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProductToDelete(item);
-                        setDeleteModalOpen(true);
-                        setDeleteError(null);
-                      }}
-                      className="p-1.5 rounded-lg border border-stone-200 text-stone-600 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                      title="Delete Product"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+                      {/* PRODUCT */}
+                      <td className="py-4 px-5">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <div className="w-12 h-12 rounded-xl bg-[#FAF7F2] border border-stone-200/80 overflow-hidden shrink-0 flex items-center justify-center">
+                            {productImg ? (
+                              <img
+                                src={productImg}
+                                alt={item.name}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                onError={(e) => {
+                                  (e.target as HTMLImageElement).src = '/products/prod-tiger-eye-macro.jpg';
+                                }}
+                              />
+                            ) : (
+                              <Package className="w-5 h-5 text-stone-400" />
+                            )}
+                          </div>
+
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="text-[14px] font-semibold text-stone-900 tracking-tight truncate max-w-[230px]">
+                              {item.name}
+                            </div>
+                            <div className="text-[12px] text-stone-500 truncate max-w-[230px]">
+                              {catLabel}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* CATEGORY */}
+                      <td className="py-4 px-4 align-middle">
+                        <div className="text-[12.5px] font-semibold text-stone-800 truncate max-w-[150px]">
+                          {catLabel}
+                        </div>
+                      </td>
+
+                      {/* SPECS & ORIGIN */}
+                      <td className="py-4 px-4 align-middle">
+                        <div className="space-y-1">
+                          <div className="text-[12.5px] font-semibold text-stone-800">
+                            {item.planet || item.chakra || 'Energized Vedic'}
+                          </div>
+                          {item.beadSize && (
+                            <div className="text-[11.5px] text-stone-500">
+                              Spec: {item.beadSize}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* PRICE */}
+                      <td className="py-4 px-4 align-middle">
+                        <div className="text-[14.5px] font-bold text-[#64143B] tabular-nums">
+                          ₹{Number(item.price || 0).toLocaleString('en-IN')}
+                        </div>
+                      </td>
+
+                      {/* ACTIONS */}
+                      <td className="py-4 px-5 align-middle text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <a
+                            href={`/products/${item.slug || item.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-8 h-8 rounded-lg border border-stone-200 bg-white text-stone-600 hover:text-stone-900 hover:bg-stone-50 flex items-center justify-center transition-colors"
+                            title="View Product on Storefront"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedProduct(item);
+                              setFormModalOpen(true);
+                            }}
+                            className="w-8 h-8 rounded-lg border border-stone-200 bg-white text-amber-700 hover:bg-amber-50 hover:border-amber-200 flex items-center justify-center transition-colors cursor-pointer"
+                            title="Edit Product Details"
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

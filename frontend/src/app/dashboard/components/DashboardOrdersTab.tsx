@@ -634,16 +634,20 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
   return (
     <div className="font-['Manrope',sans-serif] space-y-5 text-[#29252A]">
       {/* 1. Orders Header Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#4A0A16] via-[#64143B] to-[#3B0710] text-white p-5 sm:p-6 shadow-xl border border-[#7A1D2E]/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="pointer-events-none absolute -top-20 -right-20 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-rose-500/10 blur-3xl" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#240915] via-[#34111F] to-[#3B1B24] text-white px-6 py-6 sm:px-8 sm:py-7 shadow-lg border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
-        <div className="relative z-10 space-y-1">
-          <h2 className="font-['Cormorant_Garamond','Playfair_Display',serif] text-2xl sm:text-[28px] font-bold text-white tracking-tight leading-tight">
+        <div className="relative z-10 space-y-2 max-w-2xl">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4A2D1A]/65 border border-[#9B7830]/45 text-[#E5C168] text-[11px] font-semibold tracking-wide">
+            <Sparkles className="w-3.5 h-3.5 text-[#E5C168]" />
+            <span>{t('Store & Deliveries', 'स्टोर एवं डिलीवरी')}</span>
+          </div>
+
+          <h2 className="font-serif text-2xl sm:text-[30px] font-bold text-white tracking-tight leading-tight">
             {t('My Sacred Orders & Deliveries', 'मेरे ऑर्डर्स एवं पार्सल ट्रैकिंग')}
           </h2>
 
-          <p className="text-xs sm:text-sm text-stone-200/90 leading-relaxed max-w-xl">
+          <p className="text-[12.5px] sm:text-[13.5px] text-stone-300/90 leading-relaxed max-w-xl">
             {t(
               'Every product has its dedicated tracking, consecrated photo, invoice, and reviews.',
               'प्रत्येक उत्पाद का अपना अलग बॉक्स, वास्तविक तस्वीर, ट्रैकिंग एवं समीक्षा।'
@@ -654,9 +658,9 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
         <div className="relative z-10 flex items-center gap-2 shrink-0 pt-1 md:pt-0">
           <Link
             href="/products"
-            className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-[#2A0E13] font-bold text-xs shadow-md hover:shadow-lg transition-all whitespace-nowrap active:scale-95"
+            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] font-bold text-xs shadow-md transition-all whitespace-nowrap active:scale-95"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#5B0D15] transition-transform group-hover:scale-110" />
+            <Sparkles className="w-3.5 h-3.5 stroke-[2]" />
             <span>{t('Browse Sacred Store', 'स्टोर देखें')}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
@@ -666,14 +670,14 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
       {/* 2. Search & Filter Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Filter Pills */}
-        <div className="flex items-center gap-1 p-1 bg-[#FFFDF9] rounded-xl border border-[#E7D8C4] shadow-2xs overflow-x-auto text-xs">
+        <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-xl border border-stone-200/80 overflow-x-auto text-xs">
           <button
             type="button"
             onClick={() => setFilter('all')}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${
               filter === 'all'
-                ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
+                ? 'bg-white text-[#5B0D15] shadow-sm'
+                : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
             }`}
           >
             {t('All Items', 'सभी वस्तुएं')} ({allProductItems.length})
@@ -683,8 +687,8 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
             onClick={() => setFilter('delivered')}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${
               filter === 'delivered'
-                ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
+                ? 'bg-white text-[#5B0D15] shadow-sm'
+                : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
             }`}
           >
             {t('Delivered', 'डिलीवर हुए')} (
@@ -695,8 +699,8 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
             onClick={() => setFilter('shipped')}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${
               filter === 'shipped'
-                ? 'bg-[#FFF3DF] text-[#7A1F3D]'
-                : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
+                ? 'bg-white text-[#5B0D15] shadow-sm'
+                : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
             }`}
           >
             {t('In Transit', 'मार्ग में')} (

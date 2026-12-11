@@ -342,30 +342,36 @@ export default function AdminReviewsTab() {
         </div>
       )}
 
-      {/* 2. Section Header with Live Sync Status */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FFFDF9] p-5 sm:p-6 rounded-3xl border border-stone-200/90 shadow-2xs">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-900 text-[11px] font-bold uppercase tracking-wider mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-amber-700" />
-            <span>Devotee Testimonials & Moderation</span>
-          </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
-            Client Reviews & Ratings
+      {/* 2. Section Header (matching Catalog Design) */}
+      <div className="space-y-3 pb-1">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FAF3E3] border border-[#E8D9B5] text-[#7A5915] text-[11px] font-semibold">
+            <Sparkles className="w-3 h-3 text-[#9B7830]" />
+            <span>Devotee Testimonials &amp; Moderation</span>
+          </span>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-stone-950 text-[10.5px] font-semibold">
+            {metrics.total} {metrics.total === 1 ? 'Review' : 'Reviews'}
+          </span>
+        </div>
+
+        <div className="space-y-1">
+          <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+            Client Reviews &amp; Ratings
           </h2>
-          <p className="text-xs sm:text-sm text-stone-500 mt-1 max-w-2xl font-normal leading-relaxed">
+          <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
             Curate, approve, and showcase authentic devotee feedback from sacred consultations and rituals across the platform.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
           <button
             type="button"
             onClick={fetchReviews}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 active:bg-stone-100 text-stone-700 font-semibold text-xs sm:text-sm shadow-2xs hover:shadow-xs transition-all cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
             title="Refresh Reviews"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-amber-600' : 'text-stone-500'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 stroke-[2] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'}`} />
             <span>{loading ? 'Refreshing...' : 'Refresh List'}</span>
           </button>
         </div>

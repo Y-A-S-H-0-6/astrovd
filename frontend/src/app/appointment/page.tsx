@@ -506,32 +506,19 @@ function AppointmentContent() {
     }
   }, [queryServiceId, searchParams]);
 
-  // Rehydrate confirmed booking pass on client mount or refresh (only when viewing a bookingId or without a new service intent)
+  // Always start with a fresh booking form on mount/refresh/revisit (do not persist confirmed pass across reloads)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
-      const urlBookingId = searchParams.get('bookingId');
-      const sessionStored = sessionStorage.getItem('astrovd_active_booking');
-      if (urlBookingId && sessionStored) {
-        const parsed = JSON.parse(sessionStored);
-        if (parsed && parsed.id === urlBookingId) {
-          setConfirmedBooking(parsed);
-          return;
-        }
+      sessionStorage.removeItem('astrovd_active_booking');
+      setConfirmedBooking(null);
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('bookingId')) {
+        url.searchParams.delete('bookingId');
+        window.history.replaceState(window.history.state, '', url.toString());
       }
-      if (urlBookingId) {
-        const localList = JSON.parse(localStorage.getItem('astro_consultations') || '[]');
-        const found = Array.isArray(localList) ? localList.find((b: any) => b && b.id === urlBookingId) : null;
-        if (found) {
-          setConfirmedBooking(found);
-          sessionStorage.setItem('astrovd_active_booking', JSON.stringify(found));
-          return;
-        }
-      }
-    } catch (e) {
-      console.warn('Error restoring confirmed booking on refresh:', e);
-    }
-  }, [searchParams]);
+    } catch {}
+  }, []);
 
   // Real slot availability fetching + real-time WebSocket sync
   const fetchSlotsRef = useRef<(() => Promise<void>) | null>(null);

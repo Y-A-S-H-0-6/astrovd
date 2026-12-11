@@ -300,64 +300,92 @@ export default function AdminOrdersTab({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="font-admin space-y-4 text-stone-900 w-full min-w-0">
+      {/* Header Section (matching Products, Services & Bookings Design) */}
+      <div className="space-y-3 pb-1">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#FAF3E3] border border-[#E8D9B5] text-[#7A5915] text-[11px] font-semibold">
+            <Package className="w-3 h-3 text-[#9B7830]" />
+            <span>Store Fulfillment</span>
+          </span>
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200/80 text-stone-950 text-[10.5px] font-semibold">
+            {orderTotalCount} {orderTotalCount === 1 ? 'Order' : 'Orders'}
+          </span>
+        </div>
+
+        <div className="space-y-1">
+          <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+            Customer Orders
+          </h2>
+          <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
+            Manage sacred store purchases, payment verification, packing, and delivery tracking.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
+          <button
+            type="button"
+            onClick={() => fetchOrdersList(orderPage)}
+            disabled={ordersLoading}
+            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
+            title="Refresh Orders"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 stroke-[2] ${ordersLoading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'}`} />
+            <span>Refresh</span>
+          </button>
+        </div>
+      </div>
+
       {/* Filter & Search Bar for Orders */}
-      <div className="p-4 sm:p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-stone-200/80 shadow-sm flex flex-col md:flex-row gap-4 items-center justify-between">
+      <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between">
         {/* Order Search Form */}
         <form onSubmit={handleOrderSearchSubmit} className="flex-1 w-full flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-400 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={orderSearch}
               onChange={(e) => setOrderSearch(e.target.value)}
               placeholder="Search by Order ID, customer name, email, phone, city, or pincode..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 bg-white/80 text-xs text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-[12.5px] text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-all"
             />
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-xl bg-[#5B0D15] hover:bg-[#480a11] text-white text-xs font-semibold shadow-sm transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
           >
             Search
           </button>
         </form>
 
         {/* Filters for Orders */}
-        <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto justify-end">
-          {/* Status Filter */}
-          <div className="flex items-center gap-1.5 text-xs text-stone-600">
-            <span className="font-semibold hidden sm:inline">Status:</span>
-            <select
-              value={orderStatusFilter}
-              onChange={(e) => setOrderStatusFilter(e.target.value)}
-              className="px-3 py-2 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
-            >
-              <option value="ALL">All Statuses</option>
-              <option value="PENDING">Order Placed</option>
-              <option value="CONFIRMED">Confirmed</option>
-              <option value="PROCESSING">Processing</option>
-              <option value="PACKED">Packed</option>
-              <option value="SHIPPED">Shipped</option>
-              <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="CANCELLED">Cancelled</option>
-            </select>
-          </div>
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+          <select
+            value={orderStatusFilter}
+            onChange={(e) => setOrderStatusFilter(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="PENDING">Order Placed</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="PACKED">Packed</option>
+            <option value="SHIPPED">Shipped</option>
+            <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
 
-          {/* Date Filter */}
-          <div className="flex items-center gap-1.5 text-xs text-stone-600">
-            <span className="font-semibold hidden sm:inline">Date:</span>
-            <input
-              type="date"
-              value={orderDateFilter}
-              onChange={(e) => setOrderDateFilter(e.target.value)}
-              className="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-[#FFFDF9] text-xs text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
-            />
-          </div>
+          <input
+            type="date"
+            value={orderDateFilter}
+            onChange={(e) => setOrderDateFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400"
+          />
 
           {(orderSearch || orderStatusFilter !== 'ALL' || orderDateFilter) && (
             <button
+              type="button"
               onClick={() => {
                 setOrderSearch('');
                 setOrderStatusFilter('ALL');
@@ -372,35 +400,15 @@ export default function AdminOrdersTab({
       </div>
 
       {/* Orders Table Card */}
-      <div className="font-admin p-4 sm:p-6 rounded-3xl bg-white/95 backdrop-blur-xl border border-stone-200/80 shadow-xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-stone-100">
-          <div className="space-y-0.5">
-            <h3 className="font-admin text-[19px] sm:text-[20px] font-semibold text-[#5B0D15] flex items-center gap-2 tracking-tight">
-              <Package className="w-4 h-4 text-[#7B121C] stroke-[1.75] shrink-0" />
-              <span>Customer Shopping Orders &amp; Sacred Artifact Fulfillment</span>
-            </h3>
-            <p className="font-admin text-[12px] sm:text-[12.5px] font-normal text-stone-500">
-              Showing {ordersList.length} of {orderTotalCount} total customer shopping orders across platform
-            </p>
-          </div>
-
-          <button
-            onClick={() => fetchOrdersList(orderPage)}
-            className="px-3.5 py-1.5 rounded-full border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 text-[11.5px] font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 stroke-[1.75] ${ordersLoading ? 'animate-spin text-[#5B0D15]' : 'text-stone-500'}`} />
-            <span>Refresh</span>
-          </button>
-        </div>
-
+      <div className="space-y-4">
         {ordersLoading ? (
-          <div className="py-20 text-center text-xs text-stone-500 space-y-2">
+          <div className="py-16 text-center text-xs text-stone-500 space-y-2 bg-white rounded-2xl border border-stone-200/80 shadow-xs">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto text-[#5B0D15] stroke-[1.75]" />
             <p className="font-normal text-[12px]">Loading customer shopping order records...</p>
           </div>
         ) : ordersList.length === 0 ? (
-          <div className="py-16 text-center text-xs text-stone-500 space-y-3">
-            <div className="w-12 h-12 rounded-full bg-[#FFF3DF] text-blue-800 flex items-center justify-center mx-auto border border-[#E9BD83]">
+          <div className="py-14 text-center text-xs text-stone-500 space-y-3 bg-white rounded-2xl border border-stone-200/80 shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto border border-blue-200/80">
               <Package className="w-6 h-6 stroke-[1.75]" />
             </div>
             <p className="font-semibold text-sm text-stone-700">No Orders Found</p>
@@ -411,10 +419,10 @@ export default function AdminOrdersTab({
         ) : (
           <div className="w-full min-w-0">
             {/* Desktop & Tablet View: Clean 6-Column Table (No Horizontal Scrolling) */}
-            <div className="hidden md:block w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-[#FFFDF9]">
+            <div className="hidden md:block w-full overflow-hidden rounded-2xl border border-stone-200/80 bg-white shadow-xs">
               <table className="w-full table-fixed text-left divide-y divide-stone-100">
-                <thead className="bg-[#FAF9F7]">
-                  <tr className="border-b border-stone-200/80 text-stone-400 uppercase tracking-wider font-medium text-[10.5px]">
+                <thead className="bg-stone-50/70">
+                  <tr className="border-b border-stone-200/80 text-stone-500 uppercase tracking-wider font-semibold text-[10.5px]">
                     <th className="py-3 px-3.5 w-[14%] font-medium truncate">Order ID / Date</th>
                     <th className="py-3 px-3.5 w-[20%] font-medium truncate">Customer</th>
                     <th className="py-3 px-3.5 w-[21%] font-medium truncate">Items</th>

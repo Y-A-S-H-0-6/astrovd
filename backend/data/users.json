@@ -33,12 +33,13 @@
     "name": "Yash Patidar",
     "email": "yashpatidar862@gmail.com",
     "passwordHash": "$2b$10$rNdugDTRKws8wnMkrBPyPuN.PIdWMKtRKvkP.Jugtzailq8hk9Jkq",
-    "role": "SUPERADMIN",
+    "role": "USER",
     "status": "ACTIVE",
     "walletBalance": 99999,
     "savedKundlis": [],
     "savedReadings": [],
-    "createdAt": "2026-12-08T12:48:17.273Z"
+    "createdAt": "2026-12-08T12:48:17.273Z",
+    "updatedAt": "2026-12-11T05:17:44.563Z"
   },
   {
     "id": "usr-admin-vishal",

@@ -21,7 +21,6 @@ import {
   Settings,
   Trash2,
   ExternalLink,
-  Edit2,
   CalendarCheck,
   ShieldCheck,
   HeartHandshake,
@@ -144,6 +143,8 @@ export default function BookingLifecycleModal({
   // Meeting Link Sub-form State
   const [showMeetLinkEdit, setShowMeetLinkEdit] = useState(false);
   const [customMeetLink, setCustomMeetLink] = useState('');
+  const [universalMeetLink, setUniversalMeetLink] = useState('');
+  const [customLinkToggle, setCustomLinkToggle] = useState(false);
   const [meetLinkLoading, setMeetLinkLoading] = useState(false);
   const [meetLinkError, setMeetLinkError] = useState<string | null>(null);
 
@@ -175,6 +176,26 @@ export default function BookingLifecycleModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeBooking, onClose]);
+
+  useEffect(() => {
+    if (!activeBooking) return;
+    const token = getAuthToken();
+    if (!token) return;
+    const base = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001';
+    fetch(`${base}/api/admin/availability/meeting-link`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.meetLink) {
+          const uni = String(data.meetLink).trim();
+          setUniversalMeetLink(uni);
+          const current = (activeBooking.meetLink || '').trim();
+          setCustomLinkToggle(Boolean(current && current !== uni));
+        }
+      })
+      .catch(() => {});
+  }, [activeBooking?.id, activeBooking?.meetLink]);
 
   useEffect(() => {
     if (activeBooking) {
@@ -615,9 +636,62 @@ export default function BookingLifecycleModal({
               {/* Right Side: Spiritual Guide & Sanctum Room */}
               <div className="sm:pl-4 space-y-2">
                 <div>
-                  <div className="flex items-center gap-1.5 text-[11px] sm:text-[12px] font-semibold text-[#64143B] uppercase tracking-wider">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#C65A32] stroke-[2] shrink-0" />
-                    <span>SPIRITUAL GUIDE &amp; SANCTUM ROOM</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 text-[11px] sm:text-[12px] font-semibold text-[#64143B] uppercase tracking-wider">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#C65A32] stroke-[2] shrink-0" />
+                      <span>SPIRITUAL GUIDE &amp; SANCTUM ROOM</span>
+                    </div>
+
+                    {!isTerminalState && onUpdateMeetLink && (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={customLinkToggle}
+                        disabled={meetLinkLoading}
+                        onClick={async () => {
+                          if (!customLinkToggle) {
+                            setCustomLinkToggle(true);
+                            setCustomMeetLink('');
+                            setShowMeetLinkEdit(true);
+                            setMeetLinkError(null);
+                          } else {
+                            setCustomLinkToggle(false);
+                            setShowMeetLinkEdit(false);
+                            setMeetLinkError(null);
+                            const current = (activeBooking.meetLink || '').trim();
+                            if (universalMeetLink && current !== universalMeetLink) {
+                              setMeetLinkLoading(true);
+                              try {
+                                await onUpdateMeetLink(activeBooking.id, universalMeetLink);
+                              } catch {
+                                // ignore
+                              } finally {
+                                setMeetLinkLoading(false);
+                              }
+                            }
+                          }
+                        }}
+                        title={
+                          customLinkToggle
+                            ? 'Switch back to universal meeting link'
+                            : 'Set a custom meeting link for this consultation only'
+                        }
+                        className="inline-flex items-center gap-1.5 text-[11px] font-medium text-stone-600 hover:text-stone-900 cursor-pointer disabled:opacity-50 shrink-0"
+                      >
+                        <span>{customLinkToggle ? 'Custom' : 'Custom Link'}</span>
+                        <span
+                          className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors ${
+                            customLinkToggle ? 'bg-[#0F766E]' : 'bg-stone-300'
+                          }`}
+                        >
+                          <span
+                            className={`inline-block h-3 w-3 transform rounded-full bg-white shadow-2xs transition-transform ${
+                              customLinkToggle ? 'translate-x-3.5' : 'translate-x-0.5'
+                            }`}
+                          />
+                        </span>
+                      </button>
+                    )}
                   </div>
                   <div className="mt-1 flex items-center gap-2">
                     <p className="text-[14px] sm:text-[15px] font-semibold text-[#29252A] leading-tight">
@@ -628,39 +702,30 @@ export default function BookingLifecycleModal({
                 </div>
 
                 {/* Google Meet / Video Sanctum Room Link */}
-                <div className="p-2 sm:p-2.5 rounded-xl bg-[#FAF9F7] border border-[#E7E2E0] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 shadow-2xs">
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <div className="w-7 h-7 rounded-lg bg-[#FFFDF9] border border-[#E7E2E0] text-[#23815B] flex items-center justify-center shrink-0">
-                      <Video className="w-3.5 h-3.5 stroke-[1.75]" />
+                {!showMeetLinkEdit && (
+                  <div className="p-2 sm:p-2.5 rounded-xl bg-[#FAF9F7] border border-[#E7E2E0] flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 shadow-2xs">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
+                      <div className="w-7 h-7 rounded-lg bg-[#FFFDF9] border border-[#E7E2E0] text-[#23815B] flex items-center justify-center shrink-0">
+                        <Video className="w-3.5 h-3.5 stroke-[1.75]" />
+                      </div>
+                      <span className="text-[12px] font-medium text-[#29252A] truncate" title={meetUrl}>
+                        {meetUrl}
+                      </span>
                     </div>
-                    <span className="text-[12px] font-medium text-[#29252A] truncate" title={meetUrl}>
-                      {meetUrl}
-                    </span>
-                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {!isTerminalState && onUpdateMeetLink && (
-                      <button
-                        type="button"
-                        onClick={() => setShowMeetLinkEdit(!showMeetLinkEdit)}
-                        className="px-2 py-1 text-[11px] font-medium text-[#77727A] hover:text-[#64143B] rounded-lg hover:bg-[#FFFDF9] border border-transparent hover:border-[#E7E2E0] transition-colors cursor-pointer flex items-center gap-1"
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <a
+                        href={meetUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1 rounded-lg bg-[#23815B] hover:bg-[#1C6849] text-white font-semibold text-[11px] sm:text-[12px] flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
                       >
-                        <Edit2 className="w-3 h-3" />
-                        <span>{showMeetLinkEdit ? 'Close' : 'Edit'}</span>
-                      </button>
-                    )}
-
-                    <a
-                      href={meetUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 py-1 rounded-lg bg-[#23815B] hover:bg-[#1C6849] text-white font-semibold text-[11px] sm:text-[12px] flex items-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                    >
-                      <ExternalLink className="w-3 h-3 stroke-[2]" />
-                      <span>Join Room</span>
-                    </a>
+                        <ExternalLink className="w-3 h-3 stroke-[2]" />
+                        <span>Join Room</span>
+                      </a>
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Meeting Link Edit Sub-panel */}
                 {showMeetLinkEdit && (
@@ -672,7 +737,13 @@ export default function BookingLifecycleModal({
                       </span>
                       <button
                         type="button"
-                        onClick={() => setShowMeetLinkEdit(false)}
+                        onClick={() => {
+                          setShowMeetLinkEdit(false);
+                          const current = (activeBooking.meetLink || '').trim();
+                          if (!universalMeetLink || current === universalMeetLink) {
+                            setCustomLinkToggle(false);
+                          }
+                        }}
                         className="text-[#77727A] hover:text-[#64143B] p-0.5 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -691,7 +762,7 @@ export default function BookingLifecycleModal({
                         type="url"
                         value={customMeetLink}
                         onChange={(e) => setCustomMeetLink(e.target.value)}
-                        placeholder="https://meet.google.com/bef-dybz-ziu"
+                        placeholder="Enter new meeting link for this session..."
                         className="flex-1 px-3 py-1.5 rounded-xl border border-[#E7E2E0] bg-[#FFFDF9] text-xs text-[#29252A] placeholder:text-[#A09A9D] focus:outline-none focus:border-[#64143B] shadow-2xs"
                       />
                       <button
