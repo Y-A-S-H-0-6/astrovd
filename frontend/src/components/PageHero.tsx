@@ -22,6 +22,8 @@ export interface PageHeroProps {
   eyebrowClassName?: string;
   /** Optional decorative bottom element (e.g. curved wave divider). */
   bottomElement?: React.ReactNode;
+  /** Hide hero text and use a compact image-only header on mobile (< 768px). */
+  hideTextOnMobile?: boolean;
 }
 
 export const PageHero: React.FC<PageHeroProps> = ({
@@ -34,6 +36,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
   theme = 'light',
   eyebrowClassName,
   bottomElement,
+  hideTextOnMobile = false,
 }) => {
   const eyebrowParts = Array.isArray(eyebrow)
     ? eyebrow
@@ -57,10 +60,10 @@ export const PageHero: React.FC<PageHeroProps> = ({
       style={heroStyle}
       className={`astro-page-hero ${isDark ? 'astro-page-hero--dark' : ''} ${
         imageMobile ? 'astro-page-hero--has-mobile' : ''
-      }`}
+      } ${hideTextOnMobile ? 'max-md:!min-h-[210px] max-md:!h-[210px] max-md:!pt-0 max-md:!pb-0' : ''}`}
     >
       {/* Layer 3 (on mobile: stacked first; on md+: z-index 2 text column) */}
-      <div className="astro-page-hero__content">
+      <div className={`astro-page-hero__content ${hideTextOnMobile ? 'hidden md:block' : ''}`}>
         <div
           className={`astro-page-hero__eyebrow ${
             eyebrowClassName || (isDark ? 'text-[#D8B28A] drop-shadow-sm' : 'text-[#C95E00]')

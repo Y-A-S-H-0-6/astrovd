@@ -2119,7 +2119,7 @@ export const Navbar: React.FC = () => {
                         isHomeActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
                       }`}
                     />
-                    <Compass className="w-6 h-6 stroke-[1.9]" fill={isHomeActive ? 'currentColor' : 'none'} />
+                    <Compass className={`w-6 h-6 ${isHomeActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
                     <span className="text-[11px] leading-none">{t('Home', 'होम')}</span>
                   </Link>
                 );
@@ -2142,7 +2142,7 @@ export const Navbar: React.FC = () => {
                         isServicesActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
                       }`}
                     />
-                    <Sparkles className="w-6 h-6 stroke-[1.9]" fill={isServicesActive ? 'currentColor' : 'none'} />
+                    <Sparkles className={`w-6 h-6 ${isServicesActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
                     <span className="text-[11px] leading-none">{t('Services', 'सेवाएं')}</span>
                   </Link>
                 );
@@ -2197,7 +2197,7 @@ export const Navbar: React.FC = () => {
                         isProductsActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
                       }`}
                     />
-                    <ShoppingBag className="w-6 h-6 stroke-[1.9]" fill={isProductsActive ? 'currentColor' : 'none'} />
+                    <ShoppingBag className={`w-6 h-6 ${isProductsActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
                     <span className="text-[11px] leading-none">{t('Products', 'उत्पाद')}</span>
                   </Link>
                 );
@@ -2249,7 +2249,7 @@ export const Navbar: React.FC = () => {
                         isProfileActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
                       }`}
                     />
-                    <UserIcon className="w-6 h-6 stroke-[1.9]" fill={isProfileActive ? 'currentColor' : 'none'} />
+                    <UserIcon className={`w-6 h-6 ${isProfileActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
                     <span className="text-[11px] leading-none">{t('Login', 'लॉगिन')}</span>
                   </button>
                 );
@@ -2453,7 +2453,7 @@ export const Navbar: React.FC = () => {
           {/* Mobile Menu Bottom Sheet (88dvh, rendered via portal to document.body) */}
           {mounted && createPortal(
             <div
-              className={`lg:hidden fixed inset-0 z-[1000] flex items-end justify-center transition-opacity duration-200 ease-out motion-reduce:transition-none ${
+              className={`lg:hidden fixed inset-0 z-[1000] flex items-stretch justify-end transition-opacity duration-200 ease-out motion-reduce:transition-none ${
                 mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
               }`}
               aria-hidden={!mobileMenuOpen}
@@ -2467,19 +2467,18 @@ export const Navbar: React.FC = () => {
                 }}
               />
 
-              {/* Bottom Sheet */}
+              {/* Right Slide-Over Drawer */}
               <div
                 ref={mobileDrawerRef}
                 id="mobile-nav-drawer"
                 role="dialog"
                 aria-modal="true"
                 aria-label={t('Menu', 'मेनू')}
-                className={`relative z-10 w-full h-[88dvh] bg-[#FFFDF9] rounded-t-[24px] shadow-2xl border-t border-[#EAE0D0] flex flex-col overflow-y-auto overscroll-contain transition-transform duration-200 ease-out motion-reduce:transition-none ${
-                  mobileMenuOpen ? 'translate-y-0' : 'translate-y-full'
+                className={`relative z-10 w-[84vw] max-w-[340px] h-full bg-[#FFFDF9] rounded-l-[24px] shadow-2xl border-l border-[#EAE0D0] flex flex-col overflow-y-auto overscroll-contain transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                  mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
-                style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}
+                style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', paddingTop: 'env(safe-area-inset-top)' }}
               >
-                <div className="w-10 h-1 rounded-full bg-stone-300 mx-auto mt-3 mb-1 shrink-0" />
                 {/* 1. Header Row: Title "Menu" + Close X */}
                 <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#EAE0D0]/80 shrink-0">
                   <span className="font-serif font-bold text-lg text-[#2A1810]">

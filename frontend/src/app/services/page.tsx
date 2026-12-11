@@ -633,6 +633,8 @@ export default function ServicesPage() {
           'पूज्य डॉ. पंडित विशाल दुबे (AstroVD) द्वारा 29 सिद्ध ज्योतिष परामर्श, पावन यज्ञ अनुष्ठान, ऊर्जा विज्ञान एवं वैदिक शिक्षण पाठ्यक्रम।'
         )}
         imageDesktop="/services/golden-hindu-puja-altar.png"
+        imageMobile="/images/services-hero-mobile.webp"
+        hideTextOnMobile
         theme="dark"
         eyebrowClassName="text-[#FFE4A0] drop-shadow-[0_1px_2px_rgba(30,12,8,0.65)]"
       />

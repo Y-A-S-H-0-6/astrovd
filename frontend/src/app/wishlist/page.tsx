@@ -315,7 +315,7 @@ export default function WishlistPage() {
           </div>
         ) : (
           /* Products Grid matching Shop / Products card design */
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
             {wishlistedProducts.map((product) => {
               const isAdded = addedItemIds.has(product.id);
               const prodName = language === 'hi' && product.nameHi ? product.nameHi : product.name;
@@ -439,7 +439,7 @@ export default function WishlistPage() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {recommendedProducts.map((item) => {
                 const prodName = language === 'hi' && item.nameHi ? item.nameHi : item.name;
                 const prodDesc = (language === 'hi' && item.descHi ? item.descHi : item.desc) || item.tag || '';

@@ -36,6 +36,8 @@ export default function ContactPage() {
           'वाराणसी, इंदौर, नई दिल्ली एवं दुबई स्थित डॉ. पंडित विशाल दुबे जी के आध्यात्मिक केंद्रों से परामर्श, यज्ञ एवं अपॉइंटमेंट हेतु संपर्क करें।'
         )}
         imageDesktop="/images/contact-hero-banner.webp"
+        imageMobile="/images/contact-hero-mobile.webp"
+        hideTextOnMobile
         theme="light"
       />
 

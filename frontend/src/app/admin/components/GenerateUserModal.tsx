@@ -27,6 +27,7 @@ interface GenerateUserModalProps {
   setGenPassword: (s: string) => void;
   genRole: 'USER' | 'ADMIN';
   setGenRole: (r: 'USER' | 'ADMIN') => void;
+  lockedRole?: 'USER' | 'ADMIN';
   genDateOfBirth?: string;
   setGenDateOfBirth?: (s: string) => void;
   genTimeOfBirth?: string;
@@ -57,6 +58,7 @@ export default function GenerateUserModal({
   setGenPassword,
   genRole,
   setGenRole,
+  lockedRole,
   genWalletBalance,
   setGenWalletBalance,
   genError,
@@ -277,8 +279,12 @@ export default function GenerateUserModal({
                 }}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 bg-[#FAF3E8] text-xs text-stone-800 focus:bg-[#FFFDF9] focus:outline-none focus:border-[#7A1F3D] focus:ring-2 focus:ring-[#7A1F3D]/10 transition-all font-normal cursor-pointer"
               >
-                <option value="USER">USER (Seeker / Devotee)</option>
-                <option value="ADMIN">ADMIN (Astrologer / Administrator)</option>
+                {(!lockedRole || lockedRole === 'USER') && (
+                  <option value="USER">USER (Seeker / Devotee)</option>
+                )}
+                {(!lockedRole || lockedRole === 'ADMIN') && (
+                  <option value="ADMIN">ADMIN (Astrologer / Administrator)</option>
+                )}
               </select>
             </div>
 

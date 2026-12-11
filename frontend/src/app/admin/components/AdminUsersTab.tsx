@@ -107,6 +107,13 @@ export default function AdminUsersTab({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
+  const isUsersSection = roleFilter === 'USER';
+  const visibleUsers = users.filter((u) => {
+    if (isUsersSection) return u.role === 'USER';
+    if (isSuperadmin) return u.role === 'ADMIN' || u.role === 'SUPERADMIN';
+    return u.role === 'ADMIN';
+  });
+
   return (
     <div className="font-admin space-y-5 animate-fadeIn text-[#1E293B] w-full min-w-0">
       {/* 1. FILTER & SEARCH CARD */}
@@ -356,8 +363,8 @@ export default function AdminUsersTab({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F3F5] bg-[#FFFDF9]">
-                  {users.map((u, index) => {
-                    const isNearBottom = index >= users.length - 2 && users.length > 2;
+                  {visibleUsers.map((u, index) => {
+                    const isNearBottom = index >= visibleUsers.length - 2 && visibleUsers.length > 2;
 
                     return (
                       <tr
@@ -559,8 +566,8 @@ export default function AdminUsersTab({
 
             {/* Mobile View: Clean Card Layout */}
             <div className="md:hidden space-y-3">
-              {users.map((u, index) => {
-                const isNearBottom = index >= users.length - 2 && users.length > 2;
+              {visibleUsers.map((u, index) => {
+                const isNearBottom = index >= visibleUsers.length - 2 && visibleUsers.length > 2;
 
                 return (
                   <div

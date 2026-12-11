@@ -1254,6 +1254,31 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
               {/* Vertical Divider 1 */}
               <div className="hidden md:block h-6 w-[1px] bg-[#E9BD83]/70 mx-1 shrink-0" />
 
+              {/* Mobile-only Filters + Category Pill Bar */}
+              <div className="md:hidden w-full flex items-center justify-start mb-1">
+                <div className="inline-flex items-center rounded-full bg-white border border-[#E7D8C4] shadow-xs px-1.5 py-1 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setMobileFilterOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-[#6E192E] cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#6E192E]" />
+                    <span>{t('Filters', 'फ़िल्टर्स')}</span>
+                    <ChevronDown className="w-3 h-3 text-[#6E192E]" />
+                  </button>
+                  <span className="h-4 w-[1px] bg-[#E7D8C4]" />
+                  <button
+                    type="button"
+                    onClick={() => setMobileCategorySheetOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold text-[#6E192E] cursor-pointer"
+                  >
+                    <SlidersHorizontal className="w-3.5 h-3.5 text-[#6E192E]" />
+                    <span>{t('Category', 'श्रेणी')}</span>
+                    <ChevronDown className="w-3 h-3 text-[#6E192E]" />
+                  </button>
+                </div>
+              </div>
+
               {/* Right: Filter Actions & Sort Controls */}
               <div className="flex flex-nowrap items-center gap-2 w-full md:w-auto justify-between md:justify-end text-xs">
 
@@ -2119,6 +2144,62 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
             <ChevronRight className="w-4 h-4 text-[#3B1E22] stroke-[2.5]" />
           </Link>
         )}
+
+      {/* Mobile-only Select Category Bottom Sheet */}
+      {mobileCategorySheetOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end justify-center"
+          onClick={() => setMobileCategorySheetOpen(false)}
+        >
+          <div
+            className="w-full max-h-[82vh] bg-[#FFFDF9] rounded-t-3xl shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex justify-center pt-3 pb-1">
+              <span className="w-9 h-1 rounded-full bg-stone-300" />
+            </div>
+            <div className="flex items-center justify-between px-5 py-3 border-b border-stone-100">
+              <h3 className="font-serif text-[18px] font-bold text-[#4A1D24]">
+                {t('Select Category', 'श्रेणी चुनें')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setMobileCategorySheetOpen(false)}
+                className="w-9 h-9 rounded-full bg-[#FDF4ED] text-[#4A1D24] flex items-center justify-center text-lg font-medium cursor-pointer"
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            <div className="overflow-y-auto px-4 py-3 space-y-1 pb-8">
+              {allCategories.map((cat) => {
+                const isSelected = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      handleCategoryChange(cat.id);
+                      setMobileCategorySheetOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-4 py-3.5 rounded-xl text-left transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#F5EBEE] text-[#6E192E] font-bold'
+                        : 'text-stone-800 hover:bg-stone-50 font-medium border-b border-stone-100/80 last:border-b-0'
+                    }`}
+                  >
+                    <span className="text-[14px]">{language === 'hi' ? cat.labelHi : cat.labelEn}</span>
+                    <span className="flex items-center gap-2 text-[13px] text-stone-500">
+                      <span>({(cat as any).count ?? 0})</span>
+                      {isSelected && <span className="text-[#6E192E] font-bold">✓</span>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       </div>
       {/* Mobile Category Bottom Sheet (< 768px) */}

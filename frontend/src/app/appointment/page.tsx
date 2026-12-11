@@ -2066,6 +2066,8 @@ function AppointmentContent() {
           'पूज्य वैदिक ज्योतिषाचार्यों के साथ निजी 1-ऑन-1 वीडियो व वॉइस परामर्श। संपूर्ण जन्म कुंडली परीक्षण, ग्रह दोष निवारण एवं जीवन के लिए पावन मार्गदर्शन प्राप्त करें।'
         )}
         imageDesktop="/consultation/consulatation hero image.png"
+        imageMobile="/images/consultation-hero-mobile.webp"
+        hideTextOnMobile
         objectPosition="center bottom"
         theme="light"
       />

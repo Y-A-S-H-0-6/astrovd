@@ -1348,13 +1348,12 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
 
   useEffect(() => {
     if (!isAdmin) return;
-    if (adminTab !== 'orders' && adminTab !== 'bookings') return;
+    if (adminTab !== 'orders') return;
     const poll = setInterval(() => {
       if (adminTab === 'orders') fetchOrdersListRef.current?.(orderPage, true);
-      if (adminTab === 'bookings') fetchBookingsListRef.current?.(bookingPage);
     }, 5000);
     return () => clearInterval(poll);
-  }, [isAdmin, adminTab, orderPage, bookingPage]);
+  }, [isAdmin, adminTab, orderPage]);
 
   // Only fetch orders when user explicitly visits the orders tab (avoid duplicate request on mount)
   useEffect(() => {
@@ -2681,10 +2680,11 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
       fetchPendingInvitations('USER', search);
     } else if (tabKey === 'pandits' || tabKey === 'astrologers' || tabKey === 'users') {
       resolvedTab = 'users';
-      setRoleFilter('');
+      const targetRole = isSuperadmin ? '' : 'ADMIN';
+      setRoleFilter(targetRole);
       setPage(1);
-      fetchUsers(1, search, '');
-      fetchPendingInvitations('', search);
+      fetchUsers(1, search, targetRole);
+      fetchPendingInvitations(targetRole, search);
     } else if (tabKey === 'admins') {
       resolvedTab = 'users';
       setRoleFilter('SUPERADMIN');
@@ -3004,16 +3004,31 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                       type="button"
                       onClick={() => handleSidebarTabClick('pandits')}
                       className={`group relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer border ${
-                        adminTab === 'users'
+                        adminTab === 'users' && roleFilter !== 'USER'
                           ? 'bg-white/12 border-white/15 text-white shadow-sm'
                           : 'text-stone-300/80 hover:text-white hover:bg-white/6 border-transparent'
                       }`}
                     >
-                      {adminTab === 'users' && (
+                      {adminTab === 'users' && roleFilter !== 'USER' && (
                         <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#E57C4E]" />
                       )}
-                      <Users className={`w-[17px] h-[17px] stroke-[1.85] shrink-0 transition-colors ${adminTab === 'users' ? 'text-[#F2A88B]' : 'text-stone-400 group-hover:text-stone-200'}`} />
+                      <Users className={`w-[17px] h-[17px] stroke-[1.85] shrink-0 transition-colors ${adminTab === 'users' && roleFilter !== 'USER' ? 'text-[#F2A88B]' : 'text-stone-400 group-hover:text-stone-200'}`} />
                       <span>Astrologers</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSidebarTabClick('seekers')}
+                      className={`group relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold transition-all duration-150 cursor-pointer border ${
+                        adminTab === 'users' && roleFilter === 'USER'
+                          ? 'bg-white/12 border-white/15 text-white shadow-sm'
+                          : 'text-stone-300/80 hover:text-white hover:bg-white/6 border-transparent'
+                      }`}
+                    >
+                      {adminTab === 'users' && roleFilter === 'USER' && (
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full bg-[#E57C4E]" />
+                      )}
+                      <Users className={`w-[17px] h-[17px] stroke-[1.85] shrink-0 transition-colors ${adminTab === 'users' && roleFilter === 'USER' ? 'text-[#F2A88B]' : 'text-stone-400 group-hover:text-stone-200'}`} />
+                      <span>Users</span>
                     </button>
                   </div>
                 </div>
@@ -4113,7 +4128,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                 canBlockUser={canBlockUser}
                 canDeleteUser={canDeleteUser}
                 getInitials={getInitials}
-                onOpenGenerateUser={handleOpenGenerateProfile}
+                onOpenGenerateUser={roleFilter === 'USER' ? handleOpenGenerateProfile : handleOpenAddAdmin}
                 onOpenAddAdmin={handleOpenAddAdmin}
                 pendingInvitations={pendingInvitations}
                 onCancelInvitation={handleCancelInvitation}
@@ -4341,6 +4356,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
         setGenPassword={setGenPassword}
         genRole={genRole}
         setGenRole={setGenRole}
+        lockedRole={roleFilter === 'USER' ? 'USER' : 'ADMIN'}
         genDateOfBirth={genDateOfBirth}
         setGenDateOfBirth={setGenDateOfBirth}
         genTimeOfBirth={genTimeOfBirth}

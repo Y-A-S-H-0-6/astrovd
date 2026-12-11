@@ -23,6 +23,8 @@ export default function AboutPage() {
           'डॉ. पंडित विशाल दुबे के सानिध्य में प्रामाणिक वैदिक ज्योतिष परंपरा — वैदिक शास्त्रों, वास्तु एवं आध्यात्मिक ज्ञान का पावन संगम।'
         )}
         imageDesktop="/images/about-hero-banner.webp"
+        imageMobile="/images/about-hero-mobile.webp"
+        hideTextOnMobile
         theme="light"
       />
 

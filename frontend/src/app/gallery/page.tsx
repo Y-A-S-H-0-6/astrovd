@@ -386,6 +386,8 @@ export default function GalleryPage() {
           'पूज्य डॉ. पंडित विशाल दुबे (AstroVD) के सानिध्य में संपन्न हुए पावन यज्ञों, प्राण-प्रतिष्ठा, राष्ट्रीय पुरस्कारों एवं दिव्य अनुष्ठानों की पावन झलकियां।'
         )}
         imageDesktop="/images/gallery-hero-banner.webp"
+        imageMobile="/images/gallery-hero-mobile.webp"
+        hideTextOnMobile
         theme="light"
       />
 

@@ -69,6 +69,8 @@ export default function ProductsPage() {
           'पूज्य डॉ. पंडित विशाल दुबे द्वारा वैदिक मंत्रों से अभिमंत्रित, 100% लैब प्रमाणित आध्यात्मिक उत्पाद एवं रत्न।'
         )}
         imageDesktop="/images/products-banner-v2.webp"
+        imageMobile="/images/products-hero-mobile.webp"
+        hideTextOnMobile
         theme="light"
       />
 

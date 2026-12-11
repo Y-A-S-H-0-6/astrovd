@@ -613,6 +613,8 @@ function BlogPageContent() {
           'जन्म कुंडली विश्लेषण, ग्रह गोचर, इंट्यूटिव टैरो, वास्तु ऊर्जा एवं प्राचीन मंत्र विज्ञान पर AstroVD आचार्यों के प्रामाणिक शोध लेख।'
         )}
         imageDesktop="/images/blog-hero-banner.webp"
+        imageMobile="/images/blog-hero-mobile.webp"
+        hideTextOnMobile
         theme="light"
       />
 
