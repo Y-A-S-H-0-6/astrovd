@@ -319,16 +319,19 @@ export const HeroSection: React.FC = () => {
               className={`astro-hero-slide ${isActive ? 'is-active' : ''} ${isOutgoing ? 'is-outgoing' : ''}`}
             >
               {shouldRenderImg && (
-                <img
-                  src={slide.image}
-                  alt={language === 'hi' ? slide.altHi : slide.alt}
-                  width={1920}
-                  height={1080}
-                  fetchPriority={idx === 0 ? 'high' : 'low'}
-                  loading={idx === 0 ? 'eager' : 'lazy'}
-                  decoding={idx === 0 ? 'sync' : 'async'}
-                  className="astro-hero-slide__img w-full h-full object-cover object-[right_center]"
-                />
+                <picture className="w-full h-full block">
+                  <source media="(max-width: 767px)" srcSet="/images/hero-mobile.webp" />
+                  <img
+                    src={slide.image}
+                    alt={language === 'hi' ? slide.altHi : slide.alt}
+                    width={1920}
+                    height={1080}
+                    fetchPriority={idx === 0 ? 'high' : 'low'}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
+                    className="astro-hero-slide__img w-full h-full object-cover object-bottom md:object-[right_center]"
+                  />
+                </picture>
               )}
             </div>
           );

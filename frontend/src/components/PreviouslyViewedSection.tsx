@@ -109,24 +109,24 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
   return (
     <section
       id="previously-viewed-products"
-      className={`mt-12 pt-8 border-t border-amber-200/50 bg-[#FFE6EC]/25 -mx-4 sm:-mx-6 px-4 sm:px-6 rounded-3xl py-8 ${className}`}
+      className={`mt-8 md:mt-12 border-t border-amber-200/50 bg-[#FFE6EC]/25 -mx-3 md:-mx-6 px-4 md:px-6 rounded-3xl py-5 md:py-8 ${className}`}
     >
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#D97706] flex items-center gap-1.5 mb-1">
-            <History className="w-3.5 h-3.5 text-[#D97706]" />
+      <div className="flex items-center justify-between gap-3 mb-4 md:mb-6">
+        <div className="min-w-0">
+          <span className="text-[12px] md:text-[11px] font-bold uppercase tracking-wider text-[#D97706] flex items-center gap-1.5 mb-1">
+            <History className="w-3.5 h-3.5 text-[#D97706] shrink-0" />
             <span>{t('YOUR SACRED BROWSING', 'आपकी पवित्र खोज')}</span>
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+          <h2 className="font-serif text-[24px] leading-[1.2] md:text-3xl font-bold text-stone-900">
             {t('Previously Viewed Products', 'पहले देखे गए उत्पाद')}
           </h2>
         </div>
         <Link
           href="/products"
-          className="text-xs font-bold text-[#E03E6B] hover:underline flex items-center gap-1 group"
+          className="text-[14px] md:text-xs font-bold text-[#E03E6B] md:hover:underline flex items-center gap-1 group whitespace-nowrap shrink-0 min-h-[44px] md:min-h-0"
         >
           <span>{t('View All', 'सभी देखें')}</span>
-          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+          <ArrowRight className="w-3.5 h-3.5 md:group-hover:translate-x-1 transition-transform" />
         </Link>
       </div>
 
@@ -137,8 +137,11 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
-          {products.map((item) => {
+        <div
+          className="flex overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-1 no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-4 md:gap-4 lg:gap-5 md:mx-0 md:px-0 md:overflow-visible"
+          style={{ touchAction: 'pan-x pan-y' }}
+        >
+          {products.map((item, idx) => {
             const prodName = language === 'hi' && item.nameHi ? item.nameHi : formatTitleCase(item.name);
             const isWishlisted = isInWishlist(item.id);
             const cartItem = cartItems.find((ci) => ci.id === item.id);
@@ -160,10 +163,10 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
                 : Number(String(item.price ?? '').replace(/[^0-9.]/g, '')) || 0;
 
             return (
-              <div key={item.id} className="stagger-card group relative pt-2 pb-2 h-full">
-                <div className="astro-product-card w-full h-full rounded-2xl bg-[#FFF5EE] border border-stone-200/70 group-hover:border-stone-300 overflow-hidden flex flex-col justify-between shadow-xs">
+              <div key={item.id} className="stagger-card group relative shrink-0 snap-start w-[44vw] min-w-[150px] max-w-[190px] md:w-auto md:min-w-0 md:max-w-none py-0 md:py-2 h-full">
+                <div className="astro-product-card box-border w-full h-full p-2.5 md:p-0 rounded-2xl bg-[#FFF5EE] border border-stone-200/70 md:group-hover:border-stone-300 overflow-hidden flex flex-col shadow-xs">
                   {/* Top: Image Area */}
-                  <div className="relative mx-2.5 mt-2.5 aspect-[6/5] rounded-xl bg-[#FFFDF9] overflow-hidden">
+                  <div className="relative mx-0 mt-0 md:mx-2.5 md:mt-2.5 aspect-square md:aspect-[6/5] rounded-xl bg-[#FFFDF9] overflow-hidden shrink-0">
                     <Link
                       href={`/products/${item.slug || item.id}`}
                       onClick={() => recordProductViewClient(item.id)}
@@ -173,7 +176,8 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
                         src={item.image}
                         alt={prodName}
                         fill
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        sizes="(max-width: 767px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        loading={idx < 2 ? 'eager' : 'lazy'}
                         className="astro-product-card__img object-cover"
                       />
                     </Link>
@@ -186,7 +190,7 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
                         e.stopPropagation();
                         handleToggleWishlist(item.id, prodName);
                       }}
-                      className={`astro-product-card__heart absolute top-2.5 right-2.5 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#E9BD83] flex items-center justify-center text-[#94170F] shadow-xs cursor-pointer ${
+                      className={`astro-product-card__heart absolute top-1.5 right-1.5 md:top-2.5 md:right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#E9BD83] flex items-center justify-center text-[#94170F] shadow-xs cursor-pointer before:content-[''] before:absolute before:-inset-1.5 ${
                         burstingHeartId === item.id ? 'border-[#94170F] shadow-sm' : ''
                       }`}
                       aria-label="Save to Wishlist"
@@ -211,7 +215,7 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
                   </div>
 
                   {/* Bottom: Product Information Area */}
-                  <div className="px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-2.5 sm:pb-3.5 flex flex-col justify-between flex-1 bg-[#FFF5EE]">
+                  <div className="px-0 pt-2 pb-0 md:px-3.5 md:pt-2.5 md:pb-3.5 flex flex-col flex-1 bg-[#FFF5EE]">
                     <div>
                       <Link
                         href={`/products/${item.slug || item.id}`}
@@ -219,29 +223,29 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
                         className="block"
                       >
                         <h4
-                          className="font-sans font-medium uppercase tracking-[0.09em] text-[13px] sm:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-snug"
+                          className="font-sans font-semibold md:font-medium uppercase tracking-[0.04em] md:tracking-[0.09em] text-[12.5px] md:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-[1.25] md:leading-snug"
                           style={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif' }}
                         >
                           {prodName}
                         </h4>
                       </Link>
 
-                      <p className="text-[12.5px] sm:text-[13px] text-[#6B4A55] line-clamp-2 mt-0.5 leading-snug">
+                      <p className="text-[12px] md:text-[13px] text-[#6B4A55] line-clamp-2 mt-1 md:mt-0.5 leading-[1.4] md:leading-snug">
                         {getConciseProductDesc(item, undefined, language)}
                       </p>
                     </div>
 
                     {/* Price & Add to Cart Button */}
-                    <div className="mt-2 flex items-center justify-between gap-2">
+                    <div className="mt-auto pt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                       <div className="flex items-baseline gap-1.5 font-ember">
-                        <span className="font-ember text-[22px] leading-none [font-variant-numeric:lining-nums_tabular-nums] font-medium bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
+                        <span className="font-ember text-[16px] font-bold md:text-[22px] md:font-medium leading-none [font-variant-numeric:lining-nums_tabular-nums] bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
                           {formattedPrice}
                         </span>
                       </div>
 
                       {inCartQty > 0 ? (
                         <div
-                          className="inline-flex items-center justify-between rounded-full bg-white border-[1.5px] border-[#B8224E] px-2 py-0.5 gap-1.5 w-[104px] h-[36px] shrink-0"
+                          className="inline-flex items-center justify-between rounded-full bg-white border-[1.5px] border-[#B8224E] px-2 py-0.5 gap-1.5 w-full md:w-[104px] h-[40px] md:h-[36px] shrink-0"
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
@@ -289,7 +293,7 @@ export const PreviouslyViewedSection: React.FC<PreviouslyViewedSectionProps> = (
                             router.push('/cart');
                           }}
                           aria-label={t('Buy now', 'अभी खरीदें')}
-                          className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] w-[104px] h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] cursor-pointer shrink-0"
+                          className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] md:hover:border-[#FFEAA0] w-full md:w-[104px] h-[40px] md:h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] md:hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] active:scale-95 cursor-pointer shrink-0"
                         >
                           <span className="relative z-10 text-shiny-gold font-bold text-[14px] tracking-wide">
                             {t('Buy', 'खरीदें')}

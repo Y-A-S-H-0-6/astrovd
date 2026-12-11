@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { Calendar, User, ArrowRight, Clock, BookOpen } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useSocketEvent } from '../context/SocketContext';
@@ -150,7 +151,7 @@ export const BlogSection: React.FC = () => {
         </div>
 
         {/* Blog Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 md:gap-8">
           {liveBlogs.map((post) => {
             const title = language === 'hi' ? post.titleHi : post.title;
             const excerpt = language === 'hi' ? post.excerptHi : post.excerpt;
@@ -162,46 +163,50 @@ export const BlogSection: React.FC = () => {
               <article
                 key={post.id}
                 suppressHydrationWarning
-                className="stagger-card rounded-3xl overflow-hidden bg-white/85 border border-stone-200/80 shadow-md hover:shadow-xl hover:border-stone-300 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group"
+                className="stagger-card rounded-[18px] md:rounded-3xl overflow-hidden bg-white/85 border border-stone-200/80 shadow-sm md:shadow-md md:hover:shadow-xl md:hover:border-stone-300 md:hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group"
               >
                 {/* Blog Card Image */}
-                <Link href={`/blog/${post.id}`} className="block relative h-52 sm:h-56 w-full overflow-hidden bg-stone-100">
-                  <img
+                <Link href={`/blog/${post.id}`} className="block relative aspect-[2/1] md:aspect-auto md:h-56 w-full overflow-hidden bg-stone-100">
+                  <Image
                     src={post.image}
                     alt={title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    unoptimized
+                    sizes="(max-width: 767px) 90vw, (max-width: 1024px) 50vw, 33vw"
+                    loading="lazy"
+                    className="object-cover object-[center_35%] md:object-center md:group-hover:scale-105 transition-transform duration-500"
                   />
                 </Link>
 
                 {/* Content */}
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2.5">
-                    <div className="flex items-center gap-1.5 text-xs text-stone-500 font-medium">
+                <div className="p-3.5 md:p-6 flex-1 flex flex-col justify-between space-y-2.5 md:space-y-4">
+                  <div className="space-y-1.5 md:space-y-2.5">
+                    <div className="hidden md:flex items-center gap-1.5 text-xs text-stone-500 font-medium">
                       <Clock className="w-3.5 h-3.5 text-amber-700" />
                       <span>{readTime}</span>
                     </div>
 
                     <Link href={`/blog/${post.id}`} className="block text-[#1F1612] visited:text-[#1F1612]">
-                      <h3 className="font-serif font-bold text-lg sm:text-xl text-[#1F1612] visited:text-[#1F1612] group-hover:text-[#8B1D2C] transition-colors duration-200 leading-snug">
+                      <h3 className="font-serif font-bold text-[16px] leading-[1.3] md:text-xl md:leading-snug text-[#1F1612] visited:text-[#1F1612] md:group-hover:text-[#8B1D2C] transition-colors duration-200 line-clamp-2 md:line-clamp-none">
                         {title}
                       </h3>
                     </Link>
 
-                    <p className="text-xs text-stone-600 leading-relaxed line-clamp-3">
+                    <p className="text-[13px] leading-[1.5] md:text-xs text-stone-600 md:leading-relaxed line-clamp-2 md:line-clamp-3">
                       {excerpt}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-stone-100 flex items-center justify-between">
-                    <span className="text-xs font-serif font-medium text-stone-600">
+                  <div className="pt-2.5 md:pt-4 border-t border-stone-100 flex items-center justify-between gap-2.5">
+                    <span className="text-[12px] font-serif font-medium text-stone-600 flex-1 min-w-0 line-clamp-2 md:line-clamp-none">
                       {author}
                     </span>
                     <Link
                       href={`/blog/${post.id}`}
-                      className="shine shine-sm px-4 py-1.5 rounded-full bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#FCD34D] hover:border-[#FFEAA0] shadow-[0_0_10px_rgba(252,211,77,0.35)] hover:shadow-[0_0_16px_rgba(252,211,77,0.6)] flex items-center gap-1.5 group-hover:gap-2 transition-all cursor-pointer"
+                      className="relative shine shine-sm whitespace-nowrap h-10 md:h-auto px-3.5 md:px-4 md:py-1.5 rounded-full bg-[#79243b] md:hover:bg-[#621b2e] border-[1.5px] border-[#FCD34D] md:hover:border-[#FFEAA0] shadow-[0_0_10px_rgba(252,211,77,0.35)] md:hover:shadow-[0_0_16px_rgba(252,211,77,0.6)] flex items-center gap-1.5 md:group-hover:gap-2 transition-all cursor-pointer shrink-0 before:content-[''] before:absolute before:-inset-0.5"
                     >
-                      <span className="text-[#FCD34D] group-hover:text-[#FEF08A] font-bold text-xs tracking-wide">{t('Read Full Article', 'सम्पूर्ण लेख पढ़ें')}</span>
-                      <span className="text-[#FCD34D] font-bold drop-shadow-xs">→</span>
+                      <span className="text-[#FCD34D] md:group-hover:text-[#FEF08A] font-semibold md:font-bold text-[13px] md:text-xs tracking-wide">{t('Read Full Article', 'सम्पूर्ण लेख पढ़ें')}</span>
+                      <span className="text-[#FCD34D] font-bold drop-shadow-xs text-[14px]">→</span>
                     </Link>
                   </div>
                 </div>

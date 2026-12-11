@@ -42,3 +42,9 @@ scratch/
 .gemini/
 *.log
 
+
+.next/
+.next-dev/
+frontend/.next/
+frontend/.next-dev/
+node_modules/

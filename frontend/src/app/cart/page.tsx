@@ -378,6 +378,19 @@ export default function CartPage() {
 
   // Expand/collapse states for price breakdown
   const [isItemPriceOpen, setIsItemPriceOpen] = useState(true);
+  const orderSummaryRef = useRef<HTMLDivElement>(null);
+  const [isOrderSummaryInView, setIsOrderSummaryInView] = useState(true);
+
+  useEffect(() => {
+    const el = orderSummaryRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsOrderSummaryInView(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [currentStep, items.length]);
   const [isDiscountOpen, setIsDiscountOpen] = useState(true);
 
   // Load saved addresses from localStorage on mount
@@ -968,13 +981,13 @@ export default function CartPage() {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-            {/* Left Column (8 cols): Wider, Professional Container for Cart + Recommended */}
-            <div className="lg:col-span-8 flex flex-col">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 items-start">
+            {/* Left Column (8 cols): Wider, Professional Container for Cart + Recommended (contents on mobile for CSS-only ordering) */}
+            <div className="contents lg:flex lg:col-span-8 lg:flex-col">
               {/* Unified Single Container Card */}
-              <div className="bg-white rounded-3xl border border-[#ECE5DC] shadow-[0_4px_24px_rgba(42,24,16,0.04)] overflow-hidden">
+              <div className="contents lg:block lg:bg-white lg:rounded-3xl lg:border lg:border-[#ECE5DC] lg:shadow-[0_4px_24px_rgba(42,24,16,0.04)] lg:overflow-hidden">
                 {/* 1. Upper Section: Your Cart Items */}
-                <div className="p-6 sm:p-8 sm:pb-9">
+                <div className="order-1 lg:order-none bg-white rounded-2xl lg:rounded-none border border-[#ECE5DC] lg:border-0 p-4 md:p-6 lg:p-8 lg:pb-9 min-w-0">
                   {/* Header: Cart (X items) + Clear All */}
                   <div className="flex items-center justify-between pb-4 sm:pb-5 border-b border-[#F0EBE3]">
                     <div className="flex items-center gap-2.5">
@@ -1123,9 +1136,9 @@ export default function CartPage() {
                   )}
                 </div>
 
-                {/* 1.5 Mantra Siddhi (Vedic Energization) Add-On Section */}
+                {/* 1.5 Mantra Siddhi (Vedic Energization) Add-On Section (order-2 on mobile) */}
                 {items.length > 0 && (
-                  <div className="border-t border-[#ECE5DC] px-6 sm:px-8 py-4 sm:py-5 bg-[#FFFDF8]">
+                  <div className="order-2 lg:order-none rounded-2xl lg:rounded-none border border-[#ECE5DC] lg:border-0 lg:border-t px-4 py-4 lg:px-8 lg:py-5 bg-[#FFFDF8] min-w-0">
                     <div
                       onClick={() => setMantraSiddhi((prev) => !prev)}
                       role="button"
@@ -1178,11 +1191,13 @@ export default function CartPage() {
                   </div>
                 )}
 
+                {/* 2. Recommended Products Wrapper (moves to end on mobile via order-4) */}
+                <div className="order-4 lg:order-none bg-white rounded-2xl lg:rounded-none border border-[#ECE5DC] lg:border-0 overflow-hidden min-w-0">
                 {/* 2. Recommended Products Divider Bar */}
-                <div className="border-t border-[#ECE5DC] bg-gradient-to-r from-[#FAF6EE] via-[#F5ECE0] to-[#FAF6EE] px-6 sm:px-8 py-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                <div className="border-t-0 lg:border-t border-[#ECE5DC] bg-gradient-to-r from-[#FAF6EE] via-[#F5ECE0] to-[#FAF6EE] px-4 py-3.5 md:px-8 md:py-4 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-sans font-semibold text-lg sm:text-xl text-[#2A1810] tracking-tight">
+                      <span className="font-sans font-semibold text-[20px] md:text-xl text-[#2A1810] tracking-tight leading-tight">
                         Recommended Products
                       </span>
                       <span className="text-xs sm:text-sm text-[#786C60] font-sans hidden md:inline">
@@ -1193,20 +1208,20 @@ export default function CartPage() {
 
                   <Link
                     href="/products"
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#3E1F18] hover:text-[#800000] transition-colors group/link px-3 py-1.5 rounded-lg hover:bg-white/60"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#3E1F18] md:hover:text-[#800000] transition-colors group/link px-2 md:px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-lg md:hover:bg-white/60 whitespace-nowrap shrink-0"
                   >
-                    <span>Explore All Products</span>
-                    <ArrowRight className="w-4 h-4 group-hover/link:translate-x-1 transition-transform text-[#8C6239]" />
+                    <span>Explore All</span>
+                    <ArrowRight className="w-4 h-4 md:group-hover/link:translate-x-1 transition-transform text-[#8C6239]" />
                   </Link>
                 </div>
 
                 {/* 3. Lower Section: 3 Recommended Products Cards with Carousel Arrow after 3rd Product */}
-                <div className="relative p-6 sm:p-8 bg-[#FCFAF7] border-t border-[#F0EBE3]">
-                  {/* Previous Arrow (before 1st product when scrolled) */}
+                <div className="relative p-4 md:p-8 bg-[#FCFAF7] border-t border-[#F0EBE3]">
+                  {/* Previous Arrow (Desktop/Tablet only) */}
                   {recStartIndex > 0 && (
                     <button
                       onClick={handlePrevRec}
-                      className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border border-[#E2D6C5] shadow-[0_4px_16px_rgba(42,24,16,0.12)] flex items-center justify-center text-[#3E1F18] hover:bg-[#FAF5EE] hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+                      className="hidden md:flex absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border border-[#E2D6C5] shadow-[0_4px_16px_rgba(42,24,16,0.12)] items-center justify-center text-[#3E1F18] hover:bg-[#FAF5EE] hover:scale-105 active:scale-95 transition-all cursor-pointer group"
                       title="View previous products"
                       aria-label="Previous product"
                     >
@@ -1214,27 +1229,32 @@ export default function CartPage() {
                     </button>
                   )}
 
-                  {/* 3 Products Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                  {/* 3 Products Grid (Horizontal swipe row on mobile, 3-col grid on md+) */}
+                  <div
+                    className="flex items-stretch overflow-x-auto snap-x snap-mandatory gap-3 -mx-4 px-4 pb-1 no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:grid-cols-3 md:gap-5 md:mx-0 md:px-0 md:overflow-visible"
+                    style={{ touchAction: 'pan-x pan-y' }}
+                  >
                     {RECOMMENDED_PRODUCTS.slice(recStartIndex, recStartIndex + visibleRecCount).map((prod) => {
                       const isWishlisted = wishlist.includes(prod.id);
                       const inCartQty = items.find((ci) => ci.id === prod.id)?.quantity || 0;
                       return (
                         <div
                           key={prod.id}
-                          className="stagger-card group relative pt-2 pb-2 h-full animate-in fade-in duration-300"
+                          className="stagger-card group relative shrink-0 snap-start w-[46vw] min-w-[150px] max-w-[190px] md:w-auto md:min-w-0 md:max-w-none py-0 md:py-2 h-full animate-in fade-in duration-300"
                         >
-                          <div className="astro-product-card w-full h-full rounded-2xl bg-[#FFF5EE] border border-stone-200/70 group-hover:border-stone-300 overflow-hidden flex flex-col justify-between shadow-xs">
+                          <div className="astro-product-card box-border w-full h-full p-2.5 md:p-0 rounded-2xl bg-[#FFF5EE] border border-stone-200/70 md:group-hover:border-stone-300 overflow-hidden flex flex-col shadow-xs">
                             {/* Top: Image Area */}
-                            <div className="relative mx-2.5 mt-2.5 aspect-[6/5] rounded-xl bg-[#FFFDF9] overflow-hidden">
+                            <div className="relative mx-0 mt-0 md:mx-2.5 md:mt-2.5 aspect-square md:aspect-[6/5] rounded-xl bg-[#FFFDF9] overflow-hidden shrink-0">
                               <Link
                                 href={`/products/${prod.id}`}
                                 className="block w-full h-full rounded-xl"
                               >
-                                <img
+                                <Image
                                   src={prod.image}
                                   alt={prod.name}
-                                  className="astro-product-card__img w-full h-full object-cover"
+                                  fill
+                                  sizes="(max-width: 767px) 46vw, 25vw"
+                                  className="astro-product-card__img object-cover"
                                 />
                               </Link>
 
@@ -1246,7 +1266,7 @@ export default function CartPage() {
                                   e.stopPropagation();
                                   toggleWishlist(prod.id);
                                 }}
-                                className={`astro-product-card__heart absolute top-2.5 right-2.5 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#E9BD83] flex items-center justify-center text-[#94170F] shadow-xs cursor-pointer ${
+                                className={`astro-product-card__heart absolute top-1.5 right-1.5 md:top-2.5 md:right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#E9BD83] flex items-center justify-center text-[#94170F] shadow-xs cursor-pointer before:content-[''] before:absolute before:-inset-1.5 ${
                                   isWishlisted ? 'border-[#94170F] shadow-sm' : ''
                                 }`}
                                 title="Add to Wishlist"
@@ -1261,36 +1281,36 @@ export default function CartPage() {
                             </div>
 
                             {/* Bottom: Product Information Area */}
-                            <div className="px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-2.5 sm:pb-3.5 flex flex-col justify-between flex-1 bg-[#FFF5EE]">
+                            <div className="px-0 pt-2 pb-0 md:px-3.5 md:pt-2.5 md:pb-3.5 flex flex-col flex-1 min-w-0 bg-[#FFF5EE]">
                               <div>
                                 <Link
                                   href={`/products/${prod.id}`}
                                   className="block"
                                 >
                                   <h4
-                                    className="font-sans font-medium uppercase tracking-[0.09em] text-[13px] sm:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-snug"
+                                    className="font-sans font-semibold md:font-medium uppercase tracking-[0.04em] md:tracking-[0.09em] text-[12.5px] md:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-[1.25] md:leading-snug"
                                     style={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif' }}
                                   >
                                     {formatTitleCase(prod.name)}
                                   </h4>
                                 </Link>
 
-                                <p className="text-[12.5px] sm:text-[13px] text-[#6B4A55] line-clamp-2 mt-0.5 leading-snug">
+                                <p className="text-[12px] md:text-[13px] text-[#6B4A55] line-clamp-2 mt-1 md:mt-0.5 leading-[1.4] md:leading-snug">
                                   {prod.tag}
                                 </p>
                               </div>
 
                               {/* Price & Add to Cart Button */}
-                              <div className="mt-2 flex items-center justify-between gap-2">
+                              <div className="mt-auto pt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                                 <div className="flex items-baseline gap-1.5 font-ember">
-                                  <span className="font-ember text-[22px] leading-none [font-variant-numeric:lining-nums_tabular-nums] font-medium bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
+                                  <span className="font-ember text-[16px] font-bold md:text-[22px] md:font-medium leading-none [font-variant-numeric:lining-nums_tabular-nums] bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
                                     ₹{prod.price.toLocaleString('en-IN')}
                                   </span>
                                 </div>
 
                                 {inCartQty > 0 ? (
                                   <div
-                                    className="inline-flex items-center justify-between rounded-full bg-white border-[1.5px] border-[#B8224E] px-2 py-0.5 gap-1.5 w-[104px] h-[36px] shrink-0"
+                                    className="inline-flex items-center justify-between rounded-full bg-white border-[1.5px] border-[#B8224E] px-2 py-0.5 gap-1.5 w-full md:w-[104px] h-[40px] md:h-[36px] shrink-0"
                                     onClick={(e) => {
                                       e.preventDefault();
                                       e.stopPropagation();
@@ -1333,7 +1353,7 @@ export default function CartPage() {
                                     type="button"
                                     onClick={() => handleAddRecommended(prod)}
                                     aria-label={t('Buy now', 'अभी खरीदें')}
-                                    className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] w-[104px] h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] cursor-pointer shrink-0"
+                                    className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] md:hover:border-[#FFEAA0] w-full md:w-[104px] h-[40px] md:h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] md:hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] active:scale-95 cursor-pointer shrink-0"
                                   >
                                     <span className="relative z-10 text-shiny-gold font-bold text-[14px] tracking-wide">
                                       {t('Buy', 'खरीदें')}
@@ -1348,11 +1368,11 @@ export default function CartPage() {
                     })}
                   </div>
 
-                  {/* Next Arrow (after 3rd product) */}
+                  {/* Next Arrow (Desktop/Tablet only) */}
                   {recStartIndex < RECOMMENDED_PRODUCTS.length - visibleRecCount && (
                     <button
                       onClick={handleNextRec}
-                      className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border border-[#E2D6C5] shadow-[0_4px_16px_rgba(42,24,16,0.12)] flex items-center justify-center text-[#3E1F18] hover:bg-[#FAF5EE] hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+                      className="hidden md:flex absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white border border-[#E2D6C5] shadow-[0_4px_16px_rgba(42,24,16,0.12)] items-center justify-center text-[#3E1F18] hover:bg-[#FAF5EE] hover:scale-105 active:scale-95 transition-all cursor-pointer group"
                       title="View next products"
                       aria-label="Next product"
                     >
@@ -1360,28 +1380,29 @@ export default function CartPage() {
                     </button>
                   )}
                 </div>
+                </div>
               </div>
             </div>
 
-            {/* Right Column (4 cols): Luxury Order Summary Card */}
-            <div className="lg:col-span-4 transition-all">
-              <div className="bg-white rounded-3xl border border-[#ECE5DC] p-6 sm:p-7 shadow-[0_4px_24px_rgba(42,24,16,0.06)] flex flex-col gap-5">
+            {/* Right Column (4 cols): Luxury Order Summary Card (order-3 on mobile) */}
+            <div ref={orderSummaryRef} className="order-3 lg:order-none lg:col-span-4 min-w-0 transition-all">
+              <div className="bg-white rounded-2xl md:rounded-3xl border border-[#ECE5DC] p-4 md:p-7 shadow-[0_4px_24px_rgba(42,24,16,0.06)] flex flex-col gap-4 md:gap-5">
                 {/* Header: Order Summary */}
-                <div className="flex items-center justify-between pb-4 border-b border-[#F0EBE3]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-[#FAF5EE] border border-[#EBE3D7] flex items-center justify-center text-[#3E1F18]">
+                <div className="flex items-center justify-between gap-2 pb-4 border-b border-[#F0EBE3]">
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="w-8 h-8 rounded-lg bg-[#FAF5EE] border border-[#EBE3D7] flex items-center justify-center text-[#3E1F18] shrink-0">
                       <FileText className="w-4 h-4" />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h3 className="font-sans font-semibold text-lg sm:text-xl text-[#2A1810] tracking-tight">
                         Order Summary
                       </h3>
-                      <p className="text-xs text-[#786C60] font-sans mt-0.5">
+                      <p className="text-xs text-[#786C60] font-sans mt-0.5 truncate">
                         Temple consecrated booking summary
                       </p>
                     </div>
                   </div>
-                  <span className="text-xs font-medium text-[#6E4B37] bg-[#F5ECE0] border border-[#EADDCB] px-2.5 py-0.5 rounded-full font-sans">
+                  <span className="inline-flex items-center justify-center whitespace-nowrap leading-none px-3 py-1.5 min-h-[28px] w-auto text-[13px] md:text-xs font-medium text-[#6E4B37] bg-[#F5ECE0] border border-[#EADDCB] rounded-full font-sans shrink-0">
                     {totalCount} {totalCount === 1 ? 'item' : 'items'}
                   </span>
                 </div>
@@ -1393,7 +1414,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => setIsItemPriceOpen(!isItemPriceOpen)}
-                      className="w-full flex items-center justify-between text-left cursor-pointer group py-1"
+                      className="w-full min-h-[44px] md:min-h-0 flex items-center justify-between text-left cursor-pointer group py-1"
                     >
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-sm sm:text-[15px] text-[#111827]">
@@ -2422,6 +2443,33 @@ export default function CartPage() {
             </button>
           </div>
         </aside>
+      )}
+
+      {/* Mobile Sticky Checkout Bar (hidden when Order Summary is in view or cart is empty) */}
+      {currentStep === 1 && items.length > 0 && !isOrderSummaryInView && (
+        <div
+          className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white border-t border-[#ECE5DC] shadow-[0_-4px_20px_rgba(42,24,16,0.08)] px-4 flex items-center justify-between gap-3"
+          style={{
+            height: 'calc(64px + env(safe-area-inset-bottom))',
+            paddingBottom: 'env(safe-area-inset-bottom)',
+          }}
+        >
+          <div className="min-w-0">
+            <span className="text-[11px] text-[#786C60] block leading-tight">
+              {t('Total payable', 'कुल देय राशि')}
+            </span>
+            <span className="text-[17px] font-bold text-[#2A1810] tabular-nums">
+              ₹{orderTotal.toLocaleString('en-IN')}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleProceedToPayment}
+            className="shine shine-md h-11 px-5 rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] text-[#F5C252] font-bold text-sm shadow-[0_0_10px_rgba(245,194,82,0.35)] flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
+          >
+            <span className="text-shiny-gold">{t('Checkout', 'चेकआउट')}</span>
+          </button>
+        </div>
       )}
 
       {currentStep !== 3 ? (
