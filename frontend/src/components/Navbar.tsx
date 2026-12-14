@@ -1435,7 +1435,7 @@ export const Navbar: React.FC = () => {
                     : t('Switch language to English', 'भाषा को अंग्रेज़ी में बदलें')
                 }
               >
-                <span>{language === 'en' ? 'EN' : 'हिन्दी'}</span>
+                <span>{language === 'en' ? 'हिन्दी' : 'EN'}</span>
               </button>
 
               {/* Mobile Notification Bell (between Language and Hamburger) */}

@@ -7,11 +7,13 @@ import { useLanguage } from '../../context/LanguageContext';
 interface ReadMoreBioProps {
   bio: string;
   headingId?: string;
+  children?: React.ReactNode;
 }
 
-export const ReadMoreBio: React.FC<ReadMoreBioProps> = ({ bio, headingId }) => {
+export const ReadMoreBio: React.FC<ReadMoreBioProps> = ({ bio, headingId, children }) => {
   const { t, language } = useLanguage();
   const bioId = useId();
+  const extraId = useId();
   const pRef = useRef<HTMLParagraphElement>(null);
 
   const [isMobile, setIsMobile] = useState(false);
@@ -30,7 +32,6 @@ export const ReadMoreBio: React.FC<ReadMoreBioProps> = ({ bio, headingId }) => {
       setNeedsToggle(false);
       return;
     }
-    // Temporarily ensure 4-line clamp is applied for accurate measurement if currently expanded
     if (!expanded) {
       setNeedsToggle(el.scrollHeight > el.clientHeight + 1);
     }
@@ -86,18 +87,18 @@ export const ReadMoreBio: React.FC<ReadMoreBioProps> = ({ bio, headingId }) => {
         id={bioId}
         ref={pRef}
         className={`fs__bio text-stone-700 transition-all duration-200 ease-out motion-reduce:transition-none ${
-          isMobile && !expanded ? 'line-clamp-4 md:line-clamp-none' : ''
+          !expanded ? 'line-clamp-4 md:line-clamp-none' : ''
         }`}
       >
         {bio}
       </p>
 
-      {isMobile && needsToggle && (
+      {(isMobile && (needsToggle || Boolean(children))) && (
         <button
           type="button"
           onClick={handleToggle}
           aria-expanded={expanded}
-          aria-controls={bioId}
+          aria-controls={`${bioId} ${extraId}`}
           className="md:hidden mt-2 min-h-[44px] inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#7A1F3D] bg-transparent border-0 p-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7A1F3D] focus-visible:outline-offset-2"
         >
           <span>{expanded ? t('Read less', 'कम पढ़ें') : t('Read more', 'और पढ़ें')}</span>
@@ -107,6 +108,36 @@ export const ReadMoreBio: React.FC<ReadMoreBioProps> = ({ bio, headingId }) => {
             <ChevronDown className="w-4 h-4 shrink-0" />
           )}
         </button>
+      )}
+
+      {children && (
+        <div
+          id={extraId}
+          aria-hidden={isMobile && !expanded ? true : undefined}
+          inert={isMobile && !expanded ? true : undefined}
+          className={`grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out motion-reduce:transition-none md:block md:transition-none ${
+            expanded
+              ? 'grid-rows-[1fr] opacity-100'
+              : 'grid-rows-[0fr] opacity-0 md:opacity-100'
+          }`}
+        >
+          <div className="overflow-hidden min-h-0 md:overflow-visible">
+            {children}
+
+            {isMobile && expanded && (
+              <button
+                type="button"
+                onClick={handleToggle}
+                aria-expanded={expanded}
+                aria-controls={`${bioId} ${extraId}`}
+                className="md:hidden mt-4 mb-2 min-h-[44px] inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#7A1F3D] bg-transparent border-0 p-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7A1F3D] focus-visible:outline-offset-2"
+              >
+                <span>{t('Read less', 'कम पढ़ें')}</span>
+                <ChevronUp className="w-4 h-4 shrink-0" />
+              </button>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

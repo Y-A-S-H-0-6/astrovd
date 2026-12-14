@@ -507,7 +507,7 @@ export default function AdminOverviewTab({
 
             {/* Table */}
             <div className="w-full min-w-0 overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="w-full min-w-[520px] md:min-w-0 text-left">
                 <thead>
                   <tr className="border-b border-stone-100 text-xs font-semibold text-[#77727A] uppercase tracking-wider">
                     <th className="pb-3.5 pr-2 w-[28%] font-semibold">Order / Date</th>

@@ -447,7 +447,7 @@ export const ServicesCarousel: React.FC = () => {
                           const cleanTitle = fullTitle.replace(/\s*\([^)]*\)/g, '').trim() || fullTitle;
                           return (
                             <h3
-                              className="font-serif font-bold text-[20px] text-[#2C0A0E] md:group-hover:text-[#7A1F3D] transition-colors leading-snug tracking-tight truncate whitespace-nowrap overflow-hidden block"
+                              className="font-serif font-bold text-[20px] bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)] transition-colors leading-snug tracking-tight truncate whitespace-nowrap overflow-hidden block"
                               title={fullTitle}
                             >
                               {cleanTitle}

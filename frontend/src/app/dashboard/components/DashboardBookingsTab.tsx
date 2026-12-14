@@ -269,20 +269,20 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
   return (
     <div className="font-['Manrope',sans-serif] space-y-6 animate-fadeIn text-[#29252A]">
       {/* Top Header Card */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#240915] via-[#34111F] to-[#3B1B24] text-white px-6 py-6 sm:px-8 sm:py-7 shadow-lg border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#240915] via-[#34111F] to-[#3B1B24] text-white px-4.5 py-4.5 sm:px-8 sm:py-7 shadow-lg border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-5">
         <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
-        <div className="relative z-10 space-y-2 max-w-2xl">
+        <div className="relative z-10 space-y-1.5 md:space-y-2 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4A2D1A]/65 border border-[#9B7830]/45 text-[#E5C168] text-[11px] font-semibold tracking-wide">
             <Sparkles className="w-3.5 h-3.5 text-[#E5C168]" />
             <span>{t('Consultations & Schedule', 'परामर्श एवं अनुसूची')}</span>
           </div>
 
-          <h2 className="font-serif text-2xl sm:text-[30px] font-bold text-white tracking-tight leading-tight">
+          <h2 className="font-serif text-[clamp(22px,6.4vw,28px)] sm:text-[30px] font-bold text-white tracking-tight leading-[1.2]">
             {t('Consultation Bookings & Sessions', 'परामर्श सत्र एवं अनुसूची')}
           </h2>
 
-          <p className="text-[12.5px] sm:text-[13.5px] text-stone-300/90 leading-relaxed max-w-xl">
+          <p className="text-[14px] sm:text-[13.5px] text-stone-300/90 leading-[1.5] max-w-xl">
             {t(
               'Live video consultations, meeting room access, notes, and astrologer remedies.',
               'लाइव वीडियो परामर्श, गूगल मीट लिंक, शंका समाधान एवं ज्योतिषी परामर्श।'
@@ -290,7 +290,7 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2 shrink-0 pt-1 md:pt-0">
+        <div className="relative z-10 flex items-center gap-2 shrink-0 pt-0.5 md:pt-0 w-full min-[360px]:w-auto">
           <Link
             href="/appointment"
             onClick={() => {
@@ -298,7 +298,7 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
                 window.dispatchEvent(new CustomEvent('astro_reset_booking', { detail: { reset: true } }));
               }
             }}
-            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] font-bold text-xs shadow-md transition-all whitespace-nowrap active:scale-95"
+            className="group inline-flex items-center justify-center gap-2 w-full min-[360px]:w-auto min-h-[48px] md:min-h-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] font-bold text-[15px] md:text-xs shadow-md transition-all whitespace-nowrap active:scale-95"
           >
             <Sparkles className="w-3.5 h-3.5 stroke-[2]" />
             <span>{t('Book New Consultation', 'नया परामर्श बुक करें')}</span>
@@ -310,10 +310,12 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
       {/* Filter Tabs & Search Bar */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Filter Pills */}
-        <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-xl border border-stone-200/80 overflow-x-auto">
+        <div role="tablist" className="flex items-center gap-1 p-1 bg-stone-100 rounded-xl border border-stone-200/80 overflow-x-auto no-scrollbar snap-x snap-mandatory">
           <button
+            role="tab"
+            aria-selected={filter === 'all'}
             onClick={() => setFilter('all')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'all'
                 ? 'bg-white text-[#5B0D15] shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
@@ -322,8 +324,10 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
             {t('All Sessions', 'सभी सत्र')} ({bookings.length})
           </button>
           <button
+            role="tab"
+            aria-selected={filter === 'upcoming'}
             onClick={() => setFilter('upcoming')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'upcoming'
                 ? 'bg-white text-[#5B0D15] shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
@@ -340,8 +344,10 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
             )
           </button>
           <button
+            role="tab"
+            aria-selected={filter === 'completed'}
             onClick={() => setFilter('completed')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'completed'
                 ? 'bg-[#FFF3DF] text-[#7A1F3D]'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'
@@ -351,8 +357,10 @@ export const DashboardBookingsTab: React.FC<DashboardBookingsTabProps> = ({
             {bookings.filter((b) => (b.status || '').toUpperCase() === 'COMPLETED').length})
           </button>
           <button
+            role="tab"
+            aria-selected={filter === 'pending'}
             onClick={() => setFilter('pending')}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'pending'
                 ? 'bg-[#FFF3DF] text-[#7A1F3D]'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'

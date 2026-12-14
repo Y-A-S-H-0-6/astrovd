@@ -375,20 +375,20 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+          <h2 className="text-[26px] sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-[1.2]">
             Sacred Moments Gallery
           </h2>
-          <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
+          <p className="text-[13px] leading-[1.5] text-stone-500 font-normal line-clamp-3 md:line-clamp-none">
             Curate, upload, activate, and showcase sanctum rituals, honors, and pilgrimage moments.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
+        <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap pt-0.5">
           <button
             type="button"
             onClick={() => fetchGalleryItems()}
             disabled={loading}
-            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
+            className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center justify-center gap-1.5 active:scale-95"
             title="Refresh Photos List"
           >
             <RefreshCw className={`w-3.5 h-3.5 stroke-[2] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'}`} />
@@ -398,7 +398,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
           <button
             type="button"
             onClick={handleCreateNew}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+            className="flex-1 sm:flex-none min-h-[44px] md:min-h-0 px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>ADD SACRED PHOTO</span>
@@ -407,8 +407,8 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-3.5 rounded-2xl bg-[#FFFDF9] border border-[#E7E2E0] shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="p-3 md:p-3.5 rounded-2xl bg-[#FFFDF9] border border-[#E7E2E0] shadow-xs space-y-2.5 md:space-y-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 md:gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -420,12 +420,12 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                 setPage(1);
               }}
               placeholder="Search gallery by title, occasion, or location..."
-              className="w-full pl-9 pr-3.5 py-2 text-xs rounded-xl bg-[#FAF9F7] border border-[#E7E2E0] text-stone-800 placeholder:text-stone-400 focus:bg-[#FFFDF9] focus:outline-none focus:border-[#5B0D15] focus:ring-1 focus:ring-[#5B0D15]/20 transition-all"
+              className="w-full min-h-[44px] md:min-h-0 pl-9 pr-3.5 py-2 text-[16px] md:text-xs rounded-xl bg-[#FAF9F7] border border-[#E7E2E0] text-stone-800 placeholder:text-stone-400 focus:bg-[#FFFDF9] focus:outline-none focus:border-[#5B0D15] focus:ring-1 focus:ring-[#5B0D15]/20 transition-all"
             />
           </div>
 
           {/* Status Filter Tabs */}
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#FAF9F7] border border-[#E7E2E0] shrink-0 self-start sm:self-auto">
+          <div className="grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 p-1 rounded-xl bg-[#FAF9F7] border border-[#E7E2E0] shrink-0 w-full sm:w-auto">
             {(['ALL', 'PUBLISHED', 'DRAFT'] as const).map((st) => (
               <button
                 key={st}
@@ -434,7 +434,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                   setStatusFilter(st);
                   setPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`min-h-[40px] md:min-h-0 px-2 sm:px-3 py-1.5 rounded-lg text-[12px] min-[360px]:text-[13px] md:text-xs font-semibold transition-all cursor-pointer text-center whitespace-nowrap ${
                   statusFilter === st
                     ? 'bg-[#5B0D15] text-amber-100 shadow-2xs'
                     : 'text-stone-600 hover:text-stone-900 hover:bg-white/80'
@@ -447,8 +447,8 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
         </div>
 
         {/* Categories Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto pt-2 border-t border-stone-100 scrollbar-none">
-          <span className="text-[11px] font-semibold text-stone-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
+        <div className="flex items-center gap-2 overflow-x-auto pt-2 border-t border-stone-100 scrollbar-none -mx-3 px-3 md:mx-0 md:px-0 snap-x snap-mandatory">
+          <span className="text-[12px] md:text-[11px] font-semibold text-stone-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
             <Tag className="w-3.5 h-3.5 text-stone-400" />
             <span>Category:</span>
           </span>
@@ -460,7 +460,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                 setCategoryFilter(cat.key);
                 setPage(1);
               }}
-              className={`px-3 py-1 rounded-full text-xs whitespace-nowrap transition-all cursor-pointer ${
+              className={`min-h-[36px] md:min-h-0 px-3.5 md:px-3 py-1 rounded-full text-[13px] md:text-xs whitespace-nowrap transition-all cursor-pointer snap-start ${
                 categoryFilter === cat.key
                   ? 'bg-amber-100 text-amber-900 border border-amber-300 font-bold shadow-2xs'
                   : 'bg-[#FAF9F7] hover:bg-stone-100 text-stone-600 border border-[#E7E2E0] font-medium'
@@ -501,7 +501,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 md:gap-5">
           {items.map((item) => {
             const isLive = item.isPublished !== false;
             const isActionLoading = actionLoadingId === item.id;
@@ -512,11 +512,14 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                 className="group bg-[#FFFDF9] rounded-2xl border border-[#E7E2E0] hover:border-amber-300 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
               >
                 {/* 1. Media Thumbnail Container */}
-                <div className="relative aspect-[4/3] bg-stone-100 overflow-hidden select-none">
+                <div
+                  onClick={() => setPreviewItem(item)}
+                  className="relative aspect-[16/10] md:aspect-[4/3] bg-stone-100 overflow-hidden select-none cursor-pointer md:cursor-default"
+                >
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                    className="w-full h-full object-cover object-[center_25%] group-hover:scale-105 transition-transform duration-500 ease-out"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = '/gallery/IMG_2542.jpg';
                     }}
@@ -532,14 +535,14 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                   )}
 
                   {/* Category Pill Tag */}
-                  <div className="absolute top-2.5 right-2.5">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/60 text-amber-200 backdrop-blur-md border border-white/10 uppercase tracking-wider shadow-xs">
+                  <div className="absolute top-2.5 right-2.5 max-w-[60%]">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] md:text-[10px] font-bold bg-black/60 text-amber-200 backdrop-blur-md border border-white/10 uppercase tracking-wider shadow-xs truncate max-w-full">
                       {item.category}
                     </span>
                   </div>
 
                   {/* Hover Quick Overlay */}
-                  <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <div className="hidden md:flex absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity items-center justify-center gap-2">
                     <button
                       type="button"
                       onClick={() => setPreviewItem(item)}
@@ -561,29 +564,29 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
 
                 {/* 2. Photo Information */}
                 <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between space-y-3">
-                  <div className="space-y-1">
+                  <div className="space-y-1 min-w-0">
                     <h4
                       onClick={() => setPreviewItem(item)}
-                      className="font-bold text-stone-900 text-sm line-clamp-1 group-hover:text-[#5B0D15] transition-colors leading-snug cursor-pointer"
+                      className="font-bold text-stone-900 text-[16px] md:text-sm line-clamp-2 md:line-clamp-1 group-hover:text-[#5B0D15] transition-colors leading-[1.3] md:leading-snug cursor-pointer"
                       title={item.title}
                     >
                       {item.title}
                     </h4>
                     {item.titleHi && (
-                      <p className="text-xs text-amber-950 font-medium line-clamp-1">
+                      <p className="text-[14px] md:text-xs text-amber-950 font-medium line-clamp-2 md:line-clamp-1">
                         {item.titleHi}
                       </p>
                     )}
                   </div>
 
                   {/* Location & Date Metadata */}
-                  <div className="space-y-1 pt-1.5 border-t border-stone-100 text-[11px] text-stone-500 font-medium">
-                    <div className="flex items-center gap-1.5 truncate">
-                      <MapPin className="w-3 h-3 text-amber-700 shrink-0" />
+                  <div className="space-y-1 pt-1.5 border-t border-stone-100 text-[13px] md:text-[11px] text-stone-500 font-medium">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <MapPin className="w-3.5 h-3.5 md:w-3 md:h-3 text-amber-700 shrink-0" />
                       <span className="truncate">{item.location || 'Varanasi Sanctum'}</span>
                     </div>
-                    <div className="flex items-center gap-1.5 truncate">
-                      <Calendar className="w-3 h-3 text-stone-400 shrink-0" />
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <Calendar className="w-3.5 h-3.5 md:w-3 md:h-3 text-stone-400 shrink-0" />
                       <span className="truncate">{item.date || 'Auspicious Muhurta'}</span>
                     </div>
                   </div>
@@ -595,7 +598,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                       type="button"
                       disabled={isActionLoading}
                       onClick={() => handleTogglePublish(item)}
-                      className={`px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
+                      className={`min-h-[44px] md:min-h-0 px-3 md:px-2.5 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 ${
                         isLive
                           ? 'border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 shadow-2xs'
                           : 'border-stone-300 bg-stone-100 hover:bg-stone-200 text-stone-600 shadow-2xs'
@@ -617,30 +620,33 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                       <button
                         type="button"
                         onClick={() => setPreviewItem(item)}
-                        className="p-1.5 rounded-lg bg-stone-50 hover:bg-stone-100 text-stone-700 border border-stone-200/80 transition-colors cursor-pointer"
+                        aria-label="Preview photo"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-lg bg-stone-50 hover:bg-stone-100 text-stone-700 border border-stone-200/80 transition-colors cursor-pointer flex items-center justify-center"
                         title="View Full Photo"
                       >
-                        <Maximize2 className="w-3.5 h-3.5 text-stone-600" />
+                        <Maximize2 className="w-4 h-4 md:w-3.5 md:h-3.5 text-stone-600" />
                       </button>
 
                       {/* Edit Button */}
                       <button
                         type="button"
                         onClick={() => handleEdit(item)}
-                        className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors cursor-pointer"
+                        aria-label="Edit photo"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors cursor-pointer flex items-center justify-center"
                         title="Edit Details"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        <Edit3 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       </button>
 
                       {/* Delete Button */}
                       <button
                         type="button"
                         onClick={() => confirmDelete(item)}
-                        className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer"
+                        aria-label="Delete photo"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer flex items-center justify-center"
                         title="Delete Photo"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4 md:w-3.5 md:h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -664,7 +670,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
               type="button"
               disabled={page <= 1 || !hasPreviousPage || loading}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="p-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer transition-colors"
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer transition-colors flex items-center justify-center"
               title="Previous Page"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -673,7 +679,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
               type="button"
               disabled={page >= totalPages || !hasNextPage || loading}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="p-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer transition-colors"
+              className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer transition-colors flex items-center justify-center"
               title="Next Page"
             >
               <ChevronRight className="w-4 h-4" />
@@ -700,15 +706,15 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
         <div
           data-lenis-prevent="true"
           onClick={() => setPreviewItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs animate-fadeIn"
+          className="fixed inset-0 z-[1000] md:z-50 flex items-center justify-center p-0 md:p-4 bg-black/75 backdrop-blur-xs animate-fadeIn"
         >
           <div
             data-lenis-prevent="true"
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl max-h-[calc(100dvh-32px)] flex flex-col rounded-3xl bg-[#FAF8F5] border border-[#E7E2E0] shadow-2xl overflow-hidden"
+            className="relative w-full h-[100dvh] md:h-auto max-w-3xl max-h-[100dvh] md:max-h-[calc(100dvh-32px)] flex flex-col rounded-none md:rounded-3xl bg-[#FAF8F5] border-0 md:border md:border-[#E7E2E0] shadow-2xl overflow-hidden"
           >
             {/* Header */}
-            <div className="px-5 sm:px-6 py-4 bg-[#64143B] text-white flex items-center justify-between shrink-0 shadow-xs">
+            <div className="px-4 sm:px-6 py-3.5 md:py-4 bg-[#64143B] text-white flex items-center justify-between shrink-0 shadow-xs">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/20 text-white flex items-center justify-center shrink-0">
                   <ImageIcon className="w-5 h-5 text-amber-200" />
@@ -725,9 +731,10 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
               <button
                 type="button"
                 onClick={() => setPreviewItem(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                aria-label="Close preview"
+                className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 md:w-8 md:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5 md:w-4 md:h-4" />
               </button>
             </div>
 
@@ -792,12 +799,12 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
           onClick={() => {
             if (!deleting) setDeleteModalOpen(false);
           }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
+          className="fixed inset-0 z-[1000] md:z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
         >
           <div
             data-lenis-prevent="true"
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-2xl bg-[#FFFDF9] border border-[#E7E2E0] shadow-2xl p-5 sm:p-6 space-y-4"
+            className="relative w-full max-w-md rounded-t-[20px] rounded-b-none md:rounded-2xl bg-[#FFFDF9] border border-[#E7E2E0] shadow-2xl p-5 pb-[calc(20px+env(safe-area-inset-bottom))] md:p-6 space-y-4"
           >
             <div className="flex items-center gap-3 text-rose-700">
               <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-center shrink-0">
@@ -818,7 +825,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="flex-1 md:flex-none min-h-[48px] md:min-h-0 px-4 py-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-50 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -826,7 +833,7 @@ export default function AdminGalleryTab({ initialSearch = '' }: AdminGalleryTabP
                 type="button"
                 disabled={deleting}
                 onClick={handleDelete}
-                className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                className="flex-1 md:flex-none min-h-[48px] md:min-h-0 px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 {deleting ? (
                   <>

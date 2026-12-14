@@ -896,7 +896,7 @@ export function ProductDetailClient({ productId, initialProduct }: ProductDetail
             {/* Primary Large Image Frame */}
             <div
               onClick={() => setLightboxOpen(true)}
-              className="relative rounded-3xl overflow-hidden bg-white border border-stone-200/80 shadow-xs group aspect-square w-full select-none cursor-pointer"
+              className="relative rounded-3xl overflow-hidden bg-white border border-stone-200/80 shadow-xs group aspect-square max-h-[46svh] md:max-h-none w-full select-none cursor-pointer"
             >
               <Image
                 src={activeImage}
@@ -907,6 +907,11 @@ export function ProductDetailClient({ productId, initialProduct }: ProductDetail
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
+              {galleryItems.length > 1 && (
+                <span className="md:hidden absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-[12px] font-semibold backdrop-blur-xs">
+                  {activeImageIndex + 1}/{galleryItems.length}
+                </span>
+              )}
             </div>
 
             {/* Gallery Thumbnails Row */}
@@ -968,17 +973,17 @@ export function ProductDetailClient({ productId, initialProduct }: ProductDetail
           <div className="lg:col-span-6 space-y-3.5 sm:space-y-4 font-ember">
 
             {/* Product Title: Amazon Ember font */}
-            <div className="flex items-start justify-between gap-4">
-              <h1 className="font-ember font-medium text-[26px] sm:text-[30px] lg:text-[32px] text-[#9E7B3E] leading-[1.25] max-w-[24ch] tracking-normal">
+            <div className="flex items-start justify-between gap-3 md:gap-4">
+              <h1 className="font-ember font-medium text-[clamp(22px,6vw,26px)] md:text-[30px] lg:text-[32px] text-[#9E7B3E] leading-[1.2] md:leading-[1.25] max-w-[24ch] tracking-normal flex-1 min-w-0 line-clamp-3 md:line-clamp-none">
                 {titleDisplay}
               </h1>
 
-              {/* 40px Round Action Buttons */}
-              <div className="flex items-center gap-2 shrink-0 pt-1">
+              {/* 44px on mobile, 40px on desktop Round Action Buttons */}
+              <div className="flex items-center gap-2 shrink-0 pt-0.5 md:pt-1">
                 <button
                   type="button"
                   onClick={handleToggleWishlist}
-                  className={`w-10 h-10 rounded-full bg-white border border-stone-200 shadow-2xs flex items-center justify-center transition-all cursor-pointer hover:border-stone-400 hover:scale-105 active:scale-95 ${isWishlisted ? 'text-[#851D3F] bg-rose-50/50' : 'text-stone-500 hover:text-stone-800'
+                  className={`w-11 h-11 md:w-10 md:h-10 rounded-full bg-white border border-stone-200 shadow-2xs flex items-center justify-center transition-all cursor-pointer hover:border-stone-400 hover:scale-105 active:scale-95 ${isWishlisted ? 'text-[#851D3F] bg-rose-50/50' : 'text-stone-500 hover:text-stone-800'
                     }`}
                   aria-label="Wishlist"
                 >
@@ -987,7 +992,7 @@ export function ProductDetailClient({ productId, initialProduct }: ProductDetail
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="w-10 h-10 rounded-full bg-white border border-stone-200 shadow-2xs flex items-center justify-center text-stone-600 hover:text-stone-900 transition-all cursor-pointer hover:border-stone-400 hover:scale-105 active:scale-95"
+                  className="w-11 h-11 md:w-10 md:h-10 rounded-full bg-white border border-stone-200 shadow-2xs flex items-center justify-center text-stone-600 hover:text-stone-900 transition-all cursor-pointer hover:border-stone-400 hover:scale-105 active:scale-95"
                   aria-label="Share"
                   title="Share product"
                 >
@@ -1054,13 +1059,13 @@ export function ProductDetailClient({ productId, initialProduct }: ProductDetail
                 <button
                   type="button"
                   onClick={() => setSizeGuideModalOpen(true)}
-                  className="font-ember text-stone-500 hover:text-stone-800 underline text-[12px] cursor-pointer"
+                  className="min-h-[44px] md:min-h-0 inline-flex items-center font-ember text-stone-500 hover:text-stone-800 underline text-[12px] cursor-pointer"
                 >
                   Need Help Choosing Size?
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 no-scrollbar min-[340px]:grid min-[340px]:grid-cols-3 sm:gap-3 pt-1">
                 {sizeVariants.map((variant) => {
                   const isSelected = activeVariantId === variant.id;
                   return (
@@ -1068,7 +1073,7 @@ export function ProductDetailClient({ productId, initialProduct }: ProductDetail
                       key={variant.id}
                       type="button"
                       onClick={() => setSelectedVariantId(variant.id)}
-                      className={`relative p-3 rounded-2xl text-left transition-all cursor-pointer flex flex-col justify-between ${isSelected
+                      className={`relative min-w-[110px] shrink-0 snap-start min-[340px]:min-w-0 min-h-[44px] p-3 rounded-2xl text-left transition-all cursor-pointer flex flex-col justify-between ${isSelected
                         ? 'border-2 border-[#64150E] bg-[#7A1F3D] text-white shadow-md'
                         : 'border border-stone-200 bg-white hover:border-[#E9BD83]'
                         }`}

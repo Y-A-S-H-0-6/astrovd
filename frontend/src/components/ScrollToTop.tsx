@@ -41,7 +41,7 @@ export const ScrollToTop: React.FC = () => {
 
   return (
     <div
-      className={`fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-40 transition-all duration-300 ease-out ${
+      className={`fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-4 md:bottom-8 md:right-8 z-40 transition-all duration-300 ease-out ${
         isVisible
           ? 'opacity-100 translate-y-0 pointer-events-auto scale-100'
           : 'opacity-0 translate-y-4 pointer-events-none scale-90'

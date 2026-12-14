@@ -432,14 +432,14 @@ export const HeroSection: React.FC = () => {
       {/* ============================================================== */}
       <section className="flex lg:hidden flex-col w-full bg-[#FFF8EE] relative overflow-hidden m-0 p-0">
         {/* Top: Portrait Image Crossfade Stack */}
-        <div className="relative w-full">
+        <div className="relative w-full h-[min(105.6vw,520px)] md:h-auto overflow-hidden">
           <img
             src={HERO_SLIDES[0].mobileImage || HERO_SLIDES[0].image}
             alt={language === 'hi' ? HERO_SLIDES[0].altHi : HERO_SLIDES[0].alt}
             fetchPriority="high"
             loading="eager"
             decoding="sync"
-            className="w-full h-auto block"
+            className="w-full h-full md:h-auto object-cover object-[50%_100%] block"
           />
 
           {/* Smooth gradient blend into the Warm Ivory text area below (hidden on mobile so full image shows clearly) */}

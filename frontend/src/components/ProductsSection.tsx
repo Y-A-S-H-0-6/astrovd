@@ -1610,7 +1610,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                       <Link
                         href={`/products/${product.id}`}
                         onClick={() => recordProductViewClient(product.id)}
-                        className="block w-full h-full rounded-xl"
+                        className="relative block w-full h-full rounded-xl"
                       >
                         <Image
                           src={product.image}

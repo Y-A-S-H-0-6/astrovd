@@ -31,6 +31,7 @@ import {
   AlertCircle,
   RefreshCw,
   ChevronDown,
+  ChevronUp,
   ChevronLeft,
   ChevronRight,
   Info,
@@ -241,6 +242,8 @@ function AppointmentContent() {
   const [timeSlot, setTimeSlot] = useState<string>('');
   const selectedTimeSlotRef = useRef<string>('');
   const [slotDropdownOpen, setSlotDropdownOpen] = useState(false);
+  const [serviceSummaryExpanded, setServiceSummaryExpanded] = useState(false);
+  const serviceSummaryRef = useRef<HTMLDivElement>(null);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const dateButtonRef = useRef<HTMLButtonElement>(null);
@@ -321,16 +324,20 @@ function AppointmentContent() {
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
-      if (slotDropdownRef.current && !slotDropdownRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (mobileSheetRef.current && mobileSheetRef.current.contains(target)) {
+        return;
+      }
+      if (slotDropdownRef.current && !slotDropdownRef.current.contains(target)) {
         setSlotDropdownOpen(false);
       }
-      if (serviceDropdownRef.current && !serviceDropdownRef.current.contains(e.target as Node)) {
+      if (serviceDropdownRef.current && !serviceDropdownRef.current.contains(target)) {
         setServiceDropdownOpen(false);
       }
-      if (dateDropdownRef.current && !dateDropdownRef.current.contains(e.target as Node)) {
+      if (dateDropdownRef.current && !dateDropdownRef.current.contains(target)) {
         setDateDropdownOpen(false);
       }
-      if (dobDropdownRef.current && !dobDropdownRef.current.contains(e.target as Node)) {
+      if (dobDropdownRef.current && !dobDropdownRef.current.contains(target)) {
         setDobDropdownOpen(false);
       }
     };
@@ -2083,53 +2090,128 @@ function AppointmentContent() {
           <div className="contents lg:block lg:col-span-4 lg:space-y-6 lg:sticky lg:top-6">
 
             {/* Consultation Preview Card */}
-            <div className="order-1 lg:order-none bg-white rounded-2xl border border-[#E9E1D5] overflow-hidden shadow-[0_2px_12px_rgba(85,46,36,0.04)]">
-              <div className="relative aspect-[16/9] md:aspect-auto md:h-52 w-full overflow-hidden bg-[#FAF7F2]">
-                <img
-                  src={activeService.image}
-                  alt={displayTitle}
-                  className="w-full h-full object-cover"
-                />
+            <div
+              ref={serviceSummaryRef}
+              className="order-1 lg:order-none scroll-mt-[88px] bg-white rounded-2xl border border-[#E9E1D5] overflow-hidden shadow-[0_2px_12px_rgba(85,46,36,0.04)]"
+            >
+              {/* Mobile-Only Collapsed Summary Bar */}
+              <div
+                className={`md:hidden grid transition-[grid-template-rows,opacity] duration-[220ms] ease-out motion-reduce:transition-none ${
+                  serviceSummaryExpanded ? 'grid-rows-[0fr] opacity-0 pointer-events-none' : 'grid-rows-[1fr] opacity-100'
+                }`}
+              >
+                <div className="overflow-hidden min-h-0">
+                  <button
+                    type="button"
+                    onClick={() => setServiceSummaryExpanded(true)}
+                    aria-expanded={serviceSummaryExpanded}
+                    aria-controls="mobile-service-summary-body"
+                    aria-label={t('Show service details', 'सेवा विवरण देखें')}
+                    className="w-full min-h-[68px] px-3.5 py-3 flex items-center gap-3 text-left cursor-pointer"
+                  >
+                    <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-[#FAF7F2] shrink-0">
+                      <Image
+                        src={activeService.image}
+                        alt={displayTitle}
+                        fill
+                        unoptimized
+                        sizes="44px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-serif font-bold text-[15px] text-[#552E24] leading-snug line-clamp-2">
+                        {displayTitle}
+                      </h3>
+                      <p className="text-[12px] text-[#76675E] truncate mt-0.5">
+                        {activeDurationOption.label} •{' '}
+                        {consultType === 'video' ? t('Video', 'वीडियो') : consultType === 'call' ? t('Voice', 'वॉइस') : t('In-Person', 'प्रत्यक्ष')} •{' '}
+                        {activePriceNum === 0 ? t('FREE', 'निःशुल्क') : activePriceFormatted}
+                      </p>
+                    </div>
+                    <span
+                      className="w-9 h-9 rounded-full bg-[#FFF3E8] border border-[#E9BD83] text-[#7A1F3D] flex items-center justify-center shrink-0"
+                      aria-hidden="true"
+                    >
+                      <ChevronDown className="w-4 h-4" />
+                    </span>
+                  </button>
+                </div>
               </div>
 
-              <div className="p-4 md:p-6 space-y-3">
-                <h3 className="font-serif font-semibold text-[20px] leading-[1.3] md:text-xl md:leading-snug text-[#552E24]">
-                  {displayTitle}
-                </h3>
-
-                <div className="flex items-center gap-1.5 text-[13px] md:text-xs text-[#76675E] font-medium">
-                  <UserCheck className="w-4 h-4 text-[#C39A52] shrink-0" />
-                  <span>{displayPandit}</span>
-                </div>
-
-                <p className="text-[13.5px] leading-[1.5] md:text-xs md:leading-relaxed text-[#76675E] line-clamp-3">
-                  {displayDesc}
-                </p>
-
-                <div className="pt-3 border-t border-[#E9E1D5] flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-[10px] uppercase font-semibold text-[#76675E] tracking-wider block">
-                      {t('Offering (Dakshina)', 'दक्षिणा / न्योछावर')}
-                    </span>
-                    <span className="text-[11px] text-[#552E24] font-medium block">
-                      {activeDurationOption.label} • {consultType === 'video' ? t('Video', 'वीडियो') : consultType === 'call' ? t('Voice', 'वॉइस') : t('In-Person', 'प्रत्यक्ष')}
-                    </span>
+              {/* Full Service Summary Body (collapsed by default on mobile, always open on md+) */}
+              <div
+                id="mobile-service-summary-body"
+                className={`grid transition-[grid-template-rows,opacity] duration-[220ms] ease-out motion-reduce:transition-none md:block md:transition-none ${
+                  serviceSummaryExpanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 md:opacity-100'
+                }`}
+              >
+                <div className="overflow-hidden min-h-0 md:overflow-visible">
+                  <div className="relative aspect-[16/9] md:aspect-auto md:h-52 w-full overflow-hidden bg-[#FAF7F2]">
+                    <img
+                      src={activeService.image}
+                      alt={displayTitle}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                  {activePriceNum === 0 ? (
-                    <span
-                      className="inline-flex items-center rounded-full uppercase tracking-wider text-xs sm:text-sm font-semibold px-3 py-1 shrink-0"
-                      style={{
-                        background: '#DCFCE7',
-                        color: '#15803D',
+
+                  <div className="p-4 md:p-6 space-y-3">
+                    <h3 className="font-serif font-semibold text-[20px] leading-[1.3] md:text-xl md:leading-snug text-[#552E24]">
+                      {displayTitle}
+                    </h3>
+
+                    <div className="flex items-center gap-1.5 text-[13px] md:text-xs text-[#76675E] font-medium">
+                      <UserCheck className="w-4 h-4 text-[#C39A52] shrink-0" />
+                      <span>{displayPandit}</span>
+                    </div>
+
+                    <p className="text-[13.5px] leading-[1.5] md:text-xs md:leading-relaxed text-[#76675E] line-clamp-3">
+                      {displayDesc}
+                    </p>
+
+                    <div className="pt-3 border-t border-[#E9E1D5] flex items-center justify-between gap-2">
+                      <div>
+                        <span className="text-[10px] uppercase font-semibold text-[#76675E] tracking-wider block">
+                          {t('Offering (Dakshina)', 'दक्षिणा / न्योछावर')}
+                        </span>
+                        <span className="text-[11px] text-[#552E24] font-medium block">
+                          {activeDurationOption.label} • {consultType === 'video' ? t('Video', 'वीडियो') : consultType === 'call' ? t('Voice', 'वॉइस') : t('In-Person', 'प्रत्यक्ष')}
+                        </span>
+                      </div>
+                      {activePriceNum === 0 ? (
+                        <span
+                          className="inline-flex items-center rounded-full uppercase tracking-wider text-xs sm:text-sm font-semibold px-3 py-1 shrink-0"
+                          style={{
+                            background: '#DCFCE7',
+                            color: '#15803D',
+                          }}
+                        >
+                          {t('FREE', 'निःशुल्क')}
+                        </span>
+                      ) : (
+                        <span className="text-[22px] md:text-2xl font-serif font-bold text-[#8C263B] tabular-nums shrink-0">
+                          {activePriceFormatted}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Mobile-Only Show Less Button */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setServiceSummaryExpanded(false);
+                        const el = serviceSummaryRef.current;
+                        if (el && el.getBoundingClientRect().top < 88) {
+                          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                          el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+                        }
                       }}
+                      className="md:hidden mt-3 mb-1 min-h-[44px] w-full flex items-center justify-center gap-1.5 text-[14px] font-semibold text-[#7A1F3D] cursor-pointer"
                     >
-                      {t('FREE', 'निःशुल्क')}
-                    </span>
-                  ) : (
-                    <span className="text-[22px] md:text-2xl font-serif font-bold text-[#8C263B] tabular-nums shrink-0">
-                      {activePriceFormatted}
-                    </span>
-                  )}
+                      <span>{t('Show less', 'कम देखें')}</span>
+                      <ChevronUp className="w-4 h-4 shrink-0" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

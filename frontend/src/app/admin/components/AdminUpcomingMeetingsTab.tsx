@@ -336,11 +336,11 @@ export default function AdminUpcomingMeetingsTab({
             />
 
             {/* Quick Scope Filter Buttons */}
-            <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-xl border border-stone-200/80 flex-wrap">
+            <div className="flex items-center gap-1 bg-stone-100 p-1 rounded-xl border border-stone-200/80 flex-nowrap md:flex-wrap w-full md:w-auto">
               <button
                 type="button"
                 onClick={() => setScopeFilter('all')}
-                className={`px-3 py-1.5 rounded-lg text-[11.5px] sm:text-[12px] transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+                className={`flex-1 md:flex-none whitespace-nowrap text-center px-2 md:px-3 py-1.5 rounded-lg text-[11px] sm:text-[12px] transition-all duration-150 cursor-pointer active:scale-[0.98] ${
                   scopeFilter === 'all'
                     ? 'bg-white text-[#5B0D15] shadow-sm font-semibold ring-1 ring-stone-200/70'
                     : 'text-stone-600 font-medium hover:text-stone-900 hover:bg-white/80 hover:shadow-2xs'
@@ -355,7 +355,7 @@ export default function AdminUpcomingMeetingsTab({
                   setAvailabilityDate(todayStr);
                   fetchAvailability(todayStr);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-[11.5px] sm:text-[12px] transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+                className={`flex-1 md:flex-none whitespace-nowrap text-center px-2 md:px-3 py-1.5 rounded-lg text-[11px] sm:text-[12px] transition-all duration-150 cursor-pointer active:scale-[0.98] ${
                   scopeFilter === 'today'
                     ? 'bg-white text-[#5B0D15] shadow-sm font-semibold ring-1 ring-stone-200/70'
                     : 'text-stone-600 font-medium hover:text-stone-900 hover:bg-white/80 hover:shadow-2xs'
@@ -370,7 +370,7 @@ export default function AdminUpcomingMeetingsTab({
                   setAvailabilityDate(tomorrowStr);
                   fetchAvailability(tomorrowStr);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-[11.5px] sm:text-[12px] transition-all duration-150 cursor-pointer active:scale-[0.98] ${
+                className={`flex-1 md:flex-none whitespace-nowrap text-center px-2 md:px-3 py-1.5 rounded-lg text-[11px] sm:text-[12px] transition-all duration-150 cursor-pointer active:scale-[0.98] ${
                   scopeFilter === 'tomorrow'
                     ? 'bg-white text-[#5B0D15] shadow-sm font-semibold ring-1 ring-stone-200/70'
                     : 'text-stone-600 font-medium hover:text-stone-900 hover:bg-white/80 hover:shadow-2xs'

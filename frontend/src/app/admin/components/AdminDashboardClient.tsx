@@ -543,6 +543,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
 
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [globalSearchFocused, setGlobalSearchFocused] = useState(false);
 
@@ -3408,14 +3409,15 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
             )}
 
             {/* ===================== MAIN VIEW AREA ===================== */}
-            <div className={`font-['Plus_Jakarta_Sans',system-ui,sans-serif] flex-1 ${isFullPageEditorOpen ? 'md:pl-0' : 'md:pl-64'} flex flex-col min-w-0 bg-[#F6F3EE] min-h-screen w-full`}>
+            <div className={`font-['Plus_Jakarta_Sans',system-ui,sans-serif] flex-1 ${isFullPageEditorOpen ? 'md:pl-0' : 'md:pl-64'} flex flex-col min-w-0 bg-[#F6F3EE] min-h-screen w-full overflow-x-clip`}>
               {/* Top Navigation Bar - Exact h-16 & border-[#EAE4DC] to align seamlessly with Top Logo Container */}
-              <header className="h-16 px-6 sm:px-8 bg-white/95 backdrop-blur-md border-b border-[#EAE4DC] flex items-center justify-between gap-4 sticky top-0 z-20">
-                <div className="flex items-center gap-2.5 shrink-0">
+              <header className="h-14 md:h-16 px-3 md:px-6 lg:px-8 bg-white/95 backdrop-blur-md border-b border-[#EAE4DC] flex items-center justify-between gap-1.5 md:gap-4 sticky top-0 z-20 w-full min-w-0">
+                <div className="flex items-center gap-1.5 md:gap-2.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => setMobileSidebarOpen(true)}
-                    className="md:hidden p-2 text-stone-600 hover:text-stone-900 rounded-lg hover:bg-stone-100 cursor-pointer"
+                    aria-expanded={mobileSidebarOpen}
+                    className="md:hidden min-w-[44px] min-h-[44px] -ml-1.5 flex items-center justify-center text-stone-600 hover:text-stone-900 rounded-lg hover:bg-stone-100 cursor-pointer"
                     aria-label="Open navigation menu"
                   >
                     <Menu className="w-5 h-5 stroke-[1.75]" />
@@ -3423,7 +3425,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                   <Link
                     href="/"
                     title="Return to AstroVD Homepage"
-                    className={`${isFullPageEditorOpen ? 'flex' : 'md:hidden flex'} items-center gap-2 shrink-0`}
+                    className={`${isFullPageEditorOpen ? 'flex' : 'md:hidden flex'} items-center gap-1.5 md:gap-2 shrink-0`}
                   >
                     <Image
                       src="/astro-vd-logo.png"
@@ -3433,7 +3435,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                       priority
                       className="h-7 w-auto object-contain"
                     />
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#FAF0EB] text-[#C65A32] border border-[#F5DDD2]">
+                    <span className="hidden min-[400px]:inline-flex px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-[#FAF0EB] text-[#C65A32] border border-[#F5DDD2]">
                       Admin
                     </span>
                   </Link>
@@ -3447,10 +3449,11 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                 </div>
 
                 {/* Global Search Bar (Live interactive search with instant similar results) */}
-                <div className="flex-1 max-w-xl mx-2 sm:mx-6 relative" ref={searchContainerRef}>
-                  <Search className="w-4 h-4 stroke-[1.75] text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <div className={`${mobileSearchOpen ? 'fixed inset-x-0 top-0 h-14 px-3 bg-white z-30 flex items-center gap-2 border-b border-[#EAE4DC]' : 'hidden md:block flex-1 max-w-xl mx-2 sm:mx-6 relative'}`} ref={searchContainerRef}>
+                  <Search className="w-4 h-4 stroke-[1.75] text-stone-400 absolute left-6 md:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
+                    autoFocus={mobileSearchOpen}
                     placeholder="Search products, services, users, orders, blogs..."
                     value={globalSearch}
                     onFocus={() => setGlobalSearchFocused(true)}
@@ -3881,8 +3884,22 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
                   )}
                 </div>
 
-                {/* Right Header Items: Notifications & Admin Profile */}
-                <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                {/* Right Header Items: Search (mobile), Notifications & Admin Profile */}
+                <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                  {/* Mobile Search Toggle */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileSearchOpen((prev) => !prev);
+                      setGlobalSearchFocused(true);
+                    }}
+                    className="md:hidden min-w-[44px] min-h-[44px] rounded-full border border-stone-200/80 bg-[#FFFDF9] hover:bg-stone-50 flex items-center justify-center text-stone-600 cursor-pointer transition-colors shrink-0 shadow-2xs"
+                    aria-label="Search admin"
+                    title="Search"
+                  >
+                    <Search className="w-[18px] h-[18px] stroke-[1.75] text-stone-700" />
+                  </button>
+
                   {/* Notification Bell */}
                   <div className="relative" ref={notificationsRef}>
                     <button
@@ -4047,7 +4064,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
               </header>
 
               {/* Main Content Body */}
-              <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto min-w-0">
+              <div className="p-4 pb-[calc(16px+env(safe-area-inset-bottom))] sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto min-w-0">
             {/* Global Notification Floating Toast - Top Right */}
             {notification && (
               <div

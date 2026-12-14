@@ -160,21 +160,21 @@ export function FounderSection({
               {founderName}
             </h3>
 
-            {/* 3. Bio: max-width 62ch, font-size 18px, line-height 1.75 (mobile 4-line clamp + Read more) */}
-            <ReadMoreBio bio={founderBio} headingId="founder-section-heading" />
+            {/* 3. Bio + Collapsible Extra Blocks on Mobile */}
+            <ReadMoreBio bio={founderBio} headingId="founder-section-heading">
+              {/* 4. Cards: 1fr 1fr; gap 24px; margin-top 28px */}
+              <ul className="fs__cards">
+                {renderedCards.map((c) => (
+                  <InfoCard key={c.title} {...c} />
+                ))}
+              </ul>
 
-            {/* 4. Cards: 1fr 1fr; gap 24px; margin-top 28px */}
-            <ul className="fs__cards">
-              {renderedCards.map((c) => (
-                <InfoCard key={c.title} {...c} />
-              ))}
-            </ul>
+              {/* 5. Stats row: same grid 1fr 1fr; gap 24px; vertical divider on 2nd stat */}
+              <StatsRow stats={renderedStats} />
 
-            {/* 5. Stats row: same grid 1fr 1fr; gap 24px; vertical divider on 2nd stat */}
-            <StatsRow stats={renderedStats} />
-
-            {/* 6. Divider line with diamond: full column width, diamond in exact centre */}
-            <OrnamentDivider />
+              {/* 6. Divider line with diamond: full column width, diamond in exact centre */}
+              <OrnamentDivider />
+            </ReadMoreBio>
 
             {/* 7. CTA: centred in column, margin-top 28px */}
             <div className="fs__cta-row">

@@ -365,25 +365,25 @@ export default function WishlistPage() {
                     </div>
 
                     {/* Bottom: Product Information Area */}
-                    <div className="px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-2.5 sm:pb-3.5 flex flex-col justify-between flex-1 bg-[#FFF5EE]">
+                    <div className="px-2.5 pt-2 pb-2.5 md:px-3.5 md:pt-2.5 md:pb-3.5 flex flex-col flex-1 bg-[#FFF5EE]">
                       <div>
                         <Link href={`/products/${product.id}`} className="block">
                           <h4
-                            className="font-sans font-medium uppercase tracking-[0.09em] text-[13px] sm:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-snug"
+                            className="font-sans font-semibold md:font-medium uppercase tracking-[0.04em] md:tracking-[0.09em] text-[12.5px] md:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-[1.25] md:leading-snug"
                             style={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif' }}
                           >
                             {formatTitleCase(prodName)}
                           </h4>
                         </Link>
 
-                        <p className="text-[12.5px] sm:text-[13px] text-[#6B4A55] line-clamp-2 mt-0.5 leading-snug">
+                        <p className="text-[12px] md:text-[13px] text-[#6B4A55] line-clamp-2 mt-1 md:mt-0.5 leading-[1.4] md:leading-snug">
                           {prodDesc}
                         </p>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between gap-2">
+                      <div className="mt-auto pt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                         <div className="flex items-baseline gap-1.5 font-ember">
-                          <span className="font-ember text-[22px] leading-none [font-variant-numeric:lining-nums_tabular-nums] font-medium bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
+                          <span className="font-ember text-[16px] font-bold md:text-[22px] md:font-medium leading-none [font-variant-numeric:lining-nums_tabular-nums] bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
                             {formattedPrice}
                           </span>
                         </div>
@@ -392,7 +392,7 @@ export default function WishlistPage() {
                           type="button"
                           onClick={() => handleAddToCart(product)}
                           aria-label={t('Buy now', 'अभी खरीदें')}
-                          className={`astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full border-[1.5px] w-[104px] h-[36px] cursor-pointer shrink-0 transition-all ${
+                          className={`astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full border-[1.5px] w-full md:w-[104px] h-[40px] md:h-[36px] cursor-pointer shrink-0 transition-all ${
                             isAdded
                               ? 'bg-emerald-600 border-emerald-500 text-white'
                               : 'bg-[#79243b] border-[#F5C252] hover:border-[#FFEAA0] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] hover:shadow-[0_0_16px_rgba(245,194,82,0.6)]'
@@ -485,24 +485,24 @@ export default function WishlistPage() {
                         </button>
                       </div>
 
-                      <div className="px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-2.5 sm:pb-3.5 flex flex-col justify-between flex-1 bg-[#FFF5EE]">
+                      <div className="px-2.5 pt-2 pb-2.5 md:px-3.5 md:pt-2.5 md:pb-3.5 flex flex-col flex-1 bg-[#FFF5EE]">
                         <div>
                           <Link href={`/products/${item.id}`} className="block">
                             <h4
-                              className="font-sans font-medium uppercase tracking-[0.09em] text-[13px] sm:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-snug"
+                              className="font-sans font-semibold md:font-medium uppercase tracking-[0.04em] md:tracking-[0.09em] text-[12.5px] md:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-[1.25] md:leading-snug"
                               style={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif' }}
                             >
                               {formatTitleCase(prodName)}
                             </h4>
                           </Link>
-                          <p className="text-[12.5px] sm:text-[13px] text-[#6B4A55] line-clamp-2 mt-0.5 leading-snug">
+                          <p className="text-[12px] md:text-[13px] text-[#6B4A55] line-clamp-2 mt-1 md:mt-0.5 leading-[1.4] md:leading-snug">
                             {prodDesc}
                           </p>
                         </div>
 
-                        <div className="mt-2 flex items-center justify-between gap-2">
+                        <div className="mt-auto pt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
                           <div className="flex items-baseline gap-1.5 font-ember">
-                            <span className="font-ember text-[22px] leading-none [font-variant-numeric:lining-nums_tabular-nums] font-medium bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
+                            <span className="font-ember text-[16px] font-bold md:text-[22px] md:font-medium leading-none [font-variant-numeric:lining-nums_tabular-nums] bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
                               {formattedPrice}
                             </span>
                           </div>
@@ -510,7 +510,7 @@ export default function WishlistPage() {
                             type="button"
                             onClick={() => handleAddToCart(item)}
                             aria-label={t('Buy now', 'अभी खरीदें')}
-                            className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] w-[104px] h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] cursor-pointer shrink-0"
+                            className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] md:hover:border-[#FFEAA0] w-full md:w-[104px] h-[40px] md:h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] md:hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] active:scale-95 cursor-pointer shrink-0"
                           >
                             <span className="relative z-10 text-shiny-gold font-bold text-[14px] tracking-wide">
                               {t('Buy', 'खरीदें')}
