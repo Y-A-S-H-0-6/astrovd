@@ -113,6 +113,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   const [benefitFilter, setBenefitFilter] = useState<string>('all');
   const [planetFilter, setPlanetFilter] = useState<string>('all');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
+  const [mobileCategorySheetOpen, setMobileCategorySheetOpen] = useState<boolean>(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
   const [modalActiveImage, setModalActiveImage] = useState<string>('');
   const [addedProductId, setAddedProductId] = useState<string | null>(null);

@@ -426,40 +426,22 @@ export const HeroSection: React.FC = () => {
       {/* ============================================================== */}
       <section className="flex lg:hidden flex-col w-full bg-[#FFF8EE] relative overflow-hidden m-0 p-0">
         {/* Top: Portrait Image Crossfade Stack */}
-        <div className="relative w-full aspect-[4/4.3] xs:aspect-[4/4.1] sm:aspect-[4/3.2] overflow-hidden">
-          {HERO_SLIDES.map((slide, idx) => {
-            const isActive = idx === activeIndex;
-            const isOutgoing = idx === outgoingIndex;
-            const shouldRenderImg = idx === 0 || secondaryLoaded || isActive || isOutgoing;
+        <div className="relative w-full">
+          <img
+            src="/images/hero_bg-mobile.webp"
+            alt={language === 'hi' ? HERO_SLIDES[0].altHi : HERO_SLIDES[0].alt}
+            fetchPriority="high"
+            loading="eager"
+            decoding="sync"
+            className="w-full h-auto block"
+          />
 
-            return (
-              <div
-                key={`mobile-img-${slide.id}`}
-                aria-hidden={!isActive}
-                className={`astro-hero-slide ${isActive ? 'is-active' : ''} ${isOutgoing ? 'is-outgoing' : ''}`}
-              >
-                {shouldRenderImg && (
-                  <img
-                    src={slide.mobileImage || slide.image}
-                    alt={language === 'hi' ? slide.altHi : slide.alt}
-                    width={750}
-                    height={800}
-                    fetchPriority={idx === 0 ? 'high' : 'low'}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding={idx === 0 ? 'sync' : 'async'}
-                    className="astro-hero-slide__img w-full h-full object-cover object-[75%_center]"
-                  />
-                )}
-              </div>
-            );
-          })}
-
-          {/* Smooth gradient blend into the Warm Ivory text area below */}
-          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#FFF8EE] via-[#FFF8EE]/65 to-transparent pointer-events-none z-[3]" />
+          {/* Smooth gradient blend into the Warm Ivory text area below (hidden on mobile) */}
+          <div className="hidden absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#FFF8EE] via-[#FFF8EE]/65 to-transparent pointer-events-none z-[3]" />
         </div>
 
-        {/* Bottom: Warm Parchment Text Section with Vedic Watermarks */}
-        <div className="relative w-full bg-[#FFF8EE] px-5 sm:px-8 pt-1 pb-10 flex flex-col justify-start">
+        {/* Bottom: Warm Parchment Text Section with Vedic Watermarks (hidden on mobile) */}
+        <div className="hidden relative w-full bg-[#FFF8EE] px-5 sm:px-8 pt-1 pb-10 flex-col justify-start">
           {/* Rotating Saffron & Pink Astrological Mandala Watermarks */}
           <div
             className="mandala-saffron-pink animate-spin-slow absolute -left-14 top-2 w-48 h-48 pointer-events-none select-none"
