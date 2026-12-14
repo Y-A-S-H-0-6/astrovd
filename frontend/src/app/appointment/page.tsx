@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef, Suspense, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -241,75 +240,10 @@ function AppointmentContent() {
   const [timeSlot, setTimeSlot] = useState<string>('');
   const selectedTimeSlotRef = useRef<string>('');
   const [slotDropdownOpen, setSlotDropdownOpen] = useState(false);
-  const [isMobileViewport, setIsMobileViewport] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
-  const dateButtonRef = useRef<HTMLButtonElement>(null);
-  const slotButtonRef = useRef<HTMLButtonElement>(null);
-  const mobileSheetRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setIsMounted(true);
-    const checkMobile = () => setIsMobileViewport(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
   const slotDropdownRef = useRef<HTMLDivElement>(null);
   const [serviceDropdownOpen, setServiceDropdownOpen] = useState(false);
   const serviceDropdownRef = useRef<HTMLDivElement>(null);
   const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
-  const isMobileSheetOpen = isMobileViewport && (dateDropdownOpen || slotDropdownOpen);
-
-  useEffect(() => {
-    if (!isMobileSheetOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const sheetEl = mobileSheetRef.current;
-    const timer = setTimeout(() => {
-      if (sheetEl) {
-        const firstFocusable = sheetEl.querySelector<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        );
-        firstFocusable?.focus();
-      }
-    }, 20);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        const wasDate = dateDropdownOpen;
-        setDateDropdownOpen(false);
-        setSlotDropdownOpen(false);
-        if (wasDate) dateButtonRef.current?.focus();
-        else slotButtonRef.current?.focus();
-        return;
-      }
-      if (e.key === 'Tab' && sheetEl) {
-        const focusables = Array.from(
-          sheetEl.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isMobileSheetOpen, dateDropdownOpen]);
   const dateDropdownRef = useRef<HTMLDivElement>(null);
   const [calendarMonth, setCalendarMonth] = useState<Date>(() => {
     const [y, m] = tomorrowStr.split('-').map(Number);
@@ -2073,18 +2007,18 @@ function AppointmentContent() {
       />
 
       {/* MAIN CONTENT AREA */}
-      <main className="max-w-6xl mx-auto w-full px-4 md:px-6 lg:px-12 pt-6 pb-[88px] md:py-10 flex-1">
+      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-12 py-8 sm:py-10 flex-1">
         {/* ============================================================ */}
         {/* MAIN TWO-COLUMN BOOKING INTERFACE (35% Left / 65% Right)     */}
         {/* ============================================================ */}
-        <form onSubmit={handleInitiateBooking} className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 lg:gap-10 items-start">
+        <form onSubmit={handleInitiateBooking} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
-          {/* LEFT COLUMN (35%): Consultation Preview & Ethics (display:contents on mobile so Ethics moves to end via order-3) */}
-          <div className="contents lg:block lg:col-span-4 lg:space-y-6 lg:sticky lg:top-6">
+          {/* LEFT COLUMN (35%): Consultation Preview & Ethics */}
+          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-6">
 
             {/* Consultation Preview Card */}
-            <div className="order-1 lg:order-none bg-white rounded-2xl border border-[#E9E1D5] overflow-hidden shadow-[0_2px_12px_rgba(85,46,36,0.04)]">
-              <div className="relative aspect-[16/9] md:aspect-auto md:h-52 w-full overflow-hidden bg-[#FAF7F2]">
+            <div className="bg-white rounded-2xl border border-[#E9E1D5] overflow-hidden shadow-[0_2px_12px_rgba(85,46,36,0.04)]">
+              <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-[#FAF7F2]">
                 <img
                   src={activeService.image}
                   alt={displayTitle}
@@ -2092,21 +2026,21 @@ function AppointmentContent() {
                 />
               </div>
 
-              <div className="p-4 md:p-6 space-y-3">
-                <h3 className="font-serif font-semibold text-[20px] leading-[1.3] md:text-xl md:leading-snug text-[#552E24]">
+              <div className="p-5 sm:p-6 space-y-3">
+                <h3 className="font-serif font-semibold text-lg sm:text-xl text-[#552E24] leading-snug">
                   {displayTitle}
                 </h3>
 
-                <div className="flex items-center gap-1.5 text-[13px] md:text-xs text-[#76675E] font-medium">
+                <div className="flex items-center gap-1.5 text-xs text-[#76675E] font-medium">
                   <UserCheck className="w-4 h-4 text-[#C39A52] shrink-0" />
                   <span>{displayPandit}</span>
                 </div>
 
-                <p className="text-[13.5px] leading-[1.5] md:text-xs md:leading-relaxed text-[#76675E] line-clamp-3">
+                <p className="text-xs text-[#76675E] leading-relaxed line-clamp-3">
                   {displayDesc}
                 </p>
 
-                <div className="pt-3 border-t border-[#E9E1D5] flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-[#E9E1D5] flex items-center justify-between">
                   <div>
                     <span className="text-[10px] uppercase font-semibold text-[#76675E] tracking-wider block">
                       {t('Offering (Dakshina)', 'दक्षिणा / न्योछावर')}
@@ -2117,7 +2051,7 @@ function AppointmentContent() {
                   </div>
                   {activePriceNum === 0 ? (
                     <span
-                      className="inline-flex items-center rounded-full uppercase tracking-wider text-xs sm:text-sm font-semibold px-3 py-1 shrink-0"
+                      className="inline-flex items-center rounded-full uppercase tracking-wider text-xs sm:text-sm font-semibold px-3 py-1"
                       style={{
                         background: '#DCFCE7',
                         color: '#15803D',
@@ -2126,7 +2060,7 @@ function AppointmentContent() {
                       {t('FREE', 'निःशुल्क')}
                     </span>
                   ) : (
-                    <span className="text-[22px] md:text-2xl font-serif font-bold text-[#8C263B] tabular-nums shrink-0">
+                    <span className="text-xl sm:text-2xl font-serif font-bold text-[#8C263B] tabular-nums">
                       {activePriceFormatted}
                     </span>
                   )}
@@ -2134,13 +2068,13 @@ function AppointmentContent() {
               </div>
             </div>
 
-            {/* Ethics and Privacy Section (moves to end on mobile via order-3) */}
-            <div className="order-3 lg:order-none mb-6 lg:mb-0 p-4 md:p-5 rounded-2xl bg-white border border-[#E9E1D5] shadow-[0_2px_12px_rgba(85,46,36,0.02)] space-y-2.5 text-xs">
-              <div className="flex items-center gap-2 font-serif font-semibold text-[16px] md:text-sm text-[#552E24]">
+            {/* Ethics and Privacy Section */}
+            <div className="p-5 rounded-2xl bg-white border border-[#E9E1D5] shadow-[0_2px_12px_rgba(85,46,36,0.02)] space-y-2.5 text-xs">
+              <div className="flex items-center gap-2 font-serif font-semibold text-sm text-[#552E24]">
                 <Shield className="w-4 h-4 text-[#C39A52]" />
                 <span>{t('AstroVD Ethics & Privacy', 'AstroVD मर्यादा एवं गोपनीयता')}</span>
               </div>
-              <ul className="space-y-2 md:space-y-1.5 text-[13.5px] leading-[1.55] md:text-[11.5px] md:leading-relaxed text-[#76675E]">
+              <ul className="space-y-1.5 text-[11.5px] text-[#76675E] leading-relaxed">
                 <li className="flex items-start gap-1.5">
                   <span className="text-[#C39A52]">•</span>
                   <span>{t('Direct 1-on-1 private video or audio appointment with Dr. Pandit Vishal Dubey.', 'पूज्य डॉ. पंडित विशाल दुबे संग प्रत्यक्ष एकांत परामर्श।')}</span>
@@ -2159,12 +2093,12 @@ function AppointmentContent() {
           </div>
 
           {/* RIGHT COLUMN (65%): Cohesive Main Booking Form */}
-          <div className="order-2 lg:order-none lg:col-span-8 bg-white rounded-2xl border border-[#E9E1D5] p-4 md:p-8 shadow-[0_2px_12px_rgba(85,46,36,0.04)] space-y-5 md:space-y-7">
+          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E9E1D5] p-6 sm:p-8 shadow-[0_2px_12px_rgba(85,46,36,0.04)] space-y-7">
 
             {/* Form Heading & Service Selector */}
             <div className="space-y-3 pb-2 border-b border-[#E9E1D5]">
-              <div className="flex items-center justify-between mb-4 md:mb-0">
-                <h2 className="font-serif font-semibold text-[24px] md:text-2xl text-[#552E24]">
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif font-semibold text-xl sm:text-2xl text-[#552E24]">
                   {t('Schedule Consultation', 'परामर्श सत्र आरक्षित करें')}
                 </h2>
               </div>
@@ -2284,9 +2218,9 @@ function AppointmentContent() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-[13px] md:text-xs text-[#76675E] mb-1.5 md:mb-1">
+                  <label className="block text-xs text-[#76675E] mb-1">
                     {isBookingForSomeoneElse
                       ? t('Attendee Full Name', 'उपस्थित होने वाले का पूरा नाम')
                       : t('Full Name', 'पूरा नाम')}{' '}
@@ -2295,7 +2229,6 @@ function AppointmentContent() {
                   <input
                     type="text"
                     required
-                    autoComplete="name"
                     placeholder={
                       isBookingForSomeoneElse
                         ? t('e.g. Amit Sharma', 'उदा. अमित शर्मा')
@@ -2303,12 +2236,12 @@ function AppointmentContent() {
                     }
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full h-12 md:h-11 px-3.5 rounded-xl border border-[#E9E1D5] text-[16px] md:text-xs text-[#342923] placeholder:text-[15px] md:placeholder:text-xs placeholder:text-[#76675E]/50 focus:outline-none focus:border-[#8C263B] bg-white transition-colors scroll-mt-[88px]"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#E9E1D5] text-xs text-[#342923] placeholder:text-[#76675E]/50 focus:outline-none focus:border-[#8C263B] bg-white transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[13px] md:text-xs text-[#76675E] mb-1.5 md:mb-1">
+                  <label className="block text-xs text-[#76675E] mb-1">
                     {isBookingForSomeoneElse
                       ? t('Attendee Mobile (WhatsApp)', 'उपस्थित होने वाले का मोबाइल')
                       : t('Mobile / WhatsApp', 'मोबाइल / व्हाट्सएप')}{' '}
@@ -2316,19 +2249,17 @@ function AppointmentContent() {
                   </label>
                   <input
                     type="tel"
-                    inputMode="tel"
-                    autoComplete="tel"
                     required
                     placeholder="+91 98765 43210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full h-12 md:h-11 px-3.5 rounded-xl border border-[#E9E1D5] text-[16px] md:text-xs text-[#342923] placeholder:text-[15px] md:placeholder:text-xs placeholder:text-[#76675E]/50 focus:outline-none focus:border-[#8C263B] bg-white transition-colors scroll-mt-[88px]"
+                    className="w-full h-11 px-3.5 rounded-xl border border-[#E9E1D5] text-xs text-[#342923] placeholder:text-[#76675E]/50 focus:outline-none focus:border-[#8C263B] bg-white transition-colors"
                   />
                 </div>
               </div>
 
               {/* Checkbox: Booking for someone else */}
-              <label className="flex items-center gap-2.5 cursor-pointer select-none pt-1 min-h-[44px] md:min-h-0">
+              <label className="flex items-center gap-2 cursor-pointer select-none pt-1">
                 <input
                   type="checkbox"
                   checked={isBookingForSomeoneElse}
@@ -2343,9 +2274,9 @@ function AppointmentContent() {
                       if (accountUser?.phone) setPhone(accountUser.phone);
                     }
                   }}
-                  className="w-6 h-6 md:w-4 md:h-4 rounded border-[#E9E1D5] text-[#8C263B] focus:ring-[#8C263B] cursor-pointer shrink-0"
+                  className="w-4 h-4 rounded border-[#E9E1D5] text-[#8C263B] focus:ring-[#8C263B] cursor-pointer"
                 />
-                <span className="text-[14px] md:text-xs text-[#342923] font-medium">
+                <span className="text-xs text-[#342923] font-medium">
                   {t("I'm booking for someone else (family member, friend)", 'मैं किसी अन्य व्यक्ति के लिए बुक कर रहा हूँ')}
                 </span>
               </label>
@@ -2353,7 +2284,7 @@ function AppointmentContent() {
 
             {/* 2. CONSULTATION TYPE (PERMANENT) */}
             <div className="space-y-3 pt-2 border-t border-[#E9E1D5]">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-1">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-[#8C263B]/10 flex items-center justify-center text-[#8C263B] shrink-0">
                     <Video className="w-3.5 h-3.5" />
@@ -2362,7 +2293,7 @@ function AppointmentContent() {
                     {t('Consultation Type', 'परामर्श माध्यम')} <span className="text-[#8C263B]">*</span>
                   </label>
                 </div>
-                <span className="text-[13px] md:text-[11px] text-[#76675E]">
+                <span className="text-[11px] text-[#76675E]">
                   {t('Choose preferred session mode', 'पसंदीदा माध्यम चुनें')}
                 </span>
               </div>
@@ -2399,16 +2330,16 @@ function AppointmentContent() {
                       key={mode.id}
                       type="button"
                       onClick={() => handleSelectConsultType(mode.id)}
-                      className={`relative min-h-[80px] md:min-h-0 py-2 px-2 sm:py-2.5 sm:px-3 rounded-xl text-center flex flex-col items-center justify-center gap-1 md:gap-0.5 transition-all cursor-pointer ${isSel
+                      className={`relative py-2 px-2 sm:py-2.5 sm:px-3 rounded-xl text-center flex flex-col items-center justify-center gap-0.5 transition-all cursor-pointer ${isSel
                         ? 'bg-[#79243b] border-2 border-[#F5C252] shadow-[0_4px_14px_rgba(121,36,59,0.28)]'
-                        : 'bg-white border border-[#E9E1D5] text-[#76675E] md:hover:border-[#8C263B]/50'
+                        : 'bg-white border border-[#E9E1D5] text-[#76675E] hover:border-[#8C263B]/50'
                         }`}
                     >
-                      <Icon className={`w-4 h-4 ${isSel ? 'text-[#F5C252]' : 'text-[#76675E]'}`} />
-                      <span className={`text-[13px] md:text-xs font-semibold leading-tight ${isSel ? 'text-shiny-gold' : 'text-[#342923]'}`}>
+                      <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isSel ? 'text-[#F5C252]' : 'text-[#76675E]'}`} />
+                      <span className={`text-[11px] sm:text-xs font-semibold leading-tight ${isSel ? 'text-shiny-gold' : 'text-[#342923]'}`}>
                         {mode.label}
                       </span>
-                      <span className={`text-[12px] md:text-[10.5px] font-semibold leading-none ${isSel ? 'text-shiny-gold' : 'text-[#76675E]'}`}>
+                      <span className={`text-[10.5px] font-semibold leading-none ${isSel ? 'text-shiny-gold' : 'text-[#76675E]'}`}>
                         {priceDisplay}
                       </span>
                     </button>
@@ -3042,7 +2973,6 @@ function AppointmentContent() {
                   </label>
                   <div className="relative" ref={dateDropdownRef}>
                     <button
-                      ref={dateButtonRef}
                       type="button"
                       onClick={() => {
                         if (!dateDropdownOpen && date) {
@@ -3090,136 +3020,7 @@ function AppointmentContent() {
                       }
 
 
-                      if (isMounted && isMobileViewport) {
-                        return createPortal(
-                          <div className="md:hidden fixed inset-0 z-[1000] flex items-end justify-center">
-                            <div
-                              className="fixed inset-0 bg-[rgba(40,15,5,0.45)] transition-opacity duration-200 motion-reduce:transition-none"
-                              onClick={() => {
-                                setDateDropdownOpen(false);
-                                dateButtonRef.current?.focus();
-                              }}
-                            />
-                            <div
-                              ref={mobileSheetRef}
-                              role="dialog"
-                              aria-modal="true"
-                              aria-label={t('Select a Date', 'दिनांक चुनें')}
-                              className="relative z-10 w-full bg-[#FFFDF9] rounded-t-[20px] shadow-2xl max-h-[min(78dvh,560px)] overflow-y-auto overscroll-contain transition-transform duration-200 ease-out motion-reduce:transition-none"
-                              style={{ padding: '16px 16px calc(16px + env(safe-area-inset-bottom))' }}
-                            >
-                              <div className="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-3" aria-hidden="true" />
-                              <div className="flex items-center justify-between mb-3">
-                                <h3 className="font-serif font-semibold text-base text-[#552E24]">
-                                  {t('Select a Date', 'दिनांक चुनें')}
-                                </h3>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setDateDropdownOpen(false);
-                                    dateButtonRef.current?.focus();
-                                  }}
-                                  className="w-11 h-11 rounded-full bg-[#FFF3E8] text-[#6B4A55] flex items-center justify-center cursor-pointer"
-                                  aria-label={t('Close', 'बंद करें')}
-                                >
-                                  <X className="w-5 h-5" />
-                                </button>
-                              </div>
-
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-bold text-[#552E24]">{monthLabel}</span>
-                                <div className="flex items-center gap-2">
-                                  <button
-                                    type="button"
-                                    disabled={isPrevMonthDisabled}
-                                    onClick={() => setCalendarMonth(new Date(year, month - 1, 1))}
-                                    className="w-10 h-10 rounded-lg border border-[#E7D8C4] flex items-center justify-center text-[#79243b] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
-                                    aria-label="Previous month"
-                                  >
-                                    <ChevronLeft className="w-4 h-4" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setCalendarMonth(new Date(year, month + 1, 1))}
-                                    className="w-10 h-10 rounded-lg border border-[#E7D8C4] flex items-center justify-center text-[#79243b] cursor-pointer"
-                                    aria-label="Next month"
-                                  >
-                                    <ChevronRight className="w-4 h-4" />
-                                  </button>
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-7 gap-1 text-center mb-1">
-                                {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((wd) => (
-                                  <span key={wd} className="text-xs font-semibold text-[#76675E] py-1">
-                                    {wd}
-                                  </span>
-                                ))}
-                              </div>
-
-                              <div className="grid grid-cols-7 gap-1 text-center">
-                                {cells.map((cell, idx) => {
-                                  if (!cell) return <span key={`empty-${idx}`} />;
-                                  const isPastDay = cell.iso < todayStr;
-                                  const isSelectedDay = date === cell.iso;
-                                  const isTodayDay = cell.iso === todayStr;
-                                  return (
-                                    <button
-                                      key={cell.iso}
-                                      type="button"
-                                      disabled={isPastDay}
-                                      onClick={() => {
-                                        setDate(cell.iso);
-                                        setDateDropdownOpen(false);
-                                        dateButtonRef.current?.focus();
-                                      }}
-                                      className={`h-10 w-full rounded-lg text-[15px] transition-colors flex items-center justify-center ${isSelectedDay
-                                        ? 'bg-[#79243b] text-[#F5C252] font-bold shadow-xs cursor-pointer'
-                                        : isPastDay
-                                          ? 'text-stone-300 cursor-not-allowed'
-                                          : isTodayDay
-                                            ? 'border border-[#D49B2A] text-[#79243b] font-semibold cursor-pointer'
-                                            : 'text-[#342923] cursor-pointer font-medium'
-                                        }`}
-                                    >
-                                      <span>{cell.day}</span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-
-                              <div className="sticky bottom-0 bg-[#FFFDF9] mt-3 pt-2.5 border-t border-[#EFE4D4] flex items-center justify-between gap-3">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setDate(todayStr);
-                                    const [y, m] = todayStr.split('-').map(Number);
-                                    setCalendarMonth(new Date(y, m - 1, 1));
-                                    setDateDropdownOpen(false);
-                                    dateButtonRef.current?.focus();
-                                  }}
-                                  className="h-11 px-4 rounded-xl text-sm font-semibold text-[#79243b] cursor-pointer"
-                                >
-                                  {t('Today', 'आज')}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setDateDropdownOpen(false);
-                                    dateButtonRef.current?.focus();
-                                  }}
-                                  className="h-11 px-4 rounded-xl text-sm font-semibold text-[#76675E] cursor-pointer"
-                                >
-                                  {t('Close', 'बंद करें')}
-                                </button>
-                              </div>
-                            </div>
-                          </div>,
-                          document.body
-                        );
-                      }
-
-                      return (
+    return (
                         <div className="absolute left-0 bottom-full mb-1.5 z-50 w-72 sm:w-80 bg-[#FFFDF9] border border-[#E7D8C4] rounded-2xl shadow-xl p-3.5">
                           <div className="flex items-center justify-between mb-3">
                             <span className="text-xs font-bold text-[#552E24]">{monthLabel}</span>
@@ -3326,7 +3127,6 @@ function AppointmentContent() {
                   </div>
                   <div className="relative" ref={slotDropdownRef}>
                     <button
-                      ref={slotButtonRef}
                       type="button"
                       disabled={loadingSlots || isDateBlocked}
                       onClick={() => setSlotDropdownOpen((prev) => !prev)}
@@ -3346,98 +3146,6 @@ function AppointmentContent() {
                     </button>
 
                     {slotDropdownOpen && !isDateBlocked && (
-                      isMounted && isMobileViewport ? (
-                        createPortal(
-                          <div className="md:hidden fixed inset-0 z-[1000] flex items-end justify-center">
-                            <div
-                              className="fixed inset-0 bg-[rgba(40,15,5,0.45)] transition-opacity duration-200 motion-reduce:transition-none"
-                              onClick={() => {
-                                setSlotDropdownOpen(false);
-                                slotButtonRef.current?.focus();
-                              }}
-                            />
-                            <div
-                              ref={mobileSheetRef}
-                              role="dialog"
-                              aria-modal="true"
-                              aria-label={t('Select an Available Slot', 'उपलब्ध स्लॉट चुनें')}
-                              className="relative z-10 w-full bg-white rounded-t-[20px] shadow-2xl max-h-[min(78dvh,560px)] overflow-y-auto overscroll-contain transition-transform duration-200 ease-out motion-reduce:transition-none"
-                              style={{ padding: '16px 16px calc(16px + env(safe-area-inset-bottom))' }}
-                            >
-                              <div className="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-3" aria-hidden="true" />
-                              <div className="flex items-center justify-between mb-2">
-                                <h3 className="font-serif font-semibold text-base text-[#552E24]">
-                                  {t('Select an Available Slot', 'उपलब्ध स्लॉट चुनें')}
-                                </h3>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSlotDropdownOpen(false);
-                                    slotButtonRef.current?.focus();
-                                  }}
-                                  className="w-11 h-11 rounded-full bg-[#FFF3E8] text-[#6B4A55] flex items-center justify-center cursor-pointer"
-                                  aria-label={t('Close', 'बंद करें')}
-                                >
-                                  <X className="w-5 h-5" />
-                                </button>
-                              </div>
-
-                              <div className="divide-y divide-stone-100">
-                                {availableSlots.map((slot) => {
-                                  const isPast = Boolean(slot.isPast || (!slot.isBooked && isSlotTimePassed(date, slot.time)));
-                                  const isBookedSlot = Boolean(slot.isBooked);
-                                  const isDisabled = !slot.isAvailable || isPast || isBookedSlot;
-                                  const isSelected = timeSlot === slot.time && !isDisabled;
-
-                                  return (
-                                    <button
-                                      key={slot.time}
-                                      type="button"
-                                      disabled={isDisabled}
-                                      onClick={() => {
-                                        if (isDisabled) return;
-                                        const nextSlot = timeSlot === slot.time ? '' : slot.time;
-                                        selectedTimeSlotRef.current = nextSlot;
-                                        setTimeSlot(nextSlot);
-                                        setErrorMsg(null);
-                                        setSlotDropdownOpen(false);
-                                        slotButtonRef.current?.focus();
-                                      }}
-                                      className={`w-full min-h-[52px] px-3 py-2 text-left flex items-center justify-between transition-colors ${isSelected
-                                        ? 'bg-[#79243b] font-semibold rounded-xl cursor-pointer'
-                                        : isPast
-                                          ? 'text-stone-400 opacity-45 cursor-not-allowed pointer-events-none select-none'
-                                          : isBookedSlot
-                                            ? 'text-rose-400 bg-rose-50/40 cursor-not-allowed'
-                                            : !slot.isAvailable
-                                              ? 'text-stone-400 opacity-50 cursor-not-allowed'
-                                              : 'text-[#342923] cursor-pointer font-medium'
-                                        }`}
-                                    >
-                                      <span className={`text-[16px] ${isSelected ? 'text-[#F5C252]' : ''}`}>
-                                        {slot.time}
-                                      </span>
-                                      <span className={`text-[13px] flex items-center gap-1.5 ${isSelected ? 'text-[#F5C252]' : ''}`}>
-                                        <span>
-                                          {isBookedSlot
-                                            ? t('Reserved', 'आरक्षित')
-                                            : isPast
-                                              ? t('Expired', 'समय समाप्त')
-                                              : slot.isAvailable
-                                                ? t('Available', 'उपलब्ध')
-                                                : t('Reserved', 'आरक्षित')}
-                                        </span>
-                                        {isSelected && <Check className="w-4 h-4 text-[#F5C252]" />}
-                                      </span>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          </div>,
-                          document.body
-                        )
-                      ) : (
                       <div className="absolute left-0 right-0 bottom-full mb-1.5 z-50 bg-white border border-[#E9E1D5] rounded-xl shadow-xl max-h-60 overflow-y-auto py-1">
                         <button
                           type="button"
@@ -3497,7 +3205,6 @@ function AppointmentContent() {
                           );
                         })}
                       </div>
-                      )
                     )}
                   </div>
                 </div>
@@ -3506,7 +3213,7 @@ function AppointmentContent() {
 
             {/* 6. LOGIN REQUIREMENT BANNER (IF UNAUTHENTICATED) */}
             {!isLoggedIn && (
-              <div className="p-3 md:p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E9E1D5] flex flex-col sm:flex-row sm:items-center justify-between gap-2 md:gap-3 text-[13px] md:text-xs text-[#76675E]">
+              <div className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#E9E1D5] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#76675E]">
                 <div className="flex items-center gap-2">
                   <Info className="w-4 h-4 text-[#C39A52] shrink-0" />
                   <span>
@@ -3519,7 +3226,7 @@ function AppointmentContent() {
                 <button
                   type="button"
                   onClick={() => setAuthModalOpen(true)}
-                  className="text-[#8C263B] font-semibold hover:underline shrink-0 text-left sm:text-right cursor-pointer min-h-[44px] md:min-h-0 flex items-center"
+                  className="text-[#8C263B] font-semibold hover:underline shrink-0 text-left sm:text-right cursor-pointer"
                 >
                   {t('Sign In to Account →', 'साइन इन करें →')}
                 </button>
@@ -3527,11 +3234,11 @@ function AppointmentContent() {
             )}
 
             {/* 7. REVIEW & CONFIRM BUTTON */}
-            <div className="pt-4 md:pt-2">
+            <div className="pt-2">
               <button
                 type="submit"
                 disabled={loading || isDateBlocked || !timeSlot || loadingSlots}
-                className={`shine shine-lg w-full h-[52px] rounded-xl bg-[#79243b] md:hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] md:hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] md:hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-[15px] md:text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${loading ? 'shine--loading' : ''}`}
+                className={`shine shine-lg w-full h-[52px] rounded-xl bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] disabled:opacity-50 disabled:cursor-not-allowed font-semibold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer ${loading ? 'shine--loading' : ''}`}
               >
                 {loading ? (
                   <>

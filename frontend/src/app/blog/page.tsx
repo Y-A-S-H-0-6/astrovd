@@ -618,48 +618,48 @@ function BlogPageContent() {
         theme="light"
       />
 
-      <main className="w-full min-w-0 box-border max-w-7xl mx-auto px-4 md:px-6 lg:px-12 pt-6 pb-[88px] md:py-10 space-y-4 md:space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 space-y-6 sm:space-y-8">
 
         {/* Featured Article Hero Banner */}
         {featured && (
-          <div className="relative w-full min-w-0 max-w-full box-border rounded-[20px] md:rounded-3xl overflow-hidden bg-gradient-to-br from-[#1C090C] via-[#2D0D12] to-[#1C090C] border-2 border-amber-500/40 shadow-2xl text-white">
+          <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#1C090C] via-[#2D0D12] to-[#1C090C] border-2 border-amber-500/40 shadow-2xl text-white">
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center">
               {/* Left Content */}
-              <div className="lg:col-span-7 px-4 py-5 md:p-10 lg:p-12 space-y-3 md:space-y-4 min-w-0">
-                <h2 className="font-serif text-[24px] leading-[1.25] md:text-3xl lg:text-4xl font-bold text-amber-100 md:leading-tight line-clamp-4 md:line-clamp-none">
+              <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 space-y-4">
+                <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-amber-100 leading-tight">
                   {language === 'hi' ? featured.titleHi : featured.title}
                 </h2>
 
-                <p className="text-[14px] leading-[1.55] md:text-sm text-stone-300 md:leading-relaxed max-w-xl line-clamp-4 md:line-clamp-none">
+                <p className="text-xs sm:text-sm text-stone-300 leading-relaxed max-w-xl">
                   {language === 'hi' ? featured.excerptHi : featured.excerpt}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 md:gap-4 text-[13px] md:text-xs text-stone-400 pt-1 md:pt-2">
+                <div className="flex flex-wrap items-center gap-4 text-xs text-stone-400 pt-2">
                   <span className="flex items-center gap-1.5 font-semibold text-amber-300">
-                    <User className="w-3.5 h-3.5 shrink-0" />
-                    <span>{language === 'hi' ? `${featured.authorHi} (${featured.authorRoleHi})` : `${featured.author} (${featured.authorRole})`}</span>
+                    <User className="w-3.5 h-3.5" />
+                    {language === 'hi' ? `${featured.authorHi} (${featured.authorRoleHi})` : `${featured.author} (${featured.authorRole})`}
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                    <Calendar className="w-3.5 h-3.5" />
                     {language === 'hi' ? featured.dateHi : featured.date}
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <Clock className="w-3.5 h-3.5" />
                     {language === 'hi' ? featured.readTimeHi : featured.readTime}
                   </span>
                 </div>
 
-                <div className="pt-2 mb-4 md:mb-0">
+                <div className="pt-2">
                   <Link
                     href={`/blog/${encodeURIComponent(getBlogSlug(featured))}${returnQuery ? `?${returnQuery}` : ''}`}
                     onClick={saveBlogScrollPosition}
-                    className="shine shine-md shine-light w-full max-w-[320px] md:w-auto md:max-w-none h-12 md:h-auto px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 md:hover:from-amber-300 md:hover:to-amber-500 text-stone-950 font-bold text-xs sm:text-sm shadow-xl inline-flex items-center justify-center gap-2 transition-all md:hover:scale-105 cursor-pointer"
+                    className="shine shine-md shine-light px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-stone-950 font-bold text-xs sm:text-sm shadow-xl inline-flex items-center gap-2 transition-all hover:scale-105 cursor-pointer"
                   >
-                    <BookOpen className="w-4 h-4 shrink-0" />
+                    <BookOpen className="w-4 h-4" />
                     <span>{t('Read Full Discourse', 'संपूर्ण लेख पढ़ें')}</span>
-                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>
@@ -668,12 +668,12 @@ function BlogPageContent() {
               <Link
                 href={`/blog/${encodeURIComponent(getBlogSlug(featured))}${returnQuery ? `?${returnQuery}` : ''}`}
                 onClick={saveBlogScrollPosition}
-                className="lg:col-span-5 aspect-[16/10] md:aspect-auto md:h-64 lg:h-full w-full relative overflow-hidden cursor-pointer block"
+                className="lg:col-span-5 h-64 lg:h-full relative overflow-hidden cursor-pointer block"
               >
                 <img
                   src={featured.image?.startsWith('/api') ? `${backendUrl}${featured.image}` : featured.image}
                   alt={language === 'hi' ? featured.titleHi : featured.title}
-                  className="w-full h-full object-cover object-center opacity-85 md:hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover opacity-85 hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#1C090C] via-transparent to-transparent"></div>
               </Link>
@@ -682,16 +682,16 @@ function BlogPageContent() {
         )}
 
         {/* Search & Category Filter Bar */}
-        <div className="w-full min-w-0 box-border flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-3 bg-white/85 backdrop-blur-md p-3 md:px-5 md:py-3.5 rounded-2xl md:rounded-3xl border border-stone-200/70 shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/85 backdrop-blur-md px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl sm:rounded-3xl border border-stone-200/70 shadow-sm">
           {/* Search Input */}
-          <div className="relative w-full md:max-w-md">
-            <Search className="w-4 h-4 text-stone-400 absolute left-4 md:left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative w-full sm:max-w-md">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder={t('Search articles (Kundli, Tarot...)', 'लेख खोजें (कुंडली, टैरो...)')}
+              placeholder={t('Search articles (e.g. Kundli, Transits, Tarot)...', 'लेख खोजें (उदा. कुंडली, गोचर, टैरो)...')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              className="w-full h-12 md:h-auto pl-[44px] md:pl-10 pr-9 py-2.5 rounded-full bg-stone-50 border border-stone-200 text-[16px] md:text-sm text-stone-800 placeholder-stone-400 shadow-xs focus:bg-white focus:outline-none focus:border-stone-400 focus:ring-1 focus:ring-stone-200 transition-colors"
+              className="w-full pl-10 pr-9 py-2 sm:py-2.5 rounded-full bg-stone-50 border border-stone-200 text-xs sm:text-sm text-stone-800 placeholder-stone-400 shadow-xs focus:bg-white focus:outline-none focus:border-stone-400 focus:ring-1 focus:ring-stone-200 transition-colors"
             />
             {query && (
               <button
@@ -738,27 +738,20 @@ function BlogPageContent() {
         </div>
 
         {/* Category Pills & Admin Actions Bar */}
-        <div className="relative w-full min-w-0">
-          <div
-            className="flex items-center gap-2 overflow-x-auto snap-x snap-proximity -mx-4 px-4 md:mx-0 md:px-0 pb-1 no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
-            role="tablist"
-            aria-label="Blog Categories"
-          >
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar scroll-smooth" role="tablist" aria-label="Blog Categories">
             {categories.map((cat) => {
               const isSelected = selectedCategory === cat.id;
               return (
                 <button
                   key={cat.id}
-                  onClick={(e) => {
-                    setSelectedCategory(cat.id);
-                    e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-                  }}
+                  onClick={() => setSelectedCategory(cat.id)}
                   role="tab"
                   aria-selected={isSelected}
-                  className={`snap-start rounded-full h-10 md:h-auto px-4 md:px-3.5 md:py-1.5 text-[14px] md:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 flex items-center ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                     isSelected
                       ? 'bg-[#522311] text-white shadow-xs border border-[#522311]'
-                      : 'bg-white md:hover:bg-[#FAF6ED] text-[#4A3B32] border border-[#EAE0D0] shadow-2xs md:hover:border-[#D6C4AD]'
+                      : 'bg-white hover:bg-[#FAF6ED] text-[#4A3B32] border border-[#EAE0D0] shadow-2xs hover:border-[#D6C4AD]'
                   }`}
                 >
                   {cat.label}
@@ -769,15 +762,14 @@ function BlogPageContent() {
         </div>
 
         {/* Articles Grid */}
-        <div id="articles-heading" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 w-full min-w-0">
-          {articles.map((post, idx) => (
+        <div id="articles-heading" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+          {articles.map((post) => (
             <BlogArticleCard
               key={post.id}
               post={post}
               backendUrl={backendUrl}
               returnQuery={returnQuery}
               onNavigate={saveBlogScrollPosition}
-              priority={idx === 0}
             />
           ))}
         </div>
@@ -825,7 +817,7 @@ function BlogPageContent() {
                 type="button"
                 onClick={loadMoreArticles}
                 disabled={isLoading}
-                className="shine shine-md w-full max-w-[320px] md:w-auto md:max-w-none h-12 md:h-auto px-6 py-2.5 rounded-full bg-[#522311] md:hover:bg-[#3D1A0D] text-white text-xs sm:text-sm font-semibold shadow-sm md:hover:shadow-md transition-all cursor-pointer disabled:opacity-50"
+                className="shine shine-md px-6 py-2.5 rounded-full bg-[#522311] hover:bg-[#3D1A0D] text-white text-xs sm:text-sm font-semibold shadow-sm hover:shadow-md transition-all cursor-pointer disabled:opacity-50"
               >
                 {t('Load More Articles', 'और लेख लोड करें')}
               </button>

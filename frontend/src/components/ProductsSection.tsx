@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
@@ -114,7 +113,6 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   const [benefitFilter, setBenefitFilter] = useState<string>('all');
   const [planetFilter, setPlanetFilter] = useState<string>('all');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
-  const [mobileCategorySheetOpen, setMobileCategorySheetOpen] = useState<boolean>(false);
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
   const [modalActiveImage, setModalActiveImage] = useState<string>('');
   const [addedProductId, setAddedProductId] = useState<string | null>(null);
@@ -1020,7 +1018,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
   };
 
   return (
-    <section className={`relative w-full ${isInfiniteScrollEnabled ? 'pt-2 md:pt-3.5 pb-[88px] md:pb-12' : 'pt-6 pb-[72px] md:pt-12 md:pb-12'} px-3 md:px-6 lg:px-12 bg-gradient-to-b from-[#FFF8EE] via-[#FFF3D6] to-[#FFF8EE] overflow-hidden selection:bg-[#F4B943]/30 ${className}`}>
+    <section className={`relative w-full ${isInfiniteScrollEnabled ? 'pt-2 sm:pt-3.5 pb-8 sm:pb-12' : 'pt-10 sm:pt-12 pb-8 sm:pb-12'} px-3 sm:px-6 lg:px-12 bg-gradient-to-b from-[#FFF8EE] via-[#FFF3D6] to-[#FFF8EE] overflow-hidden selection:bg-[#F4B943]/30 ${className}`}>
 
       {/* Saffron & Pink Tinted Slowly Rotating Flower Mandala and Astro Chakr Watermarks */}
       <div
@@ -1050,11 +1048,11 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
 
         {/* Section Header for Home Page */}
         {!isInfiniteScrollEnabled && (
-          <div className="text-center max-w-3xl mx-auto mb-4 md:mb-8 px-1 md:px-4">
-            <h2 className="font-serif text-[clamp(24px,6.5vw,28px)] md:text-4xl lg:text-[42px] font-bold text-[#7A1F3D] leading-tight underline underline-offset-8 decoration-2 decoration-[#7A1F3D]">
+          <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8 px-4">
+            <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#7A1F3D] leading-tight underline underline-offset-8 decoration-2 decoration-[#7A1F3D]">
               {t('Products', 'सिद्ध उत्पाद')}
             </h2>
-            <p className="text-[13px] md:text-sm text-stone-600 leading-relaxed max-w-[90%] md:max-w-xl mx-auto mt-3">
+            <p className="text-xs sm:text-sm text-stone-600 leading-relaxed max-w-xl mx-auto mt-3">
               {t(
                 '100% lab-certified natural gemstones, consecrated rudrakshas, and energized Vedic yantras.',
                 '100% लैब प्रमाणित प्राकृतिक रत्न, शास्त्र सम्मत सिद्ध रुद्राक्ष एवं प्राण-प्रतिष्ठित यन्त्र।'
@@ -1067,13 +1065,13 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         {/* 1. EXPLORE CATEGORIES (Section 4 & 5 - Exact Reference Mockup)   */}
         {/* ============================================================== */}
         {isInfiniteScrollEnabled && (
-          <div className="hidden md:block space-y-4 md:space-y-6 pt-6 px-1 pb-3 md:pt-0 md:px-0 md:pb-0">
+          <div className="space-y-6 pt-0">
             {/* Header: Lotus Divider + Title */}
-            <div className="flex items-center justify-center gap-2.5 md:gap-5">
-              <span className="h-[1px] flex-1 min-w-[12px] md:flex-none md:w-28 bg-gradient-to-r from-transparent via-[#E9BD83] to-[#E9BD83]" />
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-[20px] md:text-2xl select-none">🪷</span>
-                <h3 className="font-serif text-[17px] md:text-2xl lg:text-[26px] font-bold text-[#64150E] tracking-[0.06em] md:tracking-tight whitespace-nowrap">
+            <div className="flex items-center justify-center gap-3 sm:gap-5">
+              <span className="h-[1px] w-12 sm:w-28 bg-gradient-to-r from-transparent via-[#E9BD83] to-[#E9BD83]" />
+              <div className="flex items-center gap-2">
+                <span className="text-xl sm:text-2xl select-none">🪷</span>
+                <h3 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-[#64150E] tracking-tight">
                   {t('EXPLORE CATEGORIES', 'श्रेणियां देखें')}
                 </h3>
               </div>
@@ -1175,70 +1173,17 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
         {/* ============================================================== */}
         {isInfiniteScrollEnabled && (
           <div id="products-catalog-section" className="space-y-4 pt-1">
-            {/* Mobile-Only Filters + Category Capsule */}
-            <div className="md:hidden flex items-center justify-start mt-3 mb-2">
-              <div className="inline-flex items-center gap-1 p-[3px] rounded-full bg-white border border-[rgba(201,150,60,0.35)] shadow-xs">
-                <button
-                  type="button"
-                  onClick={() => setMobileFilterOpen(true)}
-                  aria-haspopup="dialog"
-                  aria-expanded={mobileFilterOpen}
-                  className={`relative inline-flex items-center gap-1 h-8 px-3 rounded-full text-[13px] font-semibold whitespace-nowrap cursor-pointer before:content-[''] before:absolute before:-inset-y-1.5 before:inset-x-0 ${
-                    hasActiveFilters || sortBy !== 'featured'
-                      ? 'bg-[#79243b] text-[#FCD34D]'
-                      : 'text-[#7A1F3D]'
-                  }`}
-                >
-                  <SlidersHorizontal className="w-4 h-4 shrink-0" />
-                  <span>{t('Filters', 'फ़िल्टर्स')}</span>
-                  {(hasActiveFilters || sortBy !== 'featured') && (
-                    <span className="ml-0.5 w-4 h-4 rounded-full bg-[#E0A83C] text-[#2A1810] text-[10px] font-bold flex items-center justify-center leading-none">
-                      {(priceFilter !== 'all' ? 1 : 0) + (sortBy !== 'featured' ? 1 : 0) + (activeSubcategory !== 'all' ? 1 : 0) || 1}
-                    </span>
-                  )}
-                  <ChevronDown className="w-3.5 h-3.5 shrink-0 max-[339px]:hidden" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setMobileCategorySheetOpen(true)}
-                  aria-haspopup="dialog"
-                  aria-expanded={mobileCategorySheetOpen}
-                  className={`relative inline-flex items-center gap-1 h-8 px-3 rounded-full text-[13px] font-semibold whitespace-nowrap cursor-pointer before:content-[''] before:absolute before:-inset-y-1.5 before:inset-x-0 ${
-                    activeCategory !== 'all'
-                      ? 'bg-[#79243b] text-[#FCD34D]'
-                      : 'text-[#7A1F3D]'
-                  }`}
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-                  <span className="max-w-[45vw] truncate">
-                    {activeCategory === 'all'
-                      ? t('Category', 'श्रेणी')
-                      : (() => {
-                          const cat = PRODUCT_CATEGORIES_HIERARCHY.find((c) => c.id === activeCategory);
-                          return cat ? (language === 'hi' ? cat.labelHi : cat.labelEn) : activeCategory;
-                        })()}
-                  </span>
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 shrink-0 max-[339px]:hidden transition-transform duration-200 ${
-                      mobileCategorySheetOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-
-            <div className="hidden md:flex w-full bg-[#FFFDF9] border border-[#E9BD83] rounded-full px-4 py-2 shadow-[0_4px_20px_rgba(100,21,14,0.12)] flex-row items-center justify-between gap-2.5 overflow-hidden">
+            <div className="w-full bg-[#FFFDF9] border border-[#E9BD83] rounded-2xl sm:rounded-full p-2 sm:px-4 sm:py-2 shadow-[0_4px_20px_rgba(100,21,14,0.12)] flex flex-col sm:flex-row items-center justify-between gap-2.5">
 
               {/* Left: Search Input (Segregated with Soft Shadow, No Border) */}
-              <div className="relative flex-1 w-full h-12 md:h-auto flex items-center bg-white rounded-full pl-[44px] md:pl-4 pr-3 py-1.5 md:py-2 shadow-[0_2px_10px_rgba(100,21,14,0.08)]">
-                <Search className="w-4 h-4 text-[#881337] shrink-0 absolute left-4 md:static md:mr-2.5 stroke-[2.2] pointer-events-none" />
+              <div className="relative flex-1 w-full flex items-center bg-white rounded-full px-4 py-1.5 sm:py-2 shadow-[0_2px_10px_rgba(100,21,14,0.08)]">
+                <Search className="w-4 h-4 text-[#881337] shrink-0 mr-2.5 stroke-[2.2]" />
                 <input
                   type="text"
-                  placeholder={t('Search gemstones, malas...', 'उत्पाद, रत्न, माला खोजें...')}
+                  placeholder={t('Search products, gemstones, malas, pyramids...', 'उत्पाद, रत्न, माला, पिरामिड खोजें...')}
                   value={searchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  className="w-full bg-transparent text-[16px] md:text-sm text-[#573323] placeholder-[#8C7A6B] focus:outline-none"
+                  className="w-full bg-transparent text-xs sm:text-sm text-[#573323] placeholder-[#8C7A6B] focus:outline-none"
                 />
                 {searchQuery && (
                   <button
@@ -1252,7 +1197,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
               </div>
 
               {/* Vertical Divider 1 */}
-              <div className="hidden md:block h-6 w-[1px] bg-[#E9BD83]/70 mx-1 shrink-0" />
+              <div className="hidden sm:block h-6 w-[1px] bg-[#E9BD83]/70 mx-1 shrink-0" />
 
               {/* Mobile-only Filters + Category Pill Bar */}
               <div className="md:hidden w-full flex items-center justify-start mb-1">
@@ -1280,13 +1225,13 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
               </div>
 
               {/* Right: Filter Actions & Sort Controls */}
-              <div className="flex flex-nowrap items-center gap-2 w-full md:w-auto justify-between md:justify-end text-xs">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-2 w-full sm:w-auto justify-end text-xs">
 
                 {/* Filters Trigger */}
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(true)}
-                  className="flex items-center justify-center gap-1.5 h-11 md:h-auto px-3 md:px-3.5 md:py-1.5 rounded-full bg-[#FFF5E9] md:hover:bg-[#FFF1DF] text-[#075B58] font-bold border border-[#E9BD83] cursor-pointer transition-colors shrink-0"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF5E9] hover:bg-[#FFF1DF] text-[#075B58] font-bold border border-[#E9BD83] cursor-pointer transition-colors shrink-0"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5 text-[#94170F] stroke-[2.2]" />
                   <span>{t('Filters', 'फ़िल्टर्स')}</span>
@@ -1299,19 +1244,17 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                 <div className="hidden lg:block h-6 w-[1px] bg-[#E9BD83]/70 mx-0.5 shrink-0" />
 
                 {/* Sort By Dropdown Capsule */}
-                <div className="relative flex-1 md:flex-none min-w-0 inline-flex items-center justify-between md:justify-start gap-1 md:gap-1.5 h-11 md:h-auto bg-[#FFFDF9] md:hover:bg-[#FFF1DF] border border-[#E9BD83] rounded-full px-2.5 md:px-3 md:py-1.5 text-xs text-[#573323] font-medium transition-colors shadow-sm cursor-pointer">
-                  <div className="flex items-center gap-1 md:gap-1.5 min-w-0">
-                    <ArrowUpDown className="w-3.5 h-3.5 text-[#94170F] stroke-[2] shrink-0" />
-                    <span className="font-semibold text-[#075B58] shrink-0">{t('Sort by:', 'क्रम:')}</span>
-                    <span className="font-bold text-[#573323] truncate">
-                      {sortBy === 'featured' && t('Featured', 'विशेष')}
-                      {sortBy === 'new-arrivals' && t('New Arrivals', 'नवीन उत्पाद')}
-                      {sortBy === 'best-selling' && t('Best Selling', 'सर्वाधिक लोकप्रिय')}
-                      {sortBy === 'price-low' && t('Price: Low to High', 'मूल्य: कम से अधिक')}
-                      {sortBy === 'price-high' && t('Price: High to Low', 'मूल्य: अधिक से कम')}
-                      {sortBy === 'alphabetical' && t('Alphabetical', 'वर्णमाला (A-Z)')}
-                    </span>
-                  </div>
+                <div className="relative inline-flex items-center gap-1.5 bg-[#FFFDF9] hover:bg-[#FFF1DF] border border-[#E9BD83] rounded-full px-3 py-1.5 text-xs text-[#573323] font-medium transition-colors shadow-sm shrink-0 cursor-pointer">
+                  <ArrowUpDown className="w-3.5 h-3.5 text-[#94170F] stroke-[2] shrink-0" />
+                  <span className="font-semibold text-[#075B58] shrink-0">{t('Sort by:', 'क्रम:')}</span>
+                  <span className="font-bold text-[#573323] shrink-0">
+                    {sortBy === 'featured' && t('Featured', 'विशेष')}
+                    {sortBy === 'new-arrivals' && t('New Arrivals', 'नवीन उत्पाद')}
+                    {sortBy === 'best-selling' && t('Best Selling', 'सर्वाधिक लोकप्रिय')}
+                    {sortBy === 'price-low' && t('Price: Low to High', 'मूल्य: कम से अधिक')}
+                    {sortBy === 'price-high' && t('Price: High to Low', 'मूल्य: अधिक से कम')}
+                    {sortBy === 'alphabetical' && t('Alphabetical', 'वर्णमाला (A-Z)')}
+                  </span>
                   <ChevronDown className="w-3.5 h-3.5 text-[#573323] shrink-0 ml-0.5" />
                   <select
                     value={sortBy}
@@ -1568,8 +1511,8 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
             </button>
           </div>
         ) : (
-          <div id="products-grid" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4 lg:gap-5 items-stretch scroll-mt-[88px]">
-            {displayProducts.map((product, idx) => {
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+            {displayProducts.map((product) => {
               const enrichment = PRODUCT_ENRICHMENTS[product.id];
               const isWishlisted = mounted ? isInWishlist(product.id) : false;
               const badge = enrichment?.badge;
@@ -1602,11 +1545,11 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                 <div
                   key={product.id}
                   suppressHydrationWarning
-                  className="stagger-card group relative min-w-0 py-0 md:py-2 h-full"
+                  className="stagger-card group relative pt-2 pb-2 h-full"
                 >
-                  <div className="astro-product-card box-border w-full h-full p-2.5 md:p-0 rounded-2xl bg-[#FFF5EE] border border-stone-200/70 md:group-hover:border-stone-300 overflow-hidden flex flex-col shadow-xs">
+                  <div className="astro-product-card w-full h-full rounded-2xl bg-[#FFF5EE] border border-stone-200/70 group-hover:border-stone-300 overflow-hidden flex flex-col justify-between shadow-xs">
                     {/* Top: Image Area */}
-                    <div className="relative mx-0 mt-0 md:mx-2.5 md:mt-2.5 aspect-square md:aspect-[6/5] rounded-xl bg-[#FFFDF9] overflow-hidden shrink-0">
+                    <div className="relative mx-2.5 mt-2.5 aspect-[6/5] rounded-xl bg-[#FFFDF9] overflow-hidden">
                       <Link
                         href={`/products/${product.id}`}
                         onClick={() => recordProductViewClient(product.id)}
@@ -1616,13 +1559,12 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                           src={product.image}
                           alt={prodName}
                           fill
-                          sizes="(max-width: 767px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                          loading={idx < 2 ? 'eager' : 'lazy'}
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                           className="astro-product-card__img object-cover"
                         />
                       </Link>
 
-                      {/* Top-Right Floating Wishlist Heart (32px visible circle, 44px tap area) */}
+                      {/* Top-Right Floating Wishlist Heart */}
                       <button
                         type="button"
                         onClick={(e) => {
@@ -1630,7 +1572,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                           e.stopPropagation();
                           toggleWishlist(product.id, prodName);
                         }}
-                        className={`astro-product-card__heart absolute top-1.5 right-1.5 md:top-2.5 md:right-2.5 z-10 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#E9BD83] flex items-center justify-center text-[#94170F] shadow-xs cursor-pointer before:content-[''] before:absolute before:-inset-1.5 ${
+                        className={`astro-product-card__heart absolute top-2.5 right-2.5 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#E9BD83] flex items-center justify-center text-[#94170F] shadow-xs cursor-pointer ${
                           burstingHeartId === product.id ? 'border-[#94170F] shadow-sm' : ''
                         }`}
                         aria-label="Save to Wishlist"
@@ -1657,7 +1599,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                     </div>
 
                     {/* Bottom: Product Information Area */}
-                    <div className="px-0 pt-2 pb-0 md:px-3.5 md:pt-2.5 md:pb-3.5 flex flex-col flex-1 bg-[#FFF5EE]">
+                    <div className="px-3 pt-2.5 pb-3 sm:px-3.5 sm:pt-2.5 sm:pb-3.5 flex flex-col justify-between flex-1 bg-[#FFF5EE]">
                       <div>
                         {/* Product Title */}
                         <Link
@@ -1666,7 +1608,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                           className="block"
                         >
                           <h4
-                            className="font-sans font-semibold md:font-medium uppercase tracking-[0.04em] md:tracking-[0.09em] text-[12.5px] md:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-[1.25] md:leading-snug"
+                            className="font-sans font-medium uppercase tracking-[0.09em] text-[13px] sm:text-[14px] text-[#9E7B3E] transition-colors line-clamp-2 leading-snug"
                             style={{ fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif' }}
                           >
                             {formatTitleCase(prodName)}
@@ -1674,15 +1616,15 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                         </Link>
 
                         {/* Material / Description Tag - Clean 2-line clamp with concise copy */}
-                        <p className="text-[12px] md:text-[13px] text-[#6B4A55] line-clamp-2 mt-1 md:mt-0.5 leading-[1.4] md:leading-snug">
+                        <p className="text-[12.5px] sm:text-[13px] text-[#6B4A55] line-clamp-2 mt-0.5 leading-snug">
                           {getConciseProductDesc(product, enrichment, language)}
                         </p>
                       </div>
 
                       {/* Price & Add to Cart Button */}
-                      <div className="mt-auto pt-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-                        <div className="flex flex-wrap items-baseline gap-1.5 font-ember">
-                          <span className="font-ember text-[16px] font-bold md:text-[22px] md:font-medium leading-none [font-variant-numeric:lining-nums_tabular-nums] bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <div className="flex items-baseline gap-1.5 font-ember">
+                          <span className="font-ember text-[22px] leading-none [font-variant-numeric:lining-nums_tabular-nums] font-medium bg-gradient-to-r from-[#8A6114] via-[#D49B2A] to-[#9E7018] bg-clip-text text-transparent drop-shadow-[0_1px_1px_rgba(244,185,67,0.35)]">
                             {formattedPrice}
                           </span>
                         </div>
@@ -1691,7 +1633,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                         {inCartQty > 0 ? (
                           /* Quantity stepper */
                           <div
-                            className="inline-flex items-center justify-between rounded-full bg-white border-[1.5px] border-[#B8224E] px-2 py-0.5 gap-1.5 w-full md:w-[104px] h-[40px] md:h-[36px] shrink-0"
+                            className="inline-flex items-center justify-between rounded-full bg-white border-[1.5px] border-[#B8224E] px-2 py-0.5 gap-1.5 w-[104px] h-[36px] shrink-0"
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
@@ -1739,7 +1681,7 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                               handleBuyNow(product, 1);
                             }}
                             aria-label={t('Buy now', 'अभी खरीदें')}
-                            className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] md:hover:border-[#FFEAA0] w-full md:w-[104px] h-[40px] md:h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] md:hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] active:scale-95 cursor-pointer shrink-0"
+                            className="astro-product-card__cart-btn shine inline-flex items-center justify-center rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] w-[104px] h-[36px] text-[#F5C252] shadow-[0_0_10px_rgba(245,194,82,0.35)] hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] cursor-pointer shrink-0"
                           >
                             <span className="relative z-10 text-shiny-gold font-bold text-[14px] tracking-wide">
                               {t('Buy', 'खरीदें')}
@@ -1838,7 +1780,66 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                   </button>
                 </div>
 
-                {/* 3. Price Range Filter */}
+                {/* 1. Life Purpose / Benefit Filter */}
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-[#64150E] uppercase tracking-wider">
+                    {t('Spiritual Purpose & Benefit', 'उद्देश्य व आध्यात्मिक लाभ')}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'all', label: t('All Purposes', 'समस्त उद्देश्य') },
+                      { id: 'wealth', label: t('💰 Wealth & Prosperity', '💰 धन व समृद्धि') },
+                      { id: 'protection', label: t('🛡️ Nazar & Protection', '🛡️ नज़र व रक्षा') },
+                      { id: 'love', label: t('💖 Love & Harmony', '💖 प्रेम व सामंजस्य') },
+                      { id: 'healing', label: t('🌿 Peace & Healing', '🌿 शांति व आरोग्य') },
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setBenefitFilter(opt.id)}
+                        className={`text-xs px-2.5 py-1.5 rounded-full transition-colors cursor-pointer ${benefitFilter === opt.id
+                          ? 'bg-[#94170F] text-white font-bold shadow-xs'
+                          : 'bg-white text-[#573323] border border-[#E9BD83]/60 hover:bg-[#FFF1DF]'
+                          }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2. Ruling Planet / Navgraha Filter */}
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-[#64150E] uppercase tracking-wider">
+                    {t('Ruling Planet / Navgraha', 'संबंधित ग्रह व नवग्रह')}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'all', label: t('All Planets', 'समस्त ग्रह') },
+                      { id: 'sun', label: t('☀️ Sun (Surya)', '☀️ सूर्य') },
+                      { id: 'moon', label: t('🌙 Moon (Chandra)', '🌙 चन्द्र') },
+                      { id: 'mars', label: t('🔴 Mars (Mangal)', '🔴 मंगल') },
+                      { id: 'mercury', label: t('🟢 Mercury (Budh)', '🟢 बुध') },
+                      { id: 'jupiter', label: t('🟡 Jupiter (Guru)', '🟡 गुरु') },
+                      { id: 'venus', label: t('✨ Venus (Shukra)', '✨ शुक्र') },
+                      { id: 'saturn', label: t('🪐 Saturn (Shani)', '🪐 शनि') },
+                      { id: 'rahu-ketu', label: t('🐉 Rahu / Ketu', '🐉 राहु-केतु') },
+                      { id: 'all-navgraha', label: t('🪷 9 Navgrahas', '🪷 9 नवग्रह') },
+                    ].map((pl) => (
+                      <button
+                        key={pl.id}
+                        type="button"
+                        onClick={() => setPlanetFilter(pl.id)}
+                        className={`text-xs px-2.5 py-1.5 rounded-full transition-colors cursor-pointer ${planetFilter === pl.id
+                          ? 'bg-[#075B58] text-white font-bold shadow-xs'
+                          : 'bg-white text-[#573323] border border-[#E9BD83]/60 hover:bg-[#FFF1DF]'
+                          }`}
+                      >
+                        {pl.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 {/* 3. Price Filter */}
                 <div className="space-y-2">
@@ -1902,37 +1903,30 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
                   </div>
                 </div>
 
-              </div>
-
-              {/* Mobile Sort By Group inside Filters Sheet */}
-              <div className="md:hidden pt-4 border-t border-[#E9BD83]/60 space-y-2">
-                <span className="text-xs font-bold text-[#64150E] uppercase tracking-wider block">
-                  {t('Sort by', 'क्रमबद्ध करें')}
-                </span>
-                <div className="divide-y divide-stone-100">
-                  {[
-                    { id: 'featured', label: t('Featured', 'विशेष') },
-                    { id: 'new-arrivals', label: t('New Arrivals', 'नवीन उत्पाद') },
-                    { id: 'best-selling', label: t('Best Selling', 'सर्वाधिक लोकप्रिय') },
-                    { id: 'price-low', label: t('Price: Low to High', 'मूल्य: कम से अधिक') },
-                    { id: 'price-high', label: t('Price: High to Low', 'मूल्य: अधिक से कम') },
-                    { id: 'alphabetical', label: t('Alphabetical', 'वर्णमाला (A-Z)') },
-                  ].map((opt) => {
-                    const isSelected = sortBy === opt.id;
-                    return (
+                {/* 5. Availability Filter */}
+                <div className="space-y-2">
+                  <span className="text-xs font-bold text-[#64150E] uppercase tracking-wider">
+                    {t('Availability', 'उपलब्धता')}
+                  </span>
+                  <div className="flex gap-2">
+                    {[
+                      { id: 'all', label: 'All' },
+                      { id: 'in-stock', label: 'In Stock' },
+                      { id: 'out-of-stock', label: 'Out of Stock' },
+                    ].map((av) => (
                       <button
-                        key={opt.id}
+                        key={av.id}
                         type="button"
-                        onClick={() => handleSortChange(opt.id as any)}
-                        className={`w-full min-h-[44px] px-2 py-1.5 text-left text-xs flex items-center justify-between cursor-pointer ${
-                          isSelected ? 'text-[#7A1F3D] font-bold bg-[#79243b]/10 rounded-lg' : 'text-[#573323] font-medium'
-                        }`}
+                        onClick={() => setAvailabilityFilter(av.id)}
+                        className={`text-xs px-3 py-1.5 rounded-full flex-1 transition-colors cursor-pointer ${availabilityFilter === av.id
+                          ? 'bg-[#94170F] text-white font-bold'
+                          : 'bg-white text-[#573323] border border-[#E9BD83]/60'
+                          }`}
                       >
-                        <span>{opt.label}</span>
-                        {isSelected && <Check className="w-4 h-4 text-[#7A1F3D]" />}
+                        {av.label}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -2202,69 +2196,6 @@ export const ProductsSection: React.FC<ProductsSectionProps> = ({
       )}
 
       </div>
-      {/* Mobile Category Bottom Sheet (< 768px) */}
-      {mounted && mobileCategorySheetOpen && createPortal(
-        <div className="md:hidden fixed inset-0 z-[1000] flex items-end justify-center">
-          <div
-            className="fixed inset-0 bg-[rgba(40,15,5,0.45)] transition-opacity duration-200 motion-reduce:transition-none"
-            onClick={() => setMobileCategorySheetOpen(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('Select Category', 'श्रेणी चुनें')}
-            className="relative z-10 w-full bg-[#FFFDF9] rounded-t-[20px] shadow-2xl max-h-[75dvh] overflow-y-auto overscroll-contain p-4"
-            style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}
-          >
-            <div className="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-3" aria-hidden="true" />
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-serif font-semibold text-base text-[#552E24]">
-                {t('Select Category', 'श्रेणी चुनें')}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setMobileCategorySheetOpen(false)}
-                className="w-11 h-11 rounded-full bg-[#FFF3E8] text-[#6B4A55] flex items-center justify-center cursor-pointer"
-                aria-label={t('Close', 'बंद करें')}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="divide-y divide-stone-100">
-              {PRODUCT_CATEGORIES_HIERARCHY.map((cat) => {
-                const isSelected = activeCategory === cat.id;
-                const catLabel = language === 'hi' ? cat.labelHi : cat.labelEn;
-                const count =
-                  cat.id === 'all'
-                    ? products.length
-                    : products.filter((p) => (p.category || '').toLowerCase() === cat.id).length;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveCategory(cat.id);
-                      setActiveSubcategory('all');
-                      setMobileCategorySheetOpen(false);
-                      document.getElementById('products-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }}
-                    className={`w-full min-h-[52px] px-3 py-2 text-left flex items-center justify-between transition-colors cursor-pointer ${
-                      isSelected ? 'bg-[#79243b]/10 text-[#7A1F3D] font-bold rounded-xl' : 'text-[#342923] font-medium'
-                    }`}
-                  >
-                    <span className="text-[15px]">{catLabel}</span>
-                    <span className="flex items-center gap-2 text-xs font-semibold">
-                      <span className="text-stone-500">({count})</span>
-                      {isSelected && <Check className="w-4 h-4 text-[#7A1F3D]" />}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
     </section>
   );
 };

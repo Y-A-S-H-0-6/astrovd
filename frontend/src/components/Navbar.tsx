@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -18,14 +17,12 @@ import {
   BookOpen,
   Image as ImageIcon,
   Phone,
-  ShoppingBag,
   LogOut,
   User as UserIcon,
   ShieldCheck,
   Globe,
   Heart,
   Calendar,
-  CalendarCheck,
   Video,
 } from 'lucide-react';
 import { AuthModal } from './AuthModal';
@@ -86,14 +83,6 @@ export const Navbar: React.FC = () => {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  const [debouncedMobileQuery, setDebouncedMobileQuery] = useState('');
-  const [mobileBellOpen, setMobileBellOpen] = useState(false);
-  const [isKeyboardOpen, setIsKeyboardOpen] = useState(false);
-  const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
-  const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
-  const mobileDrawerRef = useRef<HTMLDivElement>(null);
-  const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -134,102 +123,6 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  // Close mobile menu/overlays on route change
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setMobileSearchOpen(false);
-    setMobileBellOpen(false);
-  }, [pathname]);
-
-  // 150ms debounce for mobile services search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedMobileQuery(mobileSearchQuery);
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [mobileSearchQuery]);
-
-  // Hide bottom tab bar when on-screen keyboard is open
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const initialHeight = window.visualViewport?.height || window.innerHeight;
-    const handleFocusIn = (e: FocusEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-        setIsKeyboardOpen(true);
-      }
-    };
-    const handleFocusOut = () => {
-      setIsKeyboardOpen(false);
-    };
-    const handleViewportResize = () => {
-      const currentHeight = window.visualViewport?.height || window.innerHeight;
-      if (initialHeight - currentHeight > 150) {
-        setIsKeyboardOpen(true);
-      } else {
-        setIsKeyboardOpen(false);
-      }
-    };
-    document.addEventListener('focusin', handleFocusIn);
-    document.addEventListener('focusout', handleFocusOut);
-    window.visualViewport?.addEventListener('resize', handleViewportResize);
-    return () => {
-      document.removeEventListener('focusin', handleFocusIn);
-      document.removeEventListener('focusout', handleFocusOut);
-      window.visualViewport?.removeEventListener('resize', handleViewportResize);
-    };
-  }, []);
-
-  // Body scroll lock, Escape key, and focus trap for mobile menu drawer
-  useEffect(() => {
-    if (!mobileMenuOpen) return;
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const drawerEl = mobileDrawerRef.current;
-    const focusTimer = setTimeout(() => {
-      if (drawerEl) {
-        const firstFocusable = drawerEl.querySelector<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        firstFocusable?.focus();
-      }
-    }, 20);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMobileMenuOpen(false);
-        mobileMenuButtonRef.current?.focus();
-        return;
-      }
-      if (e.key === 'Tab' && drawerEl) {
-        const focusables = Array.from(
-          drawerEl.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      clearTimeout(focusTimer);
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [mobileMenuOpen]);
 
   const profileDropdownRef = useRef<HTMLDivElement>(null);
   const aboutDropdownRef = useRef<HTMLDivElement>(null);
@@ -1229,17 +1122,17 @@ export const Navbar: React.FC = () => {
   return (
     <>
       <header
-        className={`fixed ${mounted && isProfileIncomplete ? 'top-11 lg:top-12' : 'top-2 lg:top-5'} left-0 right-0 z-50 flex justify-center px-3 lg:px-8 pointer-events-none transition-transform duration-300 ease-out ${
+        className={`fixed ${mounted && isProfileIncomplete ? 'top-11 sm:top-12' : 'top-3 sm:top-5'} left-0 right-0 z-50 flex justify-center px-3 sm:px-6 md:px-8 pointer-events-none transition-transform duration-300 ease-out ${
           navVisible ? 'translate-y-0' : '-translate-y-[135%]'
         }`}
       >
-        <div className="relative w-full max-w-[calc(100vw-24px)] lg:max-w-6xl pointer-events-auto">
+        <div className="relative w-full max-w-6xl pointer-events-auto">
           {/* Solid White Nav Bar Capsule (overflow: visible so dropdowns never clip) */}
           <nav
-            className={`relative w-full rounded-full bg-white border border-[#EAE0D0] shadow-[0_8px_30px_rgb(0,0,0,0.08)] h-[56px] lg:h-auto px-3 py-0 ${
+            className={`relative w-full rounded-full bg-white border border-[#EAE0D0] shadow-[0_8px_30px_rgb(0,0,0,0.08)] ${
               scrolled
-                ? 'lg:py-2 lg:px-6 shadow-md'
-                : 'lg:py-3 lg:px-8 shadow-lg'
+                ? 'py-1.5 sm:py-2 px-4 sm:px-6 shadow-md'
+                : 'py-2.5 sm:py-3 px-5 sm:px-8 shadow-lg'
             } flex items-center justify-between transition-all duration-300 z-10`}
           >
             {/* Left: Maroon AstroVD Logo with hover wiggle */}
@@ -1252,7 +1145,7 @@ export const Navbar: React.FC = () => {
                     width={150}
                     height={38}
                     priority
-                    className="h-[30px] max-[339px]:h-[26px] lg:h-9 w-auto object-contain transition-transform"
+                    className="h-8 sm:h-9 w-auto object-contain transition-transform"
                   />
                 </div>
               </Link>
@@ -1409,68 +1302,10 @@ export const Navbar: React.FC = () => {
               </div>
             )}
 
-            {/* Right: Mobile (Search, Globe EN/हिन्दी, Bell) | Desktop/Tablet (md+: full icon set) */}
-            <div className="relative z-10 flex items-center gap-1.5 md:gap-2.5 lg:gap-3 shrink-0">
-              {/* Mobile Search Icon Button */}
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileSearchOpen(true);
-                  setTimeout(() => mobileSearchInputRef.current?.focus(), 50);
-                }}
-                className="relative md:hidden w-10 h-10 rounded-full bg-[#FFF3E8] text-[#6B4A55] flex items-center justify-center cursor-pointer before:content-[''] before:absolute before:-inset-0.5"
-                aria-label={t('Search', 'खोजें')}
-              >
-                <Search className="w-4 h-4 stroke-[2]" />
-              </button>
-
-              {/* Mobile Compact Language Switch (text-only: EN or हिन्दी) */}
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                className="md:hidden h-8 px-3 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/50 flex items-center justify-center text-[13px] font-semibold text-[#2A1810] whitespace-nowrap cursor-pointer shrink-0"
-                aria-label={
-                  language === 'en'
-                    ? t('Switch language to Hindi', 'भाषा को हिन्दी में बदलें')
-                    : t('Switch language to English', 'भाषा को अंग्रेज़ी में बदलें')
-                }
-              >
-                <span>{language === 'en' ? 'EN' : 'हिन्दी'}</span>
-              </button>
-
-              {/* Mobile Notification Bell (between Language and Hamburger) */}
-              <button
-                type="button"
-                onClick={() => setMobileBellOpen(true)}
-                className="relative md:hidden w-9 h-9 rounded-full bg-[#FFF3E8] text-[#6B4A55] flex items-center justify-center cursor-pointer before:content-[''] before:absolute before:-inset-1"
-                aria-label={t('Notifications', 'सूचनाएं')}
-              >
-                <Bell className="w-4 h-4 stroke-[2]" />
-                {mounted && notificationsList.some((n) => !n.read) && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#94170F] border border-white" />
-                )}
-              </button>
-
-              {/* Mobile Menu Hamburger */}
-              <button
-                ref={mobileMenuButtonRef}
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-nav-drawer"
-                className={`relative md:hidden w-9 h-9 rounded-full flex items-center justify-center cursor-pointer before:content-[''] before:absolute before:-inset-1 ${
-                  mobileMenuOpen ? 'bg-[#FFE3D1] text-[#7A1F3D]' : 'bg-[#FFF3E8] text-[#6B4A55]'
-                }`}
-                aria-label={mobileMenuOpen ? t('Close menu', 'मेनू बंद करें') : t('Open menu', 'मेनू खोलें')}
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-                {mounted && (liveCartCount > 0 || liveWishlistCount > 0) && (
-                  <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#7A1F3D] border border-white" />
-                )}
-              </button>
-
-              {/* Search Icon in Soft Peach Circle (Desktop/Tablet only) */}
-              <div className="relative shrink-0 hidden md:flex items-center" ref={searchRef}>
+            {/* Right: Search, Language Pill, Cart Badge & Sign Up Pill */}
+            <div className="relative z-10 flex items-center gap-2 sm:gap-2.5 md:gap-3 shrink-0">
+              {/* Search Icon in Soft Peach Circle */}
+              <div className="relative shrink-0 flex items-center" ref={searchRef}>
                 <button
                   type="button"
                   onClick={() => {
@@ -1649,14 +1484,14 @@ export const Navbar: React.FC = () => {
                 )}
               </div>
 
-              {/* Two-Segment Language Toggle (Desktop/Tablet md+ only) */}
-              <div className="hidden md:flex items-center p-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/50 shadow-2xs shrink-0 select-none">
+              {/* Two-Segment Language Toggle (Active = Saffron Gradient, Other = Soft Peach) */}
+              <div className="flex items-center p-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/50 shadow-2xs shrink-0 select-none">
                 <button
                   type="button"
                   onClick={() => {
                     if (language !== 'en') toggleLanguage();
                   }}
-                  className={`flex-1 lg:flex-none px-1.5 py-0.5 lg:px-2.5 lg:py-1 rounded-full text-[11px] lg:text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
                     language === 'en'
                       ? 'bg-gradient-to-r from-[#FF7A18] to-[#F59E0B] text-white shadow-xs'
                       : 'text-[#6B4A55] hover:text-[#D6246E]'
@@ -1670,7 +1505,7 @@ export const Navbar: React.FC = () => {
                   onClick={() => {
                     if (language !== 'hi') toggleLanguage();
                   }}
-                  className={`flex-1 lg:flex-none px-1.5 py-0.5 lg:px-2.5 lg:py-1 rounded-full text-[11px] lg:text-xs font-semibold transition-all duration-200 cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-all duration-200 cursor-pointer ${
                     language === 'hi'
                       ? 'bg-gradient-to-r from-[#FF7A18] to-[#F59E0B] text-white shadow-xs'
                       : 'text-[#6B4A55] hover:text-[#D6246E]'
@@ -1681,9 +1516,9 @@ export const Navbar: React.FC = () => {
                 </button>
               </div>
 
-              {/* Notification Bell in Top Right Corner (Desktop only when signed in) */}
+              {/* Notification Bell in Top Right Corner (only visible when signed in) */}
               {mounted && user && (
-              <div className="relative shrink-0 hidden lg:block" ref={notificationRef}>
+              <div className="relative shrink-0" ref={notificationRef}>
                 <button
                   type="button"
                   onClick={() => {
@@ -1800,12 +1635,12 @@ export const Navbar: React.FC = () => {
               </div>
               )}
 
-              {/* Wishlist in Soft Peach Circle (Desktop/Tablet md+ only) */}
+              {/* Wishlist in Soft Peach Circle with Crimson Pop Badge */}
               <Link
                 href="/wishlist"
                 prefetch={true}
                 id="nav-wishlist-btn"
-                className={`hidden md:flex shrink-0 w-10 h-10 rounded-full items-center justify-center transition-all duration-200 relative cursor-pointer shadow-2xs ${
+                className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-200 relative cursor-pointer shadow-2xs ${
                   pathname === '/wishlist' || (mounted && liveWishlistCount > 0)
                     ? 'bg-[#FFE3D1] text-[#94170F]'
                     : 'bg-[#FFF3E8] hover:bg-[#FFE3D1] text-[#6B4A55] hover:text-[#94170F]'
@@ -1831,13 +1666,13 @@ export const Navbar: React.FC = () => {
                 )}
               </Link>
 
-              {/* Shopping Cart in Soft Peach Circle (Desktop/Tablet md+ only) */}
+              {/* Shopping Cart in Soft Peach Circle with Lotus (#D6246E) Pop Badge */}
               <Link
                 href="/cart"
                 prefetch={true}
                 id="nav-cart-btn"
                 data-nav-cart="true"
-                className="hidden md:flex shrink-0 w-10 h-10 rounded-full bg-[#FFF3E8] hover:bg-[#FFE3D1] text-[#6B4A55] hover:text-[#D6246E] items-center justify-center transition-all duration-200 relative cursor-pointer shadow-2xs"
+                className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#FFF3E8] hover:bg-[#FFE3D1] text-[#6B4A55] hover:text-[#D6246E] flex items-center justify-center transition-all duration-200 relative cursor-pointer shadow-2xs"
                 aria-label="Shopping Cart"
                 title={t('Cart', 'कार्ट')}
               >
@@ -1853,9 +1688,9 @@ export const Navbar: React.FC = () => {
                 )}
               </Link>
 
-              {/* User Avatar Menu OR Dedicated "Sign Up" Pill Button (Desktop only; in menu on mobile) */}
+              {/* User Avatar Menu OR Dedicated "Sign Up" Pill Button */}
               {mounted && user ? (
-                <div className="relative shrink-0 hidden lg:block" ref={profileDropdownRef}>
+                <div className="relative shrink-0" ref={profileDropdownRef}>
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
@@ -2063,7 +1898,7 @@ export const Navbar: React.FC = () => {
                   )}
                 </div>
               ) : (
-                <div className="hidden lg:flex items-center shrink-0">
+                <div className="flex items-center shrink-0">
                   <button
                     onClick={() => {
                       setAuthMode('register');
@@ -2077,648 +1912,19 @@ export const Navbar: React.FC = () => {
                 </div>
               )}
 
-              {/* Mobile Menu Hamburger (hidden on <md since Menu is in Bottom Tab Bar; shown on md:..lg: tablet) */}
+              {/* Mobile Menu Hamburger */}
               <button
-                ref={mobileMenuButtonRef}
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="relative shrink-0 hidden md:flex lg:hidden w-9 h-9 rounded-full bg-[#FFF3E8] text-[#6B4A55] hover:text-[#D6246E] items-center justify-center focus:outline-none cursor-pointer before:content-[''] before:absolute before:-inset-1"
-                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-                aria-expanded={mobileMenuOpen}
-                aria-controls="mobile-nav-drawer"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="shrink-0 lg:hidden p-1.5 rounded-full text-[#6B4A55] hover:text-[#D6246E] focus:outline-none cursor-pointer"
+                aria-label="Toggle menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </nav>
 
-          {/* Mobile Bottom Tab Bar (< 768px only) */}
-          {mounted && !isKeyboardOpen && !['/cart', '/booking', '/checkout'].some((p) => pathname?.startsWith(p)) && createPortal(
-            <nav
-              aria-label={t('Mobile navigation', 'मोबाइल नेविगेशन')}
-              className="md:hidden fixed bottom-0 left-0 right-0 z-[950] bg-white border-t border-black/[0.06] shadow-[0_-4px_16px_rgba(60,20,10,0.08)] grid grid-cols-5 items-center"
-              style={{
-                height: 'calc(64px + env(safe-area-inset-bottom))',
-                paddingBottom: 'env(safe-area-inset-bottom)',
-              }}
-            >
-              {/* 1. Home */}
-              {(() => {
-                const isHomeActive = pathname === '/';
-                return (
-                  <Link
-                    href="/"
-                    prefetch={true}
-                    aria-current={isHomeActive ? 'page' : undefined}
-                    className={`relative flex flex-col items-center justify-center min-h-[48px] gap-0.5 ${
-                      isHomeActive ? 'text-[#7A1F3D] font-bold' : 'text-[#6B5B53] font-medium'
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0 w-5 h-[3px] rounded-full bg-[#7A1F3D] transition-all duration-150 motion-reduce:transition-none ${
-                        isHomeActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-                      }`}
-                    />
-                    <Compass className={`w-6 h-6 ${isHomeActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
-                    <span className="text-[11px] leading-none">{t('Home', 'होम')}</span>
-                  </Link>
-                );
-              })()}
-
-              {/* 2. Services (no count badge) */}
-              {(() => {
-                const isServicesActive = Boolean(pathname?.startsWith('/services'));
-                return (
-                  <Link
-                    href="/services"
-                    prefetch={true}
-                    aria-current={isServicesActive ? 'page' : undefined}
-                    className={`relative flex flex-col items-center justify-center min-h-[48px] gap-0.5 ${
-                      isServicesActive ? 'text-[#7A1F3D] font-bold' : 'text-[#6B5B53] font-medium'
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0 w-5 h-[3px] rounded-full bg-[#7A1F3D] transition-all duration-150 motion-reduce:transition-none ${
-                        isServicesActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-                      }`}
-                    />
-                    <Sparkles className={`w-6 h-6 ${isServicesActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
-                    <span className="text-[11px] leading-none">{t('Services', 'सेवाएं')}</span>
-                  </Link>
-                );
-              })()}
-
-              {/* 3. Consult (Raised Center Button with CalendarCheck) */}
-              {(() => {
-                const isConsultActive = ['/appointment', '/consultation', '/booking'].some((p) => pathname?.startsWith(p));
-                return (
-                  <Link
-                    href="/appointment"
-                    prefetch={true}
-                    aria-current={isConsultActive ? 'page' : undefined}
-                    aria-label={t('Book a consultation', 'परामर्श बुक करें')}
-                    onClick={() => {
-                      if (typeof window !== 'undefined') {
-                        window.dispatchEvent(new CustomEvent('astro_reset_booking'));
-                      }
-                    }}
-                    className={`flex flex-col items-center justify-center min-h-[48px] text-[#7A1F3D] ${
-                      isConsultActive ? 'font-bold' : 'font-semibold'
-                    }`}
-                  >
-                    <div
-                      className={`shine shine-sm -mt-[18px] w-14 h-14 rounded-full bg-gradient-to-b from-[#79243b] to-[#5B0D15] border-[3px] border-[#E0A83C] flex items-center justify-center text-[#FFF8EE] transition-shadow ${
-                        isConsultActive
-                          ? 'shadow-[0_0_0_4px_rgba(224,168,60,0.28),0_6px_16px_rgba(121,36,59,0.35)]'
-                          : 'shadow-[0_6px_16px_rgba(121,36,59,0.35)]'
-                      }`}
-                    >
-                      <CalendarCheck className="w-[26px] h-[26px] stroke-[2]" />
-                    </div>
-                    <span className="text-[11px] leading-none mt-1">{t('Consult', 'परामर्श')}</span>
-                  </Link>
-                );
-              })()}
-
-              {/* 4. Products */}
-              {(() => {
-                const isProductsActive = ['/products', '/shop', '/cart', '/wishlist'].some((p) => pathname?.startsWith(p));
-                return (
-                  <Link
-                    href="/products"
-                    prefetch={true}
-                    aria-current={isProductsActive ? 'page' : undefined}
-                    className={`relative flex flex-col items-center justify-center min-h-[48px] gap-0.5 ${
-                      isProductsActive ? 'text-[#7A1F3D] font-bold' : 'text-[#6B5B53] font-medium'
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0 w-5 h-[3px] rounded-full bg-[#7A1F3D] transition-all duration-150 motion-reduce:transition-none ${
-                        isProductsActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-                      }`}
-                    />
-                    <ShoppingBag className={`w-6 h-6 ${isProductsActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
-                    <span className="text-[11px] leading-none">{t('Products', 'उत्पाद')}</span>
-                  </Link>
-                );
-              })()}
-
-              {/* 5. Profile / Login */}
-              {(() => {
-                const isProfileActive = ['/profile', '/dashboard', '/admin', '/login', '/signup'].some((p) => pathname?.startsWith(p));
-                if (mounted && user) {
-                  return (
-                    <Link
-                      href={user.role === 'ADMIN' || user.role === 'SUPERADMIN' ? '/admin' : '/dashboard'}
-                      prefetch={true}
-                      aria-current={isProfileActive ? 'page' : undefined}
-                      className={`relative flex flex-col items-center justify-center min-h-[48px] gap-0.5 ${
-                        isProfileActive ? 'text-[#7A1F3D] font-bold' : 'text-[#6B5B53] font-medium'
-                      }`}
-                    >
-                      <span
-                        className={`absolute top-0 w-5 h-[3px] rounded-full bg-[#7A1F3D] transition-all duration-150 motion-reduce:transition-none ${
-                          isProfileActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-                        }`}
-                      />
-                      <div
-                        className={`w-6 h-6 rounded-full bg-[#79243b] text-[#FFF8EE] text-[11px] font-bold flex items-center justify-center ${
-                          isProfileActive ? 'ring-2 ring-[#7A1F3D] ring-offset-1' : ''
-                        }`}
-                      >
-                        {(user.name || user.email || 'U').charAt(0).toUpperCase()}
-                      </div>
-                      <span className="text-[11px] leading-none">{t('Profile', 'प्रोफ़ाइल')}</span>
-                    </Link>
-                  );
-                }
-                return (
-                  <button
-                    type="button"
-                    aria-current={isProfileActive ? 'page' : undefined}
-                    onClick={() => {
-                      setAuthMode('login');
-                      setAuthModalOpen(true);
-                    }}
-                    className={`relative flex flex-col items-center justify-center min-h-[48px] gap-0.5 cursor-pointer ${
-                      isProfileActive ? 'text-[#7A1F3D] font-bold' : 'text-[#6B5B53] font-medium'
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-0 w-5 h-[3px] rounded-full bg-[#7A1F3D] transition-all duration-150 motion-reduce:transition-none ${
-                        isProfileActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
-                      }`}
-                    />
-                    <UserIcon className={`w-6 h-6 ${isProfileActive ? 'stroke-[2.2]' : 'stroke-[1.9]'}`} fill="none" />
-                    <span className="text-[11px] leading-none">{t('Login', 'लॉगिन')}</span>
-                  </button>
-                );
-              })()}
-            </nav>,
-            document.body
-          )}
-
-          {/* Mobile Search Slide-Down Overlay (< 768px) */}
-          {mounted && mobileSearchOpen && createPortal(
-            (() => {
-              const isServicesRoute = pathname?.startsWith('/services');
-              const normalizedQ = debouncedMobileQuery.trim().replace(/\s+/g, ' ').toLowerCase();
-              const matchingServices = isServicesRoute && normalizedQ
-                ? SERVICES_CATALOGUE.filter((s) => {
-                    const haystack = [
-                      s.title,
-                      s.categoryTag,
-                      s.desc,
-                      s.id,
-                    ]
-                      .filter(Boolean)
-                      .join(' ')
-                      .toLowerCase();
-                    return haystack.includes(normalizedQ);
-                  }).slice(0, 8)
-                : [];
-
-              const applyServicesSearch = (q: string) => {
-                const cleaned = q.trim().replace(/\s+/g, ' ');
-                if (typeof window !== 'undefined') {
-                  window.dispatchEvent(new CustomEvent('astro-services-search', { detail: cleaned }));
-                }
-                router.replace(cleaned ? `/services?q=${encodeURIComponent(cleaned)}` : '/services');
-                setMobileSearchOpen(false);
-              };
-
-              return (
-                <div className="md:hidden fixed inset-0 z-[1000]">
-                  <div
-                    className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
-                    onClick={() => setMobileSearchOpen(false)}
-                  />
-                  <div
-                    className="relative z-10 w-full bg-white shadow-xl border-b border-[#EAE0D0] p-4 max-h-[85dvh] overflow-y-auto"
-                    style={{ paddingTop: 'calc(16px + env(safe-area-inset-top))' }}
-                  >
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        if (isServicesRoute) {
-                          applyServicesSearch(mobileSearchQuery);
-                          return;
-                        }
-                        if (mobileSearchQuery.trim()) {
-                          if (typeof window !== 'undefined') {
-                            window.dispatchEvent(
-                              new CustomEvent('astro-search-change', { detail: mobileSearchQuery.trim() })
-                            );
-                          }
-                          router.push(`/products?search=${encodeURIComponent(mobileSearchQuery.trim())}`);
-                          setMobileSearchOpen(false);
-                          setMobileSearchQuery('');
-                        }
-                      }}
-                      className="flex items-center gap-2"
-                    >
-                      <div className="flex-1 flex items-center bg-[#FFFDF9] rounded-full border border-amber-300/90 px-3.5 h-12 shadow-xs">
-                        <Search className="w-4 h-4 text-[#4A262B] mr-2 shrink-0" />
-                        <input
-                          ref={mobileSearchInputRef}
-                          type="text"
-                          placeholder={
-                            isServicesRoute
-                              ? t('Search services (e.g. Kundli)', 'सेवाएं खोजें (उदा. कुंडली)')
-                              : t('Search crystals, bracelets, pooja...', 'क्रिस्टल, ब्रेसलेट, पूजा खोजें...')
-                          }
-                          value={mobileSearchQuery}
-                          onChange={(e) => setMobileSearchQuery(e.target.value)}
-                          className="bg-transparent text-[16px] text-[#3B1E22] placeholder-stone-400 focus:outline-none w-full"
-                        />
-                        {mobileSearchQuery && (
-                          <button
-                            type="button"
-                            onClick={() => setMobileSearchQuery('')}
-                            className="text-stone-400 hover:text-stone-700 ml-1 cursor-pointer"
-                            aria-label="Clear search"
-                          >
-                            <X className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setMobileSearchOpen(false)}
-                        className="h-11 px-3 text-sm font-semibold text-[#7A1F3D] cursor-pointer shrink-0"
-                      >
-                        {t('Cancel', 'रद्द करें')}
-                      </button>
-                    </form>
-
-                    {/* Route-aware live Services results */}
-                    {isServicesRoute && normalizedQ && (
-                      <div className="mt-3 divide-y divide-stone-100">
-                        {matchingServices.length === 0 ? (
-                          <p className="py-4 text-center text-xs text-stone-500">
-                            {t(`No services found for "${debouncedMobileQuery.trim()}"`, `"${debouncedMobileQuery.trim()}" के लिए कोई सेवा नहीं मिली`)}
-                          </p>
-                        ) : (
-                          <>
-                            {matchingServices.map((srv) => (
-                              <Link
-                                key={srv.id}
-                                href={`/services/${srv.id}`}
-                                onClick={() => setMobileSearchOpen(false)}
-                                className="flex items-center gap-3 py-2.5 px-1 hover:bg-[#FFF8EE] rounded-xl transition-colors"
-                              >
-                                <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-stone-100 shrink-0">
-                                  <Image
-                                    src={srv.image || '/services/consultation.jpg'}
-                                    alt={srv.title}
-                                    fill
-                                    unoptimized
-                                    className="object-cover"
-                                  />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-sm font-semibold text-[#2A1810] truncate">{srv.title}</p>
-                                  <p className="text-xs text-stone-500 truncate">{srv.categoryTag}</p>
-                                </div>
-                                <span className="text-xs font-bold text-[#7A1F3D] shrink-0">
-                                  {srv.price}
-                                </span>
-                              </Link>
-                            ))}
-                            <button
-                              type="button"
-                              onClick={() => applyServicesSearch(mobileSearchQuery)}
-                              className="w-full py-3 text-center text-xs font-bold text-[#7A1F3D] cursor-pointer"
-                            >
-                              {t('Show all results →', 'सभी परिणाम देखें →')}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })(),
-            document.body
-          )}
-
-          {/* Mobile Notifications Bottom Sheet (< 768px) */}
-          {mounted && mobileBellOpen && createPortal(
-            <div className="md:hidden fixed inset-0 z-[1000] flex items-end justify-center">
-              <div
-                className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
-                onClick={() => setMobileBellOpen(false)}
-              />
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label={t('Notifications', 'सूचनाएं')}
-                className="relative z-10 w-full bg-[#FFFDF9] rounded-t-[24px] shadow-2xl border-t border-[#EAE0D0] max-h-[80dvh] overflow-y-auto overscroll-contain p-4"
-                style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))' }}
-              >
-                <div className="w-10 h-1 rounded-full bg-stone-300 mx-auto mb-3" />
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="font-serif font-bold text-lg text-[#2A1810]">
-                    {t('Notifications', 'सूचनाएं')}
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => setMobileBellOpen(false)}
-                    className="w-11 h-11 rounded-full bg-[#FFF3E8] text-[#6B4A55] flex items-center justify-center cursor-pointer"
-                    aria-label={t('Close', 'बंद करें')}
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-                {notificationsList.length === 0 ? (
-                  <p className="text-sm text-stone-500 py-8 text-center">
-                    {t('No notifications yet.', 'अभी कोई सूचना नहीं है।')}
-                  </p>
-                ) : (
-                  <div className="divide-y divide-stone-100">
-                    {notificationsList.map((n) => (
-                      <div key={n.id} className="py-3 space-y-1">
-                        <p className="text-sm font-semibold text-[#2A1810]">{n.title}</p>
-                        <p className="text-xs text-stone-600">{n.description}</p>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>,
-            document.body
-          )}
-
-          {/* Mobile Menu Bottom Sheet (88dvh, rendered via portal to document.body) */}
-          {mounted && createPortal(
-            <div
-              className={`lg:hidden fixed inset-0 z-[1000] flex items-stretch justify-end transition-opacity duration-200 ease-out motion-reduce:transition-none ${
-                mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-              }`}
-              aria-hidden={!mobileMenuOpen}
-            >
-              {/* Dark Translucent Backdrop */}
-              <div
-                className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  mobileMenuButtonRef.current?.focus();
-                }}
-              />
-
-              {/* Right Slide-Over Drawer */}
-              <div
-                ref={mobileDrawerRef}
-                id="mobile-nav-drawer"
-                role="dialog"
-                aria-modal="true"
-                aria-label={t('Menu', 'मेनू')}
-                className={`relative z-10 w-[84vw] max-w-[340px] h-full bg-[#FFFDF9] rounded-l-[24px] shadow-2xl border-l border-[#EAE0D0] flex flex-col overflow-y-auto overscroll-contain transition-transform duration-200 ease-out motion-reduce:transition-none ${
-                  mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-                }`}
-                style={{ paddingBottom: 'calc(16px + env(safe-area-inset-bottom))', paddingTop: 'env(safe-area-inset-top)' }}
-              >
-                {/* 1. Header Row: Title "Menu" + Close X */}
-                <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#EAE0D0]/80 shrink-0">
-                  <span className="font-serif font-bold text-lg text-[#2A1810]">
-                    {t('Menu', 'मेनू')}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      mobileMenuButtonRef.current?.focus();
-                    }}
-                    className="w-11 h-11 rounded-full bg-[#FFF3E8] text-[#6B4A55] hover:text-[#D6246E] flex items-center justify-center cursor-pointer"
-                    aria-label={t('Close menu', 'मेनू बंद करें')}
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <div className="p-4 space-y-4 flex-1">
-                  {/* 2. Search Field */}
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (mobileSearchQuery.trim()) {
-                        if (typeof window !== 'undefined') {
-                          window.dispatchEvent(
-                            new CustomEvent('astro-search-change', { detail: mobileSearchQuery.trim() })
-                          );
-                        }
-                        router.push(`/products?search=${encodeURIComponent(mobileSearchQuery.trim())}`);
-                        setMobileMenuOpen(false);
-                        setMobileSearchQuery('');
-                      }
-                    }}
-                    className="flex items-center bg-white rounded-full border border-amber-300/90 px-3.5 py-2.5 shadow-sm"
-                  >
-                    <Search className="w-4 h-4 text-[#4A262B] mr-2 shrink-0" />
-                    <input
-                      type="text"
-                      placeholder={t('Search crystals, bracelets, pooja...', 'क्रिस्टल, ब्रेसलेट, पूजा खोजें...')}
-                      value={mobileSearchQuery}
-                      onChange={(e) => setMobileSearchQuery(e.target.value)}
-                      className="bg-transparent text-sm text-[#3B1E22] placeholder-stone-400 focus:outline-none w-full"
-                    />
-                    {mobileSearchQuery && (
-                      <button
-                        type="button"
-                        onClick={() => setMobileSearchQuery('')}
-                        className="text-stone-400 hover:text-stone-700 ml-1 cursor-pointer"
-                        aria-label="Clear search"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    )}
-                  </form>
-
-                  {/* 3. Primary Links (52px tall, 17px text) */}
-                  <nav className="flex flex-col space-y-1" aria-label="Mobile navigation">
-                    {topNavLinks.map((link) => {
-                      const isActive = pathname === link.href;
-                      return (
-                        <Link
-                          key={link.name}
-                          href={link.href}
-                          prefetch={true}
-                          onClick={() => {
-                            setMobileMenuOpen(false);
-                            if (link.href === '/appointment' && typeof window !== 'undefined') {
-                              window.dispatchEvent(new CustomEvent('astro_reset_booking'));
-                            }
-                          }}
-                          className={`min-h-[52px] px-4 rounded-xl text-[17px] font-semibold flex items-center transition-colors ${
-                            isActive
-                              ? 'bg-gradient-to-r from-[#FFF0DB] to-[#FFE3D1] text-[#D6246E]'
-                              : 'text-[#6B4A55] hover:bg-[#FFF3E8]'
-                          }`}
-                        >
-                          {link.name}
-                        </Link>
-                      );
-                    })}
-
-                    {/* About Us Sub-links (flat list on mobile, no dropdown or icons) */}
-                    {aboutDropdownItems.map((item) => {
-                      const isSubActive = pathname === item.href;
-                      return (
-                        <Link
-                          key={item.name}
-                          href={item.href}
-                          prefetch={true}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className={`min-h-[52px] px-4 rounded-xl text-[17px] font-semibold flex items-center transition-colors ${
-                            isSubActive
-                              ? 'bg-gradient-to-r from-[#FFF0DB] to-[#FFE3D1] text-[#D6246E]'
-                              : 'text-[#6B4A55] hover:bg-[#FFF3E8]'
-                          }`}
-                        >
-                          <span>{item.name}</span>
-                        </Link>
-                      );
-                    })}
-                  </nav>
-
-                  {/* 4. Quick Actions Row: Wishlist & Cart */}
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link
-                      href="/wishlist"
-                      prefetch={true}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                        pathname === '/wishlist'
-                          ? 'bg-gradient-to-r from-[#FFF0DB] to-[#FFE3D1] text-[#94170F]'
-                          : 'bg-[#FFF3E8]/70 text-[#6B4A55] hover:bg-[#FFF3E8]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <Heart className={`w-4 h-4 ${liveWishlistCount > 0 ? 'fill-[#94170F] text-[#94170F]' : 'text-[#94170F]'}`} />
-                        <span>{t('Wishlist', 'विशलिस्ट')}</span>
-                      </div>
-                      {liveWishlistCount > 0 && (
-                        <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[#94170F] text-white text-[10px] font-bold flex items-center justify-center">
-                          {liveWishlistCount}
-                        </span>
-                      )}
-                    </Link>
-                    <Link
-                      href="/cart"
-                      prefetch={true}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={`min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                        pathname === '/cart'
-                          ? 'bg-gradient-to-r from-[#FFF0DB] to-[#FFE3D1] text-[#D6246E]'
-                          : 'bg-[#FFF3E8]/70 text-[#6B4A55] hover:bg-[#FFF3E8]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <ShoppingCart className="w-4 h-4 text-[#D6246E]" />
-                        <span>{t('Cart', 'कार्ट')}</span>
-                      </div>
-                      {liveCartCount > 0 && (
-                        <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-[#D6246E] text-white text-[10px] font-bold flex items-center justify-center">
-                          {liveCartCount}
-                        </span>
-                      )}
-                    </Link>
-                  </div>
-
-                  {/* 5. Language Toggle EN / HI */}
-                  <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#FFF3E8]/60 border border-[#FDBA74]/40">
-                    <span className="text-xs font-semibold text-[#6B4A55]">{t('Language', 'भाषा')}</span>
-                    <div className="flex items-center p-0.5 rounded-full bg-[#FFF3E8] border border-[#FDBA74]/50 select-none">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (language !== 'en') toggleLanguage();
-                        }}
-                        className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                          language === 'en'
-                            ? 'bg-gradient-to-r from-[#FF7A18] to-[#F59E0B] text-white shadow-xs'
-                            : 'text-[#6B4A55]'
-                        }`}
-                      >
-                        EN
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (language !== 'hi') toggleLanguage();
-                        }}
-                        className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                          language === 'hi'
-                            ? 'bg-gradient-to-r from-[#FF7A18] to-[#F59E0B] text-white shadow-xs'
-                            : 'text-[#6B4A55]'
-                        }`}
-                      >
-                        HI
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* 6. Divider + Profile Row (if logged in) OR Full-Width Sign Up Button */}
-                  <div className="border-t border-amber-200/70 pt-3">
-                    {user ? (
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-3 px-3 py-2 rounded-xl bg-[#FFF3E8]/70 border border-amber-200/60">
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#79243b] to-[#5B0D15] text-[#F5C252] flex items-center justify-center font-bold text-sm shrink-0">
-                            {(user.name || user.email || 'U').charAt(0).toUpperCase()}
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-bold text-[#3B1E22] truncate">
-                              {user.name || user.email}
-                            </p>
-                            <p className="text-xs text-stone-500 truncate">{user.email}</p>
-                          </div>
-                        </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <Link
-                            href={user.role === 'ADMIN' || user.role === 'SUPERADMIN' ? '/admin' : '/dashboard'}
-                            prefetch={true}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="min-h-[44px] px-3 rounded-xl bg-white border border-amber-200 text-xs font-semibold text-[#5B0D15] flex items-center justify-center gap-1.5"
-                          >
-                            <UserIcon className="w-4 h-4" />
-                            <span>{t('Dashboard', 'डैशबोर्ड')}</span>
-                          </Link>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              performLogout();
-                            }}
-                            className="min-h-[44px] px-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 flex items-center justify-center gap-1.5 cursor-pointer"
-                          >
-                            <LogOut className="w-4 h-4" />
-                            <span>{t('Sign Out', 'साइन आउट')}</span>
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMobileMenuOpen(false);
-                          setAuthMode('register');
-                          setAuthModalOpen(true);
-                        }}
-                        className="shine shine-sm w-full min-h-[48px] px-5 py-3 rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] tracking-wide shadow-[0_0_12px_rgba(245,194,82,0.35)] cursor-pointer inline-flex items-center justify-center gap-2"
-                      >
-                        <UserIcon className="w-4 h-4 text-[#F5C252] shrink-0" />
-                        <span className="text-shiny-gold font-bold text-sm">{t('Sign Up', 'साइन अप')}</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>,
-            document.body
-          )}
-
-          {false && (
+          {/* Mobile Menu Dropdown */}
+          {mobileMenuOpen && (
             <div
               className="lg:hidden mt-2 rounded-3xl bg-white border border-[#EAE0D0] shadow-xl p-4 animate-fadeIn space-y-3"
             >

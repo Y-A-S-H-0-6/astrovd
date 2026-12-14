@@ -6,7 +6,6 @@ import './founder-section.css';
 import { GoldDefs } from './Backdrop';
 import { ArchFrame } from './ArchFrame';
 import { OmDivider } from './OmDivider';
-import { ReadMoreBio } from './ReadMoreBio';
 import { InfoCard, InfoCardData } from './InfoCard';
 import { StatsRow, StatData } from './StatsRow';
 import { OrnamentDivider } from './OrnamentDivider';
@@ -156,12 +155,10 @@ export function FounderSection({
             </div>
 
             {/* 2. Name (h3): margin 0 0 16px */}
-            <h3 id="founder-section-heading" className="fs__name scroll-mt-[88px]">
-              {founderName}
-            </h3>
+            <h3 className="fs__name">{founderName}</h3>
 
-            {/* 3. Bio: max-width 62ch, font-size 18px, line-height 1.75 (mobile 4-line clamp + Read more) */}
-            <ReadMoreBio bio={founderBio} headingId="founder-section-heading" />
+            {/* 3. Bio: max-width 62ch, font-size 18px, line-height 1.75 */}
+            <p className="fs__bio text-stone-700">{founderBio}</p>
 
             {/* 4. Cards: 1fr 1fr; gap 24px; margin-top 28px */}
             <ul className="fs__cards">

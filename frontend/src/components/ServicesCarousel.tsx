@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Cormorant_Garamond } from 'next/font/google';
 import { ArrowLeft, ArrowRight, Flame, Gem, UserCheck, Heart, Briefcase } from 'lucide-react';
 
@@ -110,53 +109,25 @@ export const ServicesCarousel: React.FC = () => {
   const [currentIndex, setCurrentIndex] = useState(2);
   const [selectedService, setSelectedService] = useState<CatalogServiceItem | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [isInView, setIsInView] = useState(true);
-  const sectionRef = useRef<HTMLElement | null>(null);
 
   // Autoplay & Progress Bar state
   const AUTOPLAY_DURATION = 4500;
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [isTouching, setIsTouching] = useState(false);
 
   // Touch and drag states
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchDeltaX, setTouchDeltaX] = useState<number>(0);
-  const [didSwipe, setDidSwipe] = useState(false);
   const [mouseStartX, setMouseStartX] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => {
-      setIsMobile(typeof window !== 'undefined' && window.innerWidth < 768);
+      setIsMobile(typeof window !== 'undefined' && window.innerWidth < 640);
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
-
-    const motionQuery = typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    if (motionQuery) {
-      setPrefersReducedMotion(motionQuery.matches);
-      const onMotionChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-      motionQuery.addEventListener('change', onMotionChange);
-      return () => {
-        window.removeEventListener('resize', checkMobile);
-        motionQuery.removeEventListener('change', onMotionChange);
-      };
-    }
-
     return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0.15 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
   }, []);
 
   const handlePrev = () => {
@@ -171,7 +142,7 @@ export const ServicesCarousel: React.FC = () => {
 
   // Continuous smooth autoplay with active slide filling progress bar
   useEffect(() => {
-    if (isPaused || isTouching || isDragging || selectedService || !isInView || prefersReducedMotion) return;
+    if (isPaused || isDragging || selectedService) return;
 
     const stepMs = 40;
     const increment = (stepMs / AUTOPLAY_DURATION) * 100;
@@ -187,7 +158,7 @@ export const ServicesCarousel: React.FC = () => {
     }, stepMs);
 
     return () => clearInterval(interval);
-  }, [isPaused, isTouching, isDragging, selectedService, isInView, prefersReducedMotion, currentIndex]);
+  }, [isPaused, isDragging, selectedService, currentIndex]);
 
   const openServiceDetails = (catalogId: string) => {
     const fullService =
@@ -200,10 +171,10 @@ export const ServicesCarousel: React.FC = () => {
   };
 
   const handleCardClick = (index: number, catalogId: string) => {
-    if (isDragging || didSwipe) return;
+    if (isDragging) return;
     if (index === currentIndex) {
       openServiceDetails(catalogId);
-    } else if (!isMobile) {
+    } else {
       setProgress(0);
       setCurrentIndex(index);
     }
@@ -211,19 +182,13 @@ export const ServicesCarousel: React.FC = () => {
 
   // Touch swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
-    setIsTouching(true);
-    setDidSwipe(false);
     setTouchStartX(e.touches[0].clientX);
     setTouchDeltaX(0);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (touchStartX !== null) {
-      const delta = e.touches[0].clientX - touchStartX;
-      setTouchDeltaX(delta);
-      if (Math.abs(delta) > 10) {
-        setDidSwipe(true);
-      }
+      setTouchDeltaX(e.touches[0].clientX - touchStartX);
     }
   };
 
@@ -237,8 +202,6 @@ export const ServicesCarousel: React.FC = () => {
     }
     setTouchStartX(null);
     setTouchDeltaX(0);
-    setIsTouching(false);
-    setTimeout(() => setDidSwipe(false), 120);
   };
 
   // Mouse drag handlers
@@ -279,10 +242,7 @@ export const ServicesCarousel: React.FC = () => {
   };
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative w-full bg-gradient-to-b from-[#FFF8EE] via-[#FFF3D6] to-[#FFF8EE] pt-6 pb-[88px] px-4 md:pt-20 lg:pt-28 md:pb-14 md:px-6 lg:px-12 overflow-hidden selection:bg-amber-400"
-    >
+    <section className="relative w-full bg-gradient-to-b from-[#FFF8EE] via-[#FFF3D6] to-[#FFF8EE] pt-16 sm:pt-20 lg:pt-28 pb-10 sm:pb-14 px-4 sm:px-6 lg:px-12 overflow-hidden selection:bg-amber-400">
 
       {/* 1. Background Watermarks: Rotating Saffron & Pink Mandalas */}
       <div
@@ -297,51 +257,51 @@ export const ServicesCarousel: React.FC = () => {
       />
 
       {/* Main Content Container */}
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-8 lg:gap-12 items-center relative z-10">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
 
-        {/* Left Column: Heading, Subtitle, Divider & Explore Button (contents on mobile for CSS-only ordering) */}
-        <div className="contents lg:block lg:col-span-4 lg:space-y-5 lg:text-left z-10 antialiased">
-          <div className="order-1 lg:order-none text-center lg:text-left mb-5 md:mb-0">
-            <span className="font-serif text-3xl sm:text-4xl font-bold text-[#7A1F3D] leading-tight underline underline-offset-8 decoration-2 decoration-[#7A1F3D] lowercase first-letter:uppercase tracking-normal inline-block mx-auto md:mx-0 md:font-sans md:text-sm md:tracking-[0.24em] md:uppercase md:no-underline md:border-b-2 md:border-[#7A1F3D] md:pb-0.5">
+        {/* Left Column: Heading, Subtitle, Divider & Explore Button */}
+        <div className="lg:col-span-4 space-y-4 sm:space-y-5 text-left z-10 pl-2 sm:pl-0 antialiased">
+          <div className="space-y-2">
+            <span className="text-xs sm:text-sm font-bold tracking-[0.24em] text-[#7A1F3D] uppercase inline-block border-b-2 border-[#7A1F3D] pb-0.5 leading-tight">
               {t('SERVICES', 'वैदिक सेवाएं')}
             </span>
 
             {/* Main Headline with Burgundy Theme on 'Every Chapter' */}
-            <h2 className={`font-sans font-normal text-[clamp(11px,3.3vw,12px)] sm:text-sm text-[#57534E] leading-relaxed mt-2 whitespace-nowrap md:mt-2 md:whitespace-normal md:font-bold md:text-[#2A080C] md:text-4xl lg:text-[48px] md:leading-[1.08] md:tracking-tight md:${cormorantGaramond.className}`}>
+            <h2 className={`${cormorantGaramond.className} text-3xl sm:text-4xl lg:text-[48px] font-bold text-[#2A080C] leading-[1.08] tracking-tight`}>
               {language === 'hi' ? (
                 <>
                   जीवन के{' '}
-                  <span className="text-inherit md:text-[#79243b]">
+                  <span className="text-[#79243b]">
                     हर पड़ाव
                   </span>{' '}
-                  के लिए<br className="hidden md:inline" />{' '}
-                  दैवीय व सटीक<br className="hidden md:inline" />{' '}
+                  के लिए<br />
+                  दैवीय व सटीक<br />
                   मार्गदर्शन
                 </>
               ) : (
                 <>
-                  Guidance for<br className="hidden md:inline" />{' '}
-                  <span className="text-inherit md:text-[#79243b]">
+                  Guidance for<br />
+                  <span className="text-[#79243b]">
                     Every Chapter
                   </span>{' '}
-                  of<br className="hidden md:inline" />{' '}
+                  of<br />
                   Your Life
                 </>
               )}
             </h2>
           </div>
 
-          <p className="hidden md:block text-stone-700 font-medium text-sm leading-relaxed max-w-sm">
+          <p className="text-stone-700 font-medium text-xs sm:text-sm leading-relaxed max-w-[340px] sm:max-w-sm">
             {t(
               'From 1-on-1 spiritual consultations to finding the right career path — explore our wide range of personalised Vedic astrology services.',
               'प्रत्यक्ष आध्यात्मिक परामर्श से लेकर सही करियर मार्ग तक — हमारी व्यक्तिगत वैदिक ज्योतिष सेवाओं का अन्वेषण करें।'
             )}
           </p>
 
-          <div className="order-3 lg:order-none mt-5 lg:mt-0 pt-0 lg:pt-2 flex justify-center lg:justify-start">
+          <div className="pt-2">
             <Link
               href="/services"
-              className="shine shine-md w-full max-w-[320px] md:w-auto md:max-w-none h-12 md:h-auto justify-center inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#79243b] md:hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] md:hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] md:hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] md:hover:scale-105 transition-all duration-300 cursor-pointer"
+              className="shine shine-md inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] hover:scale-105 transition-all duration-300 cursor-pointer"
             >
               <span className="text-shiny-gold font-bold text-xs sm:text-sm tracking-wide">{t('Explore All Services', 'सभी सेवाएं देखें')}</span>
               <span className="text-sm font-serif text-[#F5C252]">→</span>
@@ -349,10 +309,9 @@ export const ServicesCarousel: React.FC = () => {
           </div>
         </div>
 
-        {/* Right Column: 3D Curved Interactive Service Carousel (order-2 on mobile) */}
+        {/* Right Column: 3D Curved Interactive Service Carousel */}
         <div
-          className="order-2 lg:order-none lg:col-span-8 relative flex flex-col items-center justify-center min-h-0 md:min-h-[460px] select-none"
-          style={{ touchAction: 'pan-y' }}
+          className="lg:col-span-8 relative flex flex-col items-center justify-center min-h-[460px] select-none"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onTouchStart={handleTouchStart}
@@ -363,11 +322,11 @@ export const ServicesCarousel: React.FC = () => {
           onMouseUp={handleMouseUp}
         >
 
-          {/* Navigation Arrows: Desktop/Tablet Side Pills */}
+          {/* Navigation Arrows: Horizontal Pill / Capsule Stadium Shape */}
           <button
             type="button"
             onClick={handlePrev}
-            className="hidden md:flex absolute -left-12 lg:-left-16 top-1/2 -translate-y-1/2 z-30 w-16 h-10 rounded-full bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] text-[#F5C252] hover:scale-105 items-center justify-center transition-all cursor-pointer active:scale-95"
+            className="absolute left-0 sm:-left-12 lg:-left-16 top-1/2 -translate-y-1/2 z-30 w-14 h-9 sm:w-16 sm:h-10 rounded-full bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] text-[#F5C252] hover:scale-105 flex items-center justify-center transition-all cursor-pointer active:scale-95"
             aria-label="Previous service"
           >
             <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
@@ -376,14 +335,14 @@ export const ServicesCarousel: React.FC = () => {
           <button
             type="button"
             onClick={handleNext}
-            className="hidden md:flex absolute -right-12 lg:-right-16 top-1/2 -translate-y-1/2 z-30 w-16 h-10 rounded-full bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] text-[#F5C252] hover:scale-105 items-center justify-center transition-all cursor-pointer active:scale-95"
+            className="absolute right-0 sm:-right-12 lg:-right-16 top-1/2 -translate-y-1/2 z-30 w-14 h-9 sm:w-16 sm:h-10 rounded-full bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] shadow-[0_0_12px_rgba(245,194,82,0.35)] hover:shadow-[0_0_18px_rgba(245,194,82,0.6)] text-[#F5C252] hover:scale-105 flex items-center justify-center transition-all cursor-pointer active:scale-95"
             aria-label="Next service"
           >
             <ArrowRight className="w-5 h-5 stroke-[2.2]" />
           </button>
 
           {/* Cards Track Container with Perspective */}
-          <div className="relative w-full h-[410px] md:h-[430px] flex items-center justify-center overflow-visible">
+          <div className="relative w-full h-[400px] sm:h-[430px] flex items-center justify-center overflow-visible">
             {servicesData.map((item, index) => {
               // Calculate relative position (-2, -1, 0, 1, 2)
               const count = servicesData.length;
@@ -397,11 +356,12 @@ export const ServicesCarousel: React.FC = () => {
               const isCenter = diff === 0;
 
               // Positioning and transformation calculations for the 3D curve
-              const translateXValue = isMobile ? `calc(${diff} * min(72vw, 290px))` : `${diff * 175}px`;
-              const scale = isCenter ? (isMobile ? 1 : 1.08) : Math.abs(diff) === 1 ? 0.90 : (isMobile ? 0.78 : 0.78);
-              const rotateY = isMobile ? diff * -6 : diff * -12;
+              const stepOffset = isMobile ? 120 : 175;
+              const translateX = diff * stepOffset;
+              const scale = isCenter ? (isMobile ? 1.02 : 1.08) : Math.abs(diff) === 1 ? (isMobile ? 0.82 : 0.90) : (isMobile ? 0.68 : 0.78);
+              const rotateY = diff * -12;
               const zIndex = 20 - Math.abs(diff) * 5;
-              const opacity = isCenter ? 1 : Math.abs(diff) === 1 ? (isMobile ? 0.55 : 0.88) : (isMobile ? 0 : 0.65);
+              const opacity = isCenter ? 1 : Math.abs(diff) === 1 ? 0.88 : 0.65;
 
               return (
                 <div
@@ -409,24 +369,20 @@ export const ServicesCarousel: React.FC = () => {
                   onClick={() => handleCardClick(index, item.catalogId)}
                   className="absolute cursor-pointer transition-all duration-500 ease-out origin-center"
                   style={{
-                    transform: `translateX(${translateXValue}) scale(${scale}) perspective(1000px) rotateY(${rotateY}deg)`,
+                    transform: `translateX(${translateX}px) scale(${scale}) perspective(1000px) rotateY(${rotateY}deg)`,
                     zIndex,
                     opacity,
-                    pointerEvents: isMobile && !isCenter ? 'none' : 'auto',
                   }}
                 >
                   {isCenter ? (
                     /* Center Highlighted Card */
-                    <div className="w-[min(78vw,320px)] md:w-[260px] rounded-3xl overflow-hidden bg-white shadow-2xl transition-all md:hover:shadow-amber-900/20 group">
+                    <div className="w-[240px] sm:w-[260px] rounded-3xl overflow-hidden bg-white shadow-2xl transition-all hover:shadow-amber-900/20 group">
                       {/* Top Image */}
-                      <div className="relative aspect-[4/3] md:aspect-auto md:h-48 w-full overflow-hidden bg-stone-100">
-                        <Image
+                      <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-stone-100">
+                        <img
                           src={item.image}
                           alt={item.title}
-                          fill
-                          sizes="(max-width: 767px) 80vw, 260px"
-                          loading={index === 0 ? 'eager' : 'lazy'}
-                          className="object-cover md:group-hover:scale-105 transition-transform duration-500"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
                       </div>
@@ -441,20 +397,20 @@ export const ServicesCarousel: React.FC = () => {
                       </div>
 
                       {/* Bottom Content Area */}
-                      <div className="px-4 pt-2 pb-4 md:p-5 md:pt-2 text-center bg-gradient-to-b from-white via-[#FCFAF5] to-[#FBF8F1] space-y-2 antialiased">
+                      <div className="p-4 sm:p-5 pt-2 text-center bg-gradient-to-b from-white via-[#FCFAF5] to-[#FBF8F1] space-y-2 antialiased">
                         {(() => {
                           const fullTitle = language === 'hi' ? item.titleHi : item.title;
                           const cleanTitle = fullTitle.replace(/\s*\([^)]*\)/g, '').trim() || fullTitle;
                           return (
                             <h3
-                              className="font-serif font-bold text-[20px] text-[#2C0A0E] md:group-hover:text-[#7A1F3D] transition-colors leading-snug tracking-tight truncate whitespace-nowrap overflow-hidden block"
+                              className="font-serif font-bold text-lg sm:text-[20px] text-[#2C0A0E] group-hover:text-[#7A1F3D] transition-colors leading-snug tracking-tight truncate whitespace-nowrap overflow-hidden block"
                               title={fullTitle}
                             >
                               {cleanTitle}
                             </h3>
                           );
                         })()}
-                        <p className="text-[13.5px] md:text-[13px] text-stone-700 font-medium leading-relaxed line-clamp-2 px-1">
+                        <p className="text-xs sm:text-[13px] text-stone-700 font-medium leading-relaxed line-clamp-2 px-1">
                           {language === 'hi' ? item.descHi : item.desc}
                         </p>
 
@@ -462,27 +418,24 @@ export const ServicesCarousel: React.FC = () => {
                           <Link
                             href={`/services/${item.catalogId}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="w-11 h-11 aspect-square rounded-full bg-[#79243b] md:hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] md:hover:border-[#FFEAA0] text-[#F5C252] flex items-center justify-center shadow-[0_0_10px_rgba(245,194,82,0.35)] md:hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] transition-all md:hover:scale-110 active:scale-95 cursor-pointer"
+                            className="w-10 h-10 sm:w-11 sm:h-11 aspect-square rounded-full bg-[#79243b] hover:bg-[#621b2e] border-[1.5px] border-[#F5C252] hover:border-[#FFEAA0] text-[#F5C252] flex items-center justify-center shadow-[0_0_10px_rgba(245,194,82,0.35)] hover:shadow-[0_0_16px_rgba(245,194,82,0.6)] transition-all hover:scale-110 active:scale-95 cursor-pointer"
                             aria-label="View service details"
                           >
-                            <ArrowRight className="w-4.5 h-4.5 stroke-[2.2] text-[#F5C252]" />
+                            <ArrowRight className="w-4 h-4 sm:w-4.5 sm:h-4.5 stroke-[2.2] text-[#F5C252]" />
                           </Link>
                         </div>
                       </div>
                     </div>
                   ) : (
                     /* Flanking Surrounding Cards */
-                    <div className="w-[min(78vw,320px)] md:w-[220px] h-[340px] md:h-[350px] rounded-3xl overflow-hidden relative shadow-xl border border-stone-200/60 group md:hover:border-stone-300 md:hover:shadow-2xl transition-all duration-300">
-                      <Image
+                    <div className="w-[200px] sm:w-[220px] h-[330px] sm:h-[350px] rounded-3xl overflow-hidden relative shadow-xl border border-stone-200/60 group hover:border-stone-300 hover:shadow-2xl transition-all duration-300">
+                      <img
                         src={item.image}
                         alt={item.title}
-                        fill
-                        sizes="(max-width: 767px) 80vw, 220px"
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                        className="object-cover md:group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      {/* High-contrast text overlay (hidden on mobile so no half-cut text peeks) */}
-                      <div className="hidden md:flex absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent flex-col justify-end p-4 text-center antialiased">
+                      {/* High-contrast text overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent flex flex-col justify-end p-4 text-center antialiased">
                         <h4 className="font-serif font-bold text-sm sm:text-base text-white tracking-wide drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]">
                           {language === 'hi' ? item.titleHi : item.title}
                         </h4>
@@ -497,65 +450,45 @@ export const ServicesCarousel: React.FC = () => {
             })}
           </div>
 
-          {/* Bottom Controls: Mobile (Arrows + Dots in one row) / Desktop (Dots only) */}
-          <div className="mt-3 mb-4 md:mt-0 md:mb-0 md:pt-6 flex items-center justify-center gap-3 md:gap-2.5 w-full">
-            <button
-              type="button"
-              onClick={handlePrev}
-              className="flex md:hidden w-11 h-11 rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] shadow-[0_0_12px_rgba(245,194,82,0.35)] text-[#F5C252] items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
-              aria-label="Previous service"
-            >
-              <ArrowLeft className="w-5 h-5 stroke-[2.2]" />
-            </button>
-
-            <div
-              className="flex items-center gap-2 md:gap-2.5"
-              role="tablist"
-              aria-label="Services carousel slides"
-            >
-              {servicesData.map((service, dotIdx) => {
-                const isActive = dotIdx === currentIndex;
-                return (
-                  <button
-                    key={dotIdx}
-                    onClick={() => {
-                      setCurrentIndex(dotIdx);
-                      setProgress(0);
-                    }}
-                    className={`group relative h-2 md:h-2.5 rounded-full overflow-hidden transition-all duration-300 cursor-pointer ${
-                      isActive
-                        ? 'bg-[#79243b]/20 border-[1.5px] border-[#F5C252] shadow-[0_0_12px_rgba(245,194,82,0.55)]'
-                        : 'bg-stone-300 md:hover:bg-[#F5C252]/40 border border-[#F5C252]/30'
-                    }`}
-                    style={{
-                      width: isActive ? (isMobile ? '40px' : '76px') : (isMobile ? '8px' : '22px'),
-                    }}
-                    aria-label={`Go to slide ${dotIdx + 1}: ${service.title}`}
-                    aria-selected={isActive}
-                    role="tab"
-                  >
-                    {/* Animated filling progress bar for active slide */}
-                    {isActive && (
-                      <div
-                        className="h-full rounded-full transition-[width] duration-75 ease-linear shadow-xs bg-[#79243b] border-r-2 border-[#FFEAA0] shadow-[0_0_8px_#F5C252]"
-                        style={{
-                          width: `${Math.min(progress, 100)}%`,
-                        }}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleNext}
-              className="flex md:hidden w-11 h-11 rounded-full bg-[#79243b] border-[1.5px] border-[#F5C252] shadow-[0_0_12px_rgba(245,194,82,0.35)] text-[#F5C252] items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
-              aria-label="Next service"
-            >
-              <ArrowRight className="w-5 h-5 stroke-[2.2]" />
-            </button>
+          {/* Bottom Segmented Coloured Progress Bar Track */}
+          <div
+            className="flex items-center gap-2 sm:gap-2.5 pt-6"
+            role="tablist"
+            aria-label="Services carousel slides"
+          >
+            {servicesData.map((service, dotIdx) => {
+              const isActive = dotIdx === currentIndex;
+              return (
+                <button
+                  key={dotIdx}
+                  onClick={() => {
+                    setCurrentIndex(dotIdx);
+                    setProgress(0);
+                  }}
+                  className={`group relative h-2.5 rounded-full overflow-hidden transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'bg-[#79243b]/20 border-[1.5px] border-[#F5C252] shadow-[0_0_12px_rgba(245,194,82,0.55)]'
+                      : 'bg-stone-300 hover:bg-[#F5C252]/40 border border-[#F5C252]/30'
+                  }`}
+                  style={{
+                    width: isActive ? (isMobile ? '56px' : '76px') : (isMobile ? '16px' : '22px'),
+                  }}
+                  aria-label={`Go to slide ${dotIdx + 1}: ${service.title}`}
+                  aria-selected={isActive}
+                  role="tab"
+                >
+                  {/* Animated filling progress bar for active slide */}
+                  {isActive && (
+                    <div
+                      className="h-full rounded-full transition-[width] duration-75 ease-linear shadow-xs bg-[#79243b] border-r-2 border-[#FFEAA0] shadow-[0_0_8px_#F5C252]"
+                      style={{
+                        width: `${Math.min(progress, 100)}%`,
+                      }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
         </div>

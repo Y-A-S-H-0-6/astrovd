@@ -391,10 +391,10 @@ export default function GalleryPage() {
         theme="light"
       />
 
-      <main className="w-full min-w-0 box-border max-w-7xl mx-auto px-4 md:px-6 lg:px-12 pt-6 pb-[88px] md:py-10 space-y-4 md:space-y-8">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-6 sm:py-10 space-y-6 sm:space-y-8">
 
         {/* Category Filter Pills (Matching Mockup Design System) */}
-        <div className="flex items-center gap-2.5 overflow-x-auto snap-x snap-proximity -mx-4 px-4 md:mx-0 md:px-0 pb-1.5 pt-0.5 no-scrollbar [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-smooth justify-start md:justify-center" role="tablist" aria-label="Gallery Categories">
+        <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar scroll-smooth justify-start sm:justify-center" role="tablist" aria-label="Gallery Categories">
           {categories.map((cat) => {
             const isSelected = activeCategory === cat.id;
             const label = language === 'hi'
@@ -407,10 +407,10 @@ export default function GalleryPage() {
                 onClick={() => handleCategoryChange(cat.id)}
                 role="tab"
                 aria-selected={isSelected}
-                className={`snap-start rounded-full h-10 md:h-auto px-4 md:py-2 text-[13px] md:text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 flex items-center ${
+                className={`rounded-full px-4 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 ${
                   isSelected
                     ? 'bg-[#522311] text-white shadow-xs border border-[#522311]'
-                    : 'bg-white md:hover:bg-[#FAF6ED] text-[#4A3B32] border border-[#EAE0D0] shadow-2xs md:hover:border-[#D6C4AD]'
+                    : 'bg-white hover:bg-[#FAF6ED] text-[#4A3B32] border border-[#EAE0D0] shadow-2xs hover:border-[#D6C4AD]'
                 }`}
               >
                 {label}
@@ -420,7 +420,7 @@ export default function GalleryPage() {
         </div>
 
         {/* Gallery Items Count Header & Admin Action */}
-        <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] md:text-sm text-[#706256] border-b border-[#EAE0D0] pb-3 mb-3 md:mb-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#706256] border-b border-[#EAE0D0] pb-3">
           <div className="flex items-center gap-2 font-serif font-medium text-[#2D1408]">
             <span>
               {t('Showing', 'प्रदर्शित')}:{' '}
@@ -439,7 +439,7 @@ export default function GalleryPage() {
         </div>
 
         {/* Gallery Grid (Initial 9, then +9 per scroll batch) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-8 w-full min-w-0" id="gallery-grid">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8" id="gallery-grid">
           {galleryItems.map((item, index) => {
             const title = language === 'hi' ? item.titleHi : item.title;
             const catLabel = language === 'hi' ? item.categoryLabelHi : item.categoryLabel;
@@ -451,7 +451,7 @@ export default function GalleryPage() {
               <article
                 key={item.id}
                 onClick={() => setSelectedImage(item)}
-                className="group relative w-full min-w-0 max-w-full box-border rounded-2xl overflow-hidden bg-white border border-[#EAE0D0] shadow-xs md:hover:border-[#D6C4AD] md:hover:shadow-md transition-shadow duration-300 cursor-pointer flex flex-col justify-between"
+                className="group relative rounded-2xl overflow-hidden bg-white border border-[#EAE0D0] shadow-xs hover:border-[#D6C4AD] hover:shadow-md transition-shadow duration-300 cursor-pointer flex flex-col justify-between"
                 tabIndex={0}
                 role="button"
                 aria-label={`View photo: ${title}`}
@@ -463,15 +463,15 @@ export default function GalleryPage() {
                 }}
               >
                 {/* Image Container with fixed aspect ratio to prevent Layout Shift */}
-                <div className="relative aspect-[4/3] md:aspect-auto md:h-64 w-full overflow-hidden bg-stone-100">
+                <div className="relative h-60 sm:h-64 w-full overflow-hidden bg-stone-100">
                   <Image
                     src={resolveImageUrl(item.image)}
                     alt={title}
                     fill
-                    sizes="(max-width: 767px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    priority={index === 0}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    className="object-cover object-[center_25%] md:object-center md:group-hover:scale-105 transition-transform duration-500 ease-out"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    priority={index < 3}
+                    loading={index < 6 ? 'eager' : 'lazy'}
+                    className="object-cover object-center group-hover:scale-105 transition-transform duration-500 ease-out"
                     onError={(e: any) => {
                       if (e?.target) {
                         e.target.src = '/gallery/IMG_2542.jpg';
@@ -480,34 +480,34 @@ export default function GalleryPage() {
                   />
 
                   {/* Gradient Overlay on Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-60 md:group-hover:opacity-90 transition-opacity duration-300 flex items-center justify-center">
-                    <div className="w-12 h-12 rounded-full bg-white/30 backdrop-blur-md border border-white/60 text-white flex items-center justify-center scale-75 opacity-0 md:group-hover:scale-100 md:group-hover:opacity-100 transition-all duration-300 shadow-xl">
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent opacity-60 group-hover:opacity-90 transition-opacity duration-300 flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-full bg-white/30 backdrop-blur-md border border-white/60 text-white flex items-center justify-center scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-100 transition-all duration-300 shadow-xl">
                       <Eye className="w-6 h-6" />
                     </div>
                   </div>
 
                   {/* Top Category Tag */}
-                  <div className="absolute top-2.5 left-2.5 md:top-3 md:left-3 px-2.5 py-1.5 md:py-1 rounded-md bg-black/75 backdrop-blur-md border border-[#DCA258]/35 text-[#F5C77E] text-[11px] md:text-[10px] font-semibold uppercase tracking-[0.06em] md:tracking-wider max-w-[calc(100%-20px)] truncate">
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-black/75 backdrop-blur-md border border-[#DCA258]/35 text-[#F5C77E] text-[10px] font-semibold uppercase tracking-wider">
                     {catLabel}
                   </div>
                 </div>
 
                 {/* Bottom Card Information */}
-                <div className="p-4 md:p-5 space-y-2 bg-white">
-                  <h3 className="font-serif font-bold text-[18px] leading-[1.3] md:text-lg md:leading-snug text-[#2D1408] md:group-hover:text-[#522311] transition-colors line-clamp-3 md:line-clamp-none">
+                <div className="p-5 space-y-2 bg-white">
+                  <h3 className="font-serif font-bold text-base sm:text-lg text-[#2D1408] group-hover:text-[#522311] transition-colors leading-snug">
                     {title}
                   </h3>
 
-                  <p className="text-[14px] leading-[1.55] md:text-xs md:leading-relaxed text-[#706256] line-clamp-3 md:line-clamp-2">
+                  <p className="text-xs text-[#706256] line-clamp-2 leading-relaxed">
                     {desc}
                   </p>
 
-                  <div className="pt-2.5 border-t border-[#F2ECE1] flex items-center justify-between gap-2 text-[13px] md:text-[11px] text-[#8C7E72]">
-                    <div className="flex items-start md:items-center gap-1.5 min-w-0">
-                      <MapPin className="w-4 h-4 md:w-3.5 md:h-3.5 text-[#DCA258] shrink-0 mt-0.5 md:mt-0" />
-                      <span className="line-clamp-2 md:truncate md:max-w-[140px]">{location}</span>
+                  <div className="pt-2.5 border-t border-[#F2ECE1] flex items-center justify-between text-[11px] text-[#8C7E72]">
+                    <div className="flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#DCA258] shrink-0" />
+                      <span className="truncate max-w-[140px]">{location}</span>
                     </div>
-                    <div className="flex items-center gap-1 font-medium shrink-0">
+                    <div className="flex items-center gap-1 font-medium">
                       <Calendar className="w-3.5 h-3.5 text-[#A39588] shrink-0" />
                       <span>{date}</span>
                     </div>
@@ -574,7 +574,7 @@ export default function GalleryPage() {
             <div className="text-center pt-2">
               <button
                 onClick={loadNextBatch}
-                className="shine shine-md shine-light w-full max-w-[320px] md:w-auto md:max-w-none h-12 md:h-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full bg-white md:hover:bg-amber-50 border border-stone-300 md:hover:border-amber-400 text-stone-800 md:hover:text-[#5B0D15] text-xs sm:text-sm font-bold shadow-sm md:hover:shadow-md transition-all duration-300 cursor-pointer group"
+                className="shine shine-md shine-light inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-white hover:bg-amber-50 border border-stone-300 hover:border-amber-400 text-stone-800 hover:text-[#5B0D15] text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all duration-300 cursor-pointer group"
                 aria-label={t('Load next 9 gallery images', 'अगले 9 छायाचित्र लोड करें')}
               >
                 <span>{t('Load More Sacred Moments', 'और पावन छायाचित्र देखें')}</span>
