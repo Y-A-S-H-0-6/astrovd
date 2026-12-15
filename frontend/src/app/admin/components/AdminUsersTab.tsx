@@ -143,21 +143,22 @@ export default function AdminUsersTab({
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 rounded-full bg-[#5B0D15] hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors cursor-pointer shrink-0"
+            className="h-11 md:h-auto px-5 md:py-2.5 rounded-full bg-[#5B0D15] md:hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors cursor-pointer shrink-0"
           >
             Search
           </button>
         </form>
 
         {/* Filters */}
-        <div className="flex items-center gap-3 w-full md:w-auto shrink-0">
-          <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] text-stone-600">
-            <Filter className="w-[15px] h-[15px] stroke-[1.75] text-stone-400 shrink-0" />
-            <span className="font-medium hidden sm:inline text-stone-600">Role Filter:</span>
+        <div className="grid grid-cols-2 max-[339px]:grid-cols-1 gap-2 md:flex md:items-center md:gap-3 w-full md:w-auto shrink-0">
+          <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-1.5 text-[12px] sm:text-[13px] text-stone-600">
+            <span className="font-medium md:hidden text-stone-600">Role Filter</span>
+            <Filter className="hidden md:block w-[15px] h-[15px] stroke-[1.75] text-stone-400 shrink-0" />
+            <span className="font-medium hidden md:inline text-stone-600">Role Filter:</span>
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-[#E7D8C4] bg-[#FFFDF9] text-[12px] sm:text-[13px] text-stone-800 font-medium focus:outline-none focus:border-stone-400 cursor-pointer"
+              className="w-full md:w-auto h-11 md:h-auto px-3 md:py-1.5 rounded-xl border border-[#E7D8C4] bg-[#FFFDF9] text-[16px] md:text-[13px] text-stone-800 font-medium focus:outline-none focus:border-stone-400 cursor-pointer"
             >
               <option value="">ALL</option>
               <option value="ADMIN">ADMIN</option>
@@ -166,12 +167,13 @@ export default function AdminUsersTab({
             </select>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] text-stone-600">
-            <span className="font-medium hidden sm:inline text-stone-600">Status:</span>
+          <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-1.5 text-[12px] sm:text-[13px] text-stone-600">
+            <span className="font-medium md:hidden text-stone-600">Status</span>
+            <span className="font-medium hidden md:inline text-stone-600">Status:</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-[#E7D8C4] bg-[#FFFDF9] text-[12px] sm:text-[13px] text-stone-800 font-medium focus:outline-none focus:border-stone-400 cursor-pointer"
+              className="w-full md:w-auto h-11 md:h-auto px-3 md:py-1.5 rounded-xl border border-[#E7D8C4] bg-[#FFFDF9] text-[16px] md:text-[13px] text-stone-800 font-medium focus:outline-none focus:border-stone-400 cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -182,11 +184,11 @@ export default function AdminUsersTab({
       </div>
 
       {/* 2. USERS DIRECTORY CARD */}
-      <div className="p-5 sm:p-6 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-xs space-y-4">
+      <div className="p-3.5 md:p-6 rounded-2xl bg-[#FFFDF9] border border-[#E7D8C4] shadow-xs space-y-4">
         {/* Card Header matching screenshot */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F1F3F5]">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-[#F1F3F5]">
           <div>
-            <h3 className="text-[21px] sm:text-[22px] font-semibold text-stone-900 tracking-tight leading-tight">
+            <h3 className="text-[20px] leading-[1.25] md:text-[22px] font-semibold text-stone-900 tracking-tight line-clamp-2 md:line-clamp-none">
               {roleFilter === 'ADMIN'
                 ? 'Astrologers & Platform Administrators'
                 : roleFilter === 'USER'
@@ -206,7 +208,7 @@ export default function AdminUsersTab({
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-3 w-full md:w-auto shrink-0">
             {/* Dynamic Role Action Button */}
             {roleFilter === 'ADMIN' && (onOpenGenerateUser || onOpenAddAdmin) && (
               <button
@@ -218,7 +220,7 @@ export default function AdminUsersTab({
                     onOpenAddAdmin();
                   }
                 }}
-                className="px-4 py-2 rounded-full bg-[#5B0D15] hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="w-full md:w-auto h-11 md:h-auto px-4 md:py-2 rounded-full bg-[#5B0D15] md:hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Shield className="w-[15px] h-[15px] stroke-[1.75] text-amber-200" />
                 <span>Invite Admin</span>
@@ -229,7 +231,7 @@ export default function AdminUsersTab({
               <button
                 type="button"
                 onClick={() => onOpenGenerateUser('USER')}
-                className="px-4 py-2 rounded-full bg-[#5B0D15] hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="w-full md:w-auto h-11 md:h-auto px-4 md:py-2 rounded-full bg-[#5B0D15] md:hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <UserPlus className="w-[15px] h-[15px] stroke-[1.75] text-amber-200" />
                 <span>Invite User</span>
@@ -240,7 +242,7 @@ export default function AdminUsersTab({
               <button
                 type="button"
                 onClick={() => onOpenGenerateUser('USER')}
-                className="px-4 py-2 rounded-full bg-[#5B0D15] hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="w-full md:w-auto h-11 md:h-auto px-4 md:py-2 rounded-full bg-[#5B0D15] md:hover:bg-[#480a11] text-white text-[12.5px] font-medium shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
               >
                 <UserPlus className="w-[15px] h-[15px] stroke-[1.75] text-amber-200" />
                 <span>Create User</span>

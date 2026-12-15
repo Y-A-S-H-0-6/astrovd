@@ -355,10 +355,10 @@ export default function AdminReviewsTab() {
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+          <h2 className="text-[26px] sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-[1.2]">
             Client Reviews &amp; Ratings
           </h2>
-          <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
+          <p className="text-[13px] leading-[1.5] text-stone-500 font-normal line-clamp-3 md:line-clamp-none">
             Curate, approve, and showcase authentic devotee feedback from sacred consultations and rituals across the platform.
           </p>
         </div>
@@ -368,7 +368,7 @@ export default function AdminReviewsTab() {
             type="button"
             onClick={fetchReviews}
             disabled={loading}
-            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
+            className="min-h-[44px] md:min-h-0 px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
             title="Refresh Reviews"
           >
             <RefreshCw className={`w-3.5 h-3.5 stroke-[2] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'}`} />
@@ -378,80 +378,80 @@ export default function AdminReviewsTab() {
       </div>
 
       {/* 3. Top Summary Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-1 min-[340px]:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {/* Total Reviews */}
-        <div className="bg-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-2xs hover:border-stone-300 transition-colors">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#FFFDF9] p-3 sm:p-5 rounded-[14px] md:rounded-2xl border border-stone-200/80 shadow-2xs hover:border-stone-300 transition-colors min-h-[96px] md:min-h-0">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-stone-500">Total Reviews</span>
-            <span className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 border border-amber-100 flex items-center justify-center">
-              <MessageSquare className="w-4.5 h-4.5" />
+            <span className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-amber-50 text-amber-800 border border-amber-100 flex items-center justify-center shrink-0">
+              <MessageSquare className="w-4 h-4 md:w-4.5 md:h-4.5" />
             </span>
           </div>
-          <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-stone-900">{metrics.total}</div>
-          <p className="text-[11px] text-stone-400 mt-1">Submitted by devotees</p>
+          <div className="mt-2 md:mt-2.5 text-[28px] md:text-3xl font-extrabold text-stone-900 leading-none md:leading-normal">{metrics.total}</div>
+          <p className="text-[11px] text-stone-400 mt-1 line-clamp-2">Submitted by devotees</p>
         </div>
 
         {/* Pending Moderation */}
-        <div className="bg-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-2xs hover:border-amber-300 transition-colors">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#FFFDF9] p-3 sm:p-5 rounded-[14px] md:rounded-2xl border border-stone-200/80 shadow-2xs hover:border-amber-300 transition-colors min-h-[96px] md:min-h-0">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-stone-500">Pending Approval</span>
-            <span className="w-9 h-9 rounded-xl bg-amber-100/80 text-amber-900 border border-amber-200 flex items-center justify-center">
-              <Clock className="w-4.5 h-4.5" />
+            <span className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-amber-100/80 text-amber-900 border border-amber-200 flex items-center justify-center shrink-0">
+              <Clock className="w-4 h-4 md:w-4.5 md:h-4.5" />
             </span>
           </div>
-          <div className="mt-2.5 flex items-baseline gap-2 flex-wrap">
-            <span className="text-2xl sm:text-3xl font-extrabold text-amber-900">{metrics.pending}</span>
+          <div className="mt-2 md:mt-2.5 flex items-baseline gap-1.5 md:gap-2 flex-wrap">
+            <span className="text-[28px] md:text-3xl font-extrabold text-amber-900 leading-none md:leading-normal">{metrics.pending}</span>
             {metrics.pending > 0 && (
               <span className="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-900 border border-amber-300 animate-pulse">
                 Needs Review
               </span>
             )}
           </div>
-          <p className="text-[11px] text-stone-400 mt-1">Awaiting admin publication</p>
+          <p className="text-[11px] text-stone-400 mt-1 line-clamp-2">Awaiting admin publication</p>
         </div>
 
         {/* Published Live */}
-        <div className="bg-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-2xs hover:border-emerald-300 transition-colors">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#FFFDF9] p-3 sm:p-5 rounded-[14px] md:rounded-2xl border border-stone-200/80 shadow-2xs hover:border-emerald-300 transition-colors min-h-[96px] md:min-h-0">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-stone-500">Published Live</span>
-            <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100 flex items-center justify-center">
-              <Globe className="w-4.5 h-4.5" />
+            <span className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100 flex items-center justify-center shrink-0">
+              <Globe className="w-4 h-4 md:w-4.5 md:h-4.5" />
             </span>
           </div>
-          <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-emerald-700">{metrics.published}</div>
-          <p className="text-[11px] text-stone-400 mt-1">Active on public website</p>
+          <div className="mt-2 md:mt-2.5 text-[28px] md:text-3xl font-extrabold text-emerald-700 leading-none md:leading-normal">{metrics.published}</div>
+          <p className="text-[11px] text-stone-400 mt-1 line-clamp-2">Active on public website</p>
         </div>
 
         {/* Average Rating */}
-        <div className="bg-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-stone-200/80 shadow-2xs hover:border-amber-300 transition-colors">
-          <div className="flex items-center justify-between">
+        <div className="bg-[#FFFDF9] p-3 sm:p-5 rounded-[14px] md:rounded-2xl border border-stone-200/80 shadow-2xs hover:border-amber-300 transition-colors min-h-[96px] md:min-h-0">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-stone-500">Average Rating</span>
-            <span className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center">
-              <Star className="w-4.5 h-4.5 fill-amber-500 text-amber-500" />
+            <span className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0">
+              <Star className="w-4 h-4 md:w-4.5 md:h-4.5 fill-amber-500 text-amber-500" />
             </span>
           </div>
-          <div className="mt-2.5 flex items-center gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-stone-900">{metrics.avgRating}</span>
+          <div className="mt-2 md:mt-2.5 flex items-center gap-1.5 md:gap-2 flex-wrap">
+            <span className="text-[28px] md:text-3xl font-extrabold text-stone-900 leading-none md:leading-normal">{metrics.avgRating}</span>
             <div className="flex items-center">
               {[1, 2, 3, 4, 5].map((s) => (
-                <Star key={s} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                <Star key={s} className="w-3 h-3 md:w-3.5 md:h-3.5 fill-amber-400 text-amber-400" />
               ))}
             </div>
           </div>
-          <p className="text-[11px] text-stone-400 mt-1">Devotee satisfaction score</p>
+          <p className="text-[11px] text-stone-400 mt-1 line-clamp-2">Devotee satisfaction score</p>
         </div>
       </div>
 
       {/* 4. Filter & Search Controls */}
-      <div className="bg-[#FFFDF9] p-4 sm:p-5 rounded-2xl border border-stone-200/90 shadow-2xs space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="bg-[#FFFDF9] p-3 md:p-5 rounded-2xl border border-stone-200/90 shadow-2xs space-y-2.5 md:space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 md:gap-3">
           
           {/* Status Segment Tabs */}
-          <div className="flex items-center gap-1 bg-stone-100/90 p-1 rounded-xl">
+          <div className="grid grid-cols-3 md:flex items-center gap-1 bg-stone-100/90 p-1 rounded-xl w-full md:w-auto">
             <button
               type="button"
               onClick={() => { setStatusFilter('ALL'); setPage(1); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] md:min-h-0 px-2 md:px-3.5 py-1.5 rounded-lg text-[12px] min-[360px]:text-[13px] md:text-xs font-bold transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
                 statusFilter === 'ALL'
                   ? 'bg-[#FFFDF9] text-stone-900 shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -462,7 +462,7 @@ export default function AdminReviewsTab() {
             <button
               type="button"
               onClick={() => { setStatusFilter('PENDING'); setPage(1); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[44px] md:min-h-0 px-2 md:px-3.5 py-1.5 rounded-lg text-[12px] min-[360px]:text-[13px] md:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 md:gap-1.5 whitespace-nowrap ${
                 statusFilter === 'PENDING'
                   ? 'bg-amber-600 text-white shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -484,7 +484,7 @@ export default function AdminReviewsTab() {
             <button
               type="button"
               onClick={() => { setStatusFilter('PUBLISHED'); setPage(1); }}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`min-h-[44px] md:min-h-0 px-2 md:px-3.5 py-1.5 rounded-lg text-[12px] min-[360px]:text-[13px] md:text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1 md:gap-1.5 whitespace-nowrap ${
                 statusFilter === 'PUBLISHED'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-stone-600 hover:text-stone-900'
@@ -504,7 +504,7 @@ export default function AdminReviewsTab() {
           </div>
 
           {/* Search & Star Rating Filter */}
-          <div className="flex items-center gap-2.5 flex-1 max-w-lg md:ml-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 flex-1 max-w-lg md:ml-auto">
             <div className="relative flex-1">
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400" />
               <input
@@ -515,7 +515,7 @@ export default function AdminReviewsTab() {
                   setPage(1);
                 }}
                 placeholder="Search by devotee, service, or keywords..."
-                className="w-full pl-9 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-400 focus:bg-[#FFFDF9] transition-colors"
+                className="w-full min-h-[44px] md:min-h-0 pl-9 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-[16px] md:text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-amber-400 focus:bg-[#FFFDF9] transition-colors"
               />
               {searchQuery && (
                 <button
@@ -538,7 +538,7 @@ export default function AdminReviewsTab() {
                 setRatingFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value));
                 setPage(1);
               }}
-              className="px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm font-semibold text-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer shrink-0"
+              className="w-full sm:w-auto min-h-[44px] md:min-h-0 px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-[16px] md:text-sm font-semibold text-stone-700 focus:outline-none focus:border-amber-400 cursor-pointer shrink-0"
             >
               <option value="ALL">All Ratings</option>
               <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
@@ -750,13 +750,13 @@ export default function AdminReviewsTab() {
                     </div>
 
                     {/* Action Buttons */}
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
                       {isPending ? (
                         <button
                           type="button"
                           disabled={isActionLoading}
                           onClick={() => handleTogglePublish(r)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50"
+                          className="flex-1 sm:flex-none min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-xs shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50"
                           title="Publish this review to the public website"
                         >
                           {isActionLoading ? (
@@ -771,7 +771,7 @@ export default function AdminReviewsTab() {
                           type="button"
                           disabled={isActionLoading}
                           onClick={() => handleTogglePublish(r)}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-amber-50 text-stone-700 hover:text-amber-900 font-semibold text-xs border border-stone-200 hover:border-amber-200 transition-colors cursor-pointer disabled:opacity-50"
+                          className="flex-1 sm:flex-none min-h-[44px] md:min-h-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-amber-50 text-stone-700 hover:text-amber-900 font-semibold text-xs border border-stone-200 hover:border-amber-200 transition-colors cursor-pointer disabled:opacity-50"
                           title="Unpublish this review from the public website"
                         >
                           {isActionLoading ? (
@@ -788,7 +788,7 @@ export default function AdminReviewsTab() {
                         type="button"
                         disabled={isActionLoading}
                         onClick={() => openDeleteModal(r)}
-                        className="p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 border border-stone-200 hover:border-rose-200 transition-colors cursor-pointer disabled:opacity-50"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-2 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 border border-stone-200 hover:border-rose-200 transition-colors cursor-pointer disabled:opacity-50 flex items-center justify-center shrink-0"
                         title="Delete Review"
                         aria-label="Delete review"
                       >
@@ -817,7 +817,7 @@ export default function AdminReviewsTab() {
               type="button"
               disabled={page <= 1 || !hasPreviousPage || loading}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer font-semibold flex items-center gap-1 transition-colors"
+              className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer font-semibold flex items-center gap-1 transition-colors"
               title="Previous Page"
             >
               <ChevronLeft className="w-4 h-4" />
@@ -827,7 +827,7 @@ export default function AdminReviewsTab() {
               type="button"
               disabled={page >= totalPages || !hasNextPage || loading}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer font-semibold flex items-center gap-1 transition-colors"
+              className="min-h-[44px] md:min-h-0 px-3 py-1.5 rounded-xl border border-stone-200 bg-[#FFFDF9] hover:bg-stone-50 disabled:opacity-40 cursor-pointer font-semibold flex items-center gap-1 transition-colors"
               title="Next Page"
             >
               <span className="hidden sm:inline">Next</span>
@@ -844,12 +844,12 @@ export default function AdminReviewsTab() {
           onClick={() => {
             if (!deleting) setDeleteModalOpen(false);
           }}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-stone-900/65 backdrop-blur-xs animate-fadeIn"
+          className="fixed inset-0 z-[1000] md:z-[100] flex items-end md:items-center justify-center p-0 md:p-4 bg-stone-900/65 backdrop-blur-xs animate-fadeIn"
         >
           <div
             data-lenis-prevent="true"
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md rounded-3xl bg-[#FFFDF9] border border-stone-200 shadow-2xl p-6 text-center font-['Manrope',sans-serif] space-y-4 animate-scaleUp"
+            className="relative w-full max-w-md rounded-t-[20px] rounded-b-none md:rounded-3xl bg-[#FFFDF9] border border-stone-200 shadow-2xl p-6 pb-[calc(24px+env(safe-area-inset-bottom))] md:p-6 text-center font-['Manrope',sans-serif] space-y-4 animate-scaleUp"
           >
             {/* Close button */}
             <button
@@ -897,7 +897,7 @@ export default function AdminReviewsTab() {
                 type="button"
                 disabled={deleting}
                 onClick={() => setDeleteModalOpen(false)}
-                className="w-1/2 py-2.5 px-4 rounded-xl border border-stone-300 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50"
+                className="w-1/2 min-h-[48px] md:min-h-0 py-2.5 px-4 rounded-xl border border-stone-300 bg-[#FFFDF9] hover:bg-stone-50 text-stone-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer disabled:opacity-50"
               >
                 No, Cancel
               </button>
@@ -906,7 +906,7 @@ export default function AdminReviewsTab() {
                 type="button"
                 disabled={deleting}
                 onClick={handleConfirmDelete}
-                className="w-1/2 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                className="w-1/2 min-h-[48px] md:min-h-0 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
               >
                 {deleting ? (
                   <>

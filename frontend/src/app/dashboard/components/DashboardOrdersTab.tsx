@@ -637,17 +637,17 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#240915] via-[#34111F] to-[#3B1B24] text-white px-6 py-6 sm:px-8 sm:py-7 shadow-lg border border-white/10 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
-        <div className="relative z-10 space-y-2 max-w-2xl">
+        <div className="relative z-10 space-y-1.5 md:space-y-2 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#4A2D1A]/65 border border-[#9B7830]/45 text-[#E5C168] text-[11px] font-semibold tracking-wide">
             <Sparkles className="w-3.5 h-3.5 text-[#E5C168]" />
             <span>{t('Store & Deliveries', 'स्टोर एवं डिलीवरी')}</span>
           </div>
 
-          <h2 className="font-serif text-2xl sm:text-[30px] font-bold text-white tracking-tight leading-tight">
+          <h2 className="font-serif text-[clamp(22px,6.4vw,28px)] sm:text-[30px] font-bold text-white tracking-tight leading-[1.2]">
             {t('My Sacred Orders & Deliveries', 'मेरे ऑर्डर्स एवं पार्सल ट्रैकिंग')}
           </h2>
 
-          <p className="text-[12.5px] sm:text-[13.5px] text-stone-300/90 leading-relaxed max-w-xl">
+          <p className="text-[14px] sm:text-[13.5px] text-stone-300/90 leading-[1.5] max-w-xl">
             {t(
               'Every product has its dedicated tracking, consecrated photo, invoice, and reviews.',
               'प्रत्येक उत्पाद का अपना अलग बॉक्स, वास्तविक तस्वीर, ट्रैकिंग एवं समीक्षा।'
@@ -655,10 +655,10 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-2 shrink-0 pt-1 md:pt-0">
+        <div className="relative z-10 flex items-center gap-2 shrink-0 pt-0.5 md:pt-0 w-full min-[360px]:w-auto">
           <Link
             href="/products"
-            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] font-bold text-xs shadow-md transition-all whitespace-nowrap active:scale-95"
+            className="group inline-flex items-center justify-center gap-2 w-full min-[360px]:w-auto min-h-[48px] md:min-h-0 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] font-bold text-[15px] md:text-xs shadow-md transition-all whitespace-nowrap active:scale-95"
           >
             <Sparkles className="w-3.5 h-3.5 stroke-[2]" />
             <span>{t('Browse Sacred Store', 'स्टोर देखें')}</span>
@@ -670,11 +670,13 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
       {/* 2. Search & Filter Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Filter Pills */}
-        <div className="flex items-center gap-1 p-1 bg-stone-100 rounded-xl border border-stone-200/80 overflow-x-auto text-xs">
+        <div role="tablist" className="flex items-center gap-1 p-1 bg-stone-100 rounded-xl border border-stone-200/80 overflow-x-auto no-scrollbar snap-x snap-mandatory text-xs">
           <button
+            role="tab"
+            aria-selected={filter === 'all'}
             type="button"
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 md:px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'all'
                 ? 'bg-white text-[#5B0D15] shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
@@ -683,9 +685,11 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
             {t('All Items', 'सभी वस्तुएं')} ({allProductItems.length})
           </button>
           <button
+            role="tab"
+            aria-selected={filter === 'delivered'}
             type="button"
             onClick={() => setFilter('delivered')}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 md:px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'delivered'
                 ? 'bg-white text-[#5B0D15] shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
@@ -695,9 +699,11 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
             {allProductItems.filter((p) => p.status === 'DELIVERED').length})
           </button>
           <button
+            role="tab"
+            aria-selected={filter === 'shipped'}
             type="button"
             onClick={() => setFilter('shipped')}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 md:px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'shipped'
                 ? 'bg-white text-[#5B0D15] shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white/70'
@@ -707,9 +713,11 @@ export const DashboardOrdersTab: React.FC<DashboardOrdersTabProps> = ({
             {allProductItems.filter((p) => p.status === 'SHIPPED' || p.status === 'IN_TRANSIT').length})
           </button>
           <button
+            role="tab"
+            aria-selected={filter === 'processing'}
             type="button"
             onClick={() => setFilter('processing')}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`min-h-[44px] md:min-h-0 px-3.5 md:px-3 py-1.5 rounded-lg font-semibold transition-all whitespace-nowrap cursor-pointer snap-start ${
               filter === 'processing'
                 ? 'bg-[#FFF3DF] text-[#7A1F3D]'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-50'

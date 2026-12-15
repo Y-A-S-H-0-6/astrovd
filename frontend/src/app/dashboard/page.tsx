@@ -136,6 +136,7 @@ export default function DashboardPage() {
   // Modals & UI States
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState('');
@@ -301,7 +302,7 @@ export default function DashboardPage() {
         }
       } else {
         try {
-          const altRes = await fetch(`${backendUrl}/api/bookings/my`, { headers });
+          const altRes = await fetch(`${backendUrl}/api/appointments/my-bookings`, { headers });
           if (altRes.ok) {
             const bData = await altRes.json();
             const list = Array.isArray(bData) ? bData : (bData.bookings || []);
@@ -331,7 +332,7 @@ export default function DashboardPage() {
         }
       } else {
         try {
-          const altRes = await fetch(`${backendUrl}/api/orders/my`, { headers });
+          const altRes = await fetch(`${backendUrl}/api/orders/my-orders`, { headers });
           if (altRes.ok) {
             const oData = await altRes.json();
             const backendOrders = Array.isArray(oData) ? oData : (oData.orders || []);
@@ -816,22 +817,23 @@ export default function DashboardPage() {
           )}
 
           {/* ===================== 3. MAIN DASHBOARD CONTENT AREA ===================== */}
-          <div className="font-admin flex-1 md:pl-64 flex flex-col min-w-0 bg-[#F8F9FA] min-h-screen w-full">
+          <div className="font-admin flex-1 md:pl-64 flex flex-col min-w-0 bg-[#FFFDF9] md:bg-[#F8F9FA] min-h-screen w-full overflow-x-clip">
             {/* Top Navigation Bar - h-20 & border-[#E7D8C4] matching Sidebar Logo Container */}
-            <header className="h-20 px-6 sm:px-8 bg-[#FFFDF9] border-b border-[#E7D8C4] flex items-center justify-between gap-5 sticky top-0 z-20">
-              <div className="flex items-center gap-3.5 shrink-0">
+            <header className="h-14 md:h-20 px-3 md:px-6 lg:px-8 bg-[#FFFDF9] border-b border-[#E7D8C4] flex items-center justify-between gap-1.5 md:gap-5 sticky top-0 z-20 w-full min-w-0">
+              <div className="flex items-center gap-1.5 md:gap-3.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setMobileSidebarOpen(true)}
-                  className="md:hidden p-2 text-stone-600 hover:text-stone-900 rounded-lg hover:bg-stone-100 cursor-pointer"
-                  aria-label="Open sidebar menu"
+                  aria-expanded={mobileSidebarOpen}
+                  className="md:hidden min-w-[44px] min-h-[44px] -ml-1.5 flex items-center justify-center text-stone-600 hover:text-stone-900 rounded-lg hover:bg-stone-100 cursor-pointer"
+                  aria-label="Open menu"
                 >
                   <Menu className="w-5 h-5 stroke-[1.75]" />
                 </button>
                 <Link
                   href="/"
                   title="Return to AstroVD Homepage"
-                  className="md:hidden flex items-center gap-2.5 shrink-0"
+                  className="md:hidden flex items-center gap-1.5 md:gap-2.5 shrink-0"
                 >
                   <Image
                     src="/astro-vd-logo.png"
@@ -839,9 +841,9 @@ export default function DashboardPage() {
                     width={130}
                     height={32}
                     priority
-                    className="h-8 w-auto object-contain"
+                    className="h-7 md:h-8 w-auto object-contain"
                   />
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FAF0EB] text-[#C65A32] border border-[#F5DDD2]">
+                  <span className="hidden min-[360px]:inline-flex px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#FAF0EB] text-[#C65A32] border border-[#F5DDD2]">
                     Portal
                   </span>
                 </Link>
@@ -859,10 +861,11 @@ export default function DashboardPage() {
               </div>
 
               {/* Global Search Bar (Exact Admin Pill Style - Generous Height) */}
-              <div className="flex-1 max-w-xl mx-2 sm:mx-6 relative">
-                <Search className="w-4 h-4 stroke-[1.75] text-stone-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <div className={`${mobileSearchOpen ? 'fixed inset-x-0 top-0 h-14 px-3 bg-[#FFFDF9] z-30 flex items-center gap-2 border-b border-[#E7D8C4]' : 'hidden md:block flex-1 max-w-xl mx-2 sm:mx-6 relative'}`}>
+                <Search className="w-4 h-4 stroke-[1.75] text-stone-400 absolute left-6 md:left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
+                  autoFocus={mobileSearchOpen}
                   placeholder={t('Search consultations, orders, remedies...', 'परामर्श, ऑर्डर्स खोजें...')}
                   value={globalSearch}
                   onChange={(e) => setGlobalSearch(e.target.value)}
@@ -885,8 +888,17 @@ export default function DashboardPage() {
                 )}
               </div>
 
-              {/* Right Header Items: Notifications & User Profile */}
-              <div className="flex items-center gap-4">
+              {/* Right Header Items: Search (mobile), Notifications & User Profile */}
+              <div className="flex items-center gap-1.5 md:gap-4 shrink-0">
+                {/* Mobile Search Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setMobileSearchOpen((prev) => !prev)}
+                  className="md:hidden min-w-[44px] min-h-[44px] rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-600 cursor-pointer transition-colors"
+                  aria-label="Search portal"
+                >
+                  <Search className="w-5 h-5" />
+                </button>
                 {/* Notification Bell */}
                 <div className="relative">
                   <button
@@ -1017,7 +1029,7 @@ export default function DashboardPage() {
             </header>
 
             {/* Dashboard Inner Canvas Container */}
-            <main className="flex-1 p-5 sm:p-7 lg:p-9 max-w-[1380px] w-full mx-auto">
+            <main className="flex-1 p-4 pb-[calc(24px+env(safe-area-inset-bottom))] sm:p-7 lg:p-9 max-w-[1380px] w-full mx-auto min-w-0">
               {activeTab === 'overview' && (
                 <DashboardOverviewTab
                   profile={profile}

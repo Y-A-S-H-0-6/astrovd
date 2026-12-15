@@ -1229,7 +1229,7 @@ export default function CartPage() {
                             <div className="relative mx-2.5 mt-2.5 aspect-[6/5] rounded-xl bg-[#FFFDF9] overflow-hidden">
                               <Link
                                 href={`/products/${prod.id}`}
-                                className="block w-full h-full rounded-xl"
+                                className="relative block w-full h-full rounded-xl"
                               >
                                 <img
                                   src={prod.image}
@@ -1505,36 +1505,36 @@ export default function CartPage() {
           onWheel={(e) => e.stopPropagation()}
         >
           {/* Top Header Bar - Exact Visual Reference */}
-          <header className="w-full bg-[#FFFFFF] border-b border-[#E7E7EA] px-4 sm:px-6 lg:px-12 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30">
+          <header className="w-full h-14 md:h-auto bg-[#FFFFFF] border-b border-[#E7E7EA] px-3 sm:px-6 lg:px-12 py-2 md:py-3.5 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30">
             {/* Left: Back to Cart | Payment & Checkout | 256-Bit SSL Secure */}
-            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1 md:flex-none">
               <button
                 type="button"
                 onClick={() => {
                   setIsCheckoutModalOpen(false);
                   setCurrentStep(1);
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-stone-50 active:bg-stone-100 border border-stone-200 text-[12.5px] sm:text-[13px] font-medium text-stone-700 hover:text-stone-900 transition-all cursor-pointer shadow-2xs active:scale-95 group shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 w-10 h-10 md:w-auto md:h-auto md:px-3.5 md:py-1.5 rounded-full bg-white hover:bg-stone-50 active:bg-stone-100 border border-stone-200 text-[12.5px] sm:text-[13px] font-medium text-stone-700 hover:text-stone-900 transition-all cursor-pointer shadow-2xs active:scale-95 group shrink-0 whitespace-nowrap"
                 title={t('Exit checkout and return to cart', 'चेकआउट से बाहर निकलें और कार्ट पर वापस जाएं')}
                 aria-label="Back to Cart"
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-stone-500 group-hover:text-stone-900 group-hover:-translate-x-0.5 transition-all shrink-0" />
-                <span>{t('Back to Cart', 'कार्ट पर वापस')}</span>
+                <ArrowLeft className="w-4 h-4 md:w-3.5 md:h-3.5 text-stone-500 group-hover:text-stone-900 group-hover:-translate-x-0.5 transition-all shrink-0" />
+                <span className="hidden md:inline">{t('Back to Cart', 'कार्ट पर वापस')}</span>
               </button>
 
               <div className="h-5 w-px bg-stone-200 hidden sm:block shrink-0" />
 
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                <h1 className="font-['Plus_Jakarta_Sans',sans-serif] font-semibold text-[18px] sm:text-[22px] text-[#0F172A] tracking-tight leading-tight whitespace-nowrap">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 md:flex-none">
+                <h1 className="font-['Plus_Jakarta_Sans',sans-serif] font-bold md:font-semibold text-[18px] sm:text-[22px] text-[#0F172A] tracking-tight leading-tight truncate">
                   {checkoutStep === 'address' ? t('Select Delivery Address', 'डिलीवरी पता चुनें') : t('Payment & Checkout', 'भुगतान एवं चेकआउट')}
                 </h1>
               </div>
             </div>
 
             {/* Right: Stepper + Divider + Close Button */}
-            <div className="flex items-center gap-3 shrink-0">
-              {/* Stepper Pill */}
-              <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E7E7EA] shadow-2xs text-[14px] font-semibold">
+            <div className="flex items-center gap-2 md:gap-3 shrink-0">
+              {/* Stepper Pill (Desktop/Tablet) */}
+              <div className="hidden md:flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#FFFFFF] border border-[#E7E7EA] shadow-2xs text-[14px] font-semibold">
                 {/* Step 1: Address */}
                 <button
                   type="button"
@@ -1569,20 +1569,52 @@ export default function CartPage() {
                 </div>
               </div>
 
-              {/* Close Button */}
+              {/* Close Button (Desktop/Tablet only) */}
               <button
                 type="button"
                 onClick={() => {
                   setIsCheckoutModalOpen(false);
                   setCurrentStep(1);
                 }}
-                className="w-9 h-9 rounded-full bg-[#FFFFFF] hover:bg-[#F5F5F7] border border-[#E7E7EA] flex items-center justify-center text-[#5E5E69] hover:text-[#191923] transition-colors shadow-2xs cursor-pointer shrink-0"
+                className="hidden md:flex w-9 h-9 rounded-full bg-[#FFFFFF] hover:bg-[#F5F5F7] border border-[#E7E7EA] items-center justify-center text-[#5E5E69] hover:text-[#191923] transition-colors shadow-2xs cursor-pointer shrink-0"
                 title={t('Close', 'बंद करें')}
               >
                 <X className="w-4 h-4 stroke-[2]" />
               </button>
             </div>
           </header>
+
+          {/* Mobile Compact Stepper Strip */}
+          <div className="flex md:hidden items-center justify-center gap-2.5 px-4 py-2 bg-white border-b border-[#E7E7EA] text-[12px] font-semibold shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setCheckoutStep('address');
+                setIsAddingNewAddress(false);
+              }}
+              className="inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <div className="w-5 h-5 rounded-full bg-[#087D40] text-white flex items-center justify-center shrink-0">
+                <Check className="w-3 h-3 stroke-[3]" />
+              </div>
+              <span className={checkoutStep === 'payment' ? 'text-[#191923]' : 'text-[#86143E]'}>
+                {t('Address', 'पता')}
+              </span>
+            </button>
+            <span className="w-6 h-px bg-[#E7E7EA]" />
+            <div className="inline-flex items-center gap-1.5">
+              <div
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${
+                  checkoutStep === 'payment' ? 'bg-[#86143E] text-white' : 'border border-[#E7E7EA] text-[#5E5E69]'
+                }`}
+              >
+                2
+              </div>
+              <span className={checkoutStep === 'payment' ? 'text-[#86143E]' : 'text-[#5E5E69]'}>
+                {t('Payment', 'भुगतान')}
+              </span>
+            </div>
+          </div>
 
           {/* Main Body: Either Address Selection OR Payment & Confirmed Address */}
           {checkoutStep === 'address' ? (
@@ -1801,10 +1833,10 @@ export default function CartPage() {
           ) : (
             /* WHOLE PAGE VIEW FOR PAYMENT & CHECKOUT - Compact & Balanced Width */
             <div 
-              className="w-full flex-1 min-h-0 bg-[#FAF9F7] font-['Inter',sans-serif] px-4 sm:px-6 lg:px-8 py-3 lg:py-4 flex flex-col overflow-y-auto lg:overflow-hidden"
+              className="w-full flex-1 min-h-0 bg-[#FAF9F7] font-['Inter',sans-serif] px-4 sm:px-6 lg:px-8 py-3 pb-24 lg:py-4 lg:pb-4 flex flex-col overflow-y-auto lg:overflow-hidden"
             >
               {/* TWO-COLUMN LAYOUT: Compact max-width 1040-1080px, Centered */}
-              <div className="w-full max-w-[1040px] xl:max-w-[1080px] mx-auto flex flex-col lg:flex-row gap-[20px] lg:gap-[24px] items-start justify-center h-full min-h-0 box-border">
+              <div className="w-full max-w-[1040px] xl:max-w-[1080px] mx-auto flex flex-col lg:flex-row gap-3 lg:gap-[24px] items-stretch lg:items-start justify-start lg:justify-center h-auto lg:h-full min-h-0 box-border">
                 
                 {/* ========================================================= */}
                 {/* LEFT COLUMN: ~560-580px Compact - Independently scrollable */}
@@ -1812,10 +1844,10 @@ export default function CartPage() {
                 {/* 2. Order Summary Container                                 */}
                 {/* 3. Shopping Cart Section                                  */}
                 {/* ========================================================= */}
-                <div className="w-full lg:w-[560px] xl:w-[580px] flex flex-col gap-[16px] lg:gap-[18px] box-border lg:overflow-y-auto lg:h-[calc(100vh-90px)] lg:pr-2.5 [scrollbar-width:thin] lg:pb-8 shrink-0">
+                <div className="contents lg:flex lg:w-[560px] xl:w-[580px] lg:flex-col lg:gap-[18px] box-border lg:overflow-y-auto lg:h-[calc(100vh-90px)] lg:pr-2.5 [scrollbar-width:thin] lg:pb-8 shrink-0">
                   
                   {/* 1. Delivery Address Container */}
-                  <div className="shrink-0 rounded-[16px] bg-[#FFFFFF] border border-[#EAEAEA] p-4 sm:p-4.5 shadow-[0_4px_16px_rgba(0,0,0,0.035)] font-['Plus_Jakarta_Sans',sans-serif]">
+                  <div className="order-1 md:order-none shrink-0 rounded-[16px] bg-[#FFFFFF] border border-[#EAEAEA] p-3.5 sm:p-4.5 shadow-[0_4px_16px_rgba(0,0,0,0.035)] font-['Plus_Jakarta_Sans',sans-serif]">
                     {/* Top Row: Label + Change Button */}
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-[11.5px] font-semibold text-[#64748B] uppercase tracking-wider">
@@ -1884,12 +1916,6 @@ export default function CartPage() {
                               <span className="text-shiny-gold">{t('Sacred Add-on', 'विशेष अनुष्ठान')}</span>
                             </span>
                           </div>
-                          <p className="text-[12.5px] text-[#64748B] leading-relaxed mt-1">
-                            {t(
-                              'Includes personalized Sankalp & 108-mantra Pran Pratishtha chanting by AstroVD Acharyas before dispatch.',
-                              'प्रेषण से पूर्व AstroVD के आचार्यों द्वारा आपके नाम से संकल्प एवं 108 मंत्रों द्वारा विशेष प्राण-प्रतिष्ठा अनुष्ठान।'
-                            )}
-                          </p>
                         </div>
                       </div>
                       <span className="shrink-0 font-bold text-[14px] text-[#79243b] tabular-nums">
@@ -1899,7 +1925,7 @@ export default function CartPage() {
                   </div>
 
                   {/* 2. Order Summary Container */}
-                  <div className="shrink-0 rounded-[16px] bg-[#FFFFFF] border border-[#EAEAEA] p-4.5 sm:p-5 shadow-[0_4px_16px_rgba(0,0,0,0.035)] font-['Plus_Jakarta_Sans',sans-serif] w-full">
+                  <div className="order-3 md:order-none shrink-0 rounded-[16px] bg-[#FFFFFF] border border-[#EAEAEA] p-3.5 sm:p-5 shadow-[0_4px_16px_rgba(0,0,0,0.035)] font-['Plus_Jakarta_Sans',sans-serif] w-full">
                     {/* Heading: Order Summary */}
                     <div className="flex items-center justify-between mb-3.5">
                       <h2 className="text-[17px] sm:text-[18px] font-semibold text-[#111827] tracking-tight leading-tight">
@@ -1988,7 +2014,7 @@ export default function CartPage() {
                   </div>
 
                   {/* 3. Shopping Cart Section */}
-                  <div className="shrink-0 space-y-2.5 font-['Plus_Jakarta_Sans',sans-serif]">
+                  <div className="order-4 md:order-none shrink-0 space-y-2.5 font-['Plus_Jakarta_Sans',sans-serif]">
                     {/* Heading: Shopping Cart (count) (sign removed) */}
                     <div>
                       <h2 className="text-[17px] sm:text-[18px] font-semibold text-[#111827] tracking-tight leading-tight">
@@ -2058,7 +2084,7 @@ export default function CartPage() {
                 {/* RIGHT COLUMN: ~380-400px - Static Paytm UPI Payment Container */}
                 {/* Fits 100% in first viewport, Confirm button always visible*/}
                 {/* ========================================================= */}
-                <div className="w-full lg:w-[350px] xl:w-[360px] shrink-0 box-border">
+                <div id="checkout-qr-section" className="order-2 md:order-none scroll-mt-[72px] w-full lg:w-[350px] xl:w-[360px] shrink-0 box-border">
                   <div className="rounded-[16px] bg-[#FFFFFF] border border-[#EAEAEA] p-3.5 sm:p-4 shadow-[0_4px_16px_rgba(0,0,0,0.035)] text-center flex flex-col items-center font-['Plus_Jakarta_Sans',sans-serif] w-full">
                   
                     {/* Submission Error Banner */}

@@ -16,6 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { ReviewModal } from './ReviewModal';
 import { getAuthToken, getStoredUser } from '../lib/auth';
 import { AuthModal } from './AuthModal';
 
@@ -279,13 +280,18 @@ export const FeedbackSection: React.FC = () => {
   const [headerVisible, setHeaderVisible] = useState<boolean>(false);
   const [isTabHidden, setIsTabHidden] = useState<boolean>(false);
   const [tappedCardKey, setTappedCardKey] = useState<string | null>(null);
+  const [activeReviewIndex, setActiveReviewIndex] = useState<number | null>(null);
+  const reviewTriggerRef = useRef<HTMLElement | null>(null);
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // Tunable character-count thresholds for review length sizing
   const REVIEW_SHORT_MAX_CHARS = 70;
   const REVIEW_LONG_MIN_CHARS = 151;
 
   const isMarqueePaused =
-    !isInViewport || isTabHidden || tappedCardKey !== null;
+    !isInViewport || isTabHidden || tappedCardKey !== null || activeReviewIndex !== null;
+
+  const baseReviews = feedbacksList.length > 0 ? feedbacksList : DEFAULT_FEEDBACKS;
 
   // Ensure one copy of the marquee list is always a multiple of 4 (and >= 8)
   // so the 4n+1..4n+4 tilt pattern joins seamlessly across the duplicated loop.
@@ -716,15 +722,37 @@ export const FeedbackSection: React.FC = () => {
                     key={cardKey}
                     aria-hidden={isDuplicate ? true : undefined}
                     tabIndex={isDuplicate ? -1 : 0}
+                    role={isDuplicate ? undefined : 'button'}
+                    aria-haspopup={isDuplicate ? undefined : 'dialog'}
+                    aria-label={
+                      isDuplicate
+                        ? undefined
+                        : t(`Read full review by ${item.name}`, `${item.name} की पूरी समीक्षा पढ़ें`)
+                    }
                     data-length={lengthCategory}
-                    onClick={() => {
-                      if (typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches) {
-                        setTappedCardKey((prev) => (prev === cardKey ? null : cardKey));
+                    onPointerDown={(e) => {
+                      pointerStartRef.current = { x: e.clientX, y: e.clientY };
+                    }}
+                    onClick={(e) => {
+                      const start = pointerStartRef.current;
+                      if (start) {
+                        const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+                        if (dist > 8) return;
+                      }
+                      reviewTriggerRef.current = e.currentTarget;
+                      setActiveReviewIndex(idx % baseReviews.length);
+                    }}
+                    onKeyDown={(e) => {
+                      if (isDuplicate) return;
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        reviewTriggerRef.current = e.currentTarget;
+                        setActiveReviewIndex(idx % baseReviews.length);
                       }
                     }}
                     style={{ zIndex: stackIndex }}
                     suppressHydrationWarning
-                    className={`astro-marquee-card relative border border-amber-200/80 shadow-md flex flex-col cursor-pointer ${
+                    className={`astro-marquee-card relative border border-amber-200/80 shadow-md flex flex-col cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#7A1F3D] focus-visible:outline-offset-2 ${
                       isHighlighted ? 'is-highlighted' : ''
                     }`}
                   >
@@ -1064,6 +1092,15 @@ export const FeedbackSection: React.FC = () => {
           checkEligibility();
         }}
         initialMode="login"
+      />
+      <ReviewModal
+        reviews={baseReviews}
+        activeIndex={activeReviewIndex}
+        onClose={() => setActiveReviewIndex(null)}
+        onChangeIndex={(nextIdx) => setActiveReviewIndex(nextIdx)}
+        language={language}
+        t={t}
+        triggerRef={reviewTriggerRef}
       />
     </section>
   );

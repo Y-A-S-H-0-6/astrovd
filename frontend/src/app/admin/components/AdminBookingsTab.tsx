@@ -221,11 +221,11 @@ export default function AdminBookingsTab({
         </form>
 
         {/* Filters for Bookings */}
-        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+        <div className="flex flex-nowrap md:flex-wrap items-center gap-1.5 md:gap-2 w-full lg:w-auto justify-between md:justify-end">
           <select
             value={bookingStatusFilter}
             onChange={(e) => setBookingStatusFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+            className="flex-1 min-w-0 md:flex-none px-2 md:px-3 py-2 rounded-xl border border-stone-200 bg-white text-[11px] md:text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">PENDING</option>
@@ -240,7 +240,7 @@ export default function AdminBookingsTab({
           <select
             value={bookingServiceFilter}
             onChange={(e) => setBookingServiceFilter(e.target.value)}
-            className="px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 max-w-[170px] truncate cursor-pointer"
+            className="flex-1 min-w-0 md:flex-none px-2 md:px-3 py-2 rounded-xl border border-stone-200 bg-white text-[11px] md:text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 md:max-w-[170px] truncate cursor-pointer"
           >
             <option value="ALL">All 29 Services</option>
             {SERVICES_CATALOGUE.map((s) => (
@@ -254,7 +254,7 @@ export default function AdminBookingsTab({
             type="date"
             value={bookingDateFilter}
             onChange={(e) => setBookingDateFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400"
+            className="flex-1 min-w-0 md:flex-none px-2 md:px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-[11px] md:text-[12px] font-medium text-stone-800 focus:outline-none focus:border-stone-400"
           />
 
           {(bookingSearch || bookingStatusFilter !== 'ALL' || bookingServiceFilter !== 'ALL' || bookingDateFilter) && (

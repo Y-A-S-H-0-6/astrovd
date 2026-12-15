@@ -6,6 +6,7 @@ import './founder-section.css';
 import { GoldDefs } from './Backdrop';
 import { ArchFrame } from './ArchFrame';
 import { OmDivider } from './OmDivider';
+import { ReadMoreBio } from './ReadMoreBio';
 import { InfoCard, InfoCardData } from './InfoCard';
 import { StatsRow, StatData } from './StatsRow';
 import { OrnamentDivider } from './OrnamentDivider';
@@ -155,23 +156,25 @@ export function FounderSection({
             </div>
 
             {/* 2. Name (h3): margin 0 0 16px */}
-            <h3 className="fs__name">{founderName}</h3>
+            <h3 id="founder-section-heading" className="fs__name scroll-mt-[88px]">
+              {founderName}
+            </h3>
 
-            {/* 3. Bio: max-width 62ch, font-size 18px, line-height 1.75 */}
-            <p className="fs__bio text-stone-700">{founderBio}</p>
+            {/* 3. Bio + Collapsible Extra Blocks on Mobile */}
+            <ReadMoreBio bio={founderBio} headingId="founder-section-heading">
+              {/* 4. Cards: 1fr 1fr; gap 24px; margin-top 28px */}
+              <ul className="fs__cards">
+                {renderedCards.map((c) => (
+                  <InfoCard key={c.title} {...c} />
+                ))}
+              </ul>
 
-            {/* 4. Cards: 1fr 1fr; gap 24px; margin-top 28px */}
-            <ul className="fs__cards">
-              {renderedCards.map((c) => (
-                <InfoCard key={c.title} {...c} />
-              ))}
-            </ul>
+              {/* 5. Stats row: same grid 1fr 1fr; gap 24px; vertical divider on 2nd stat */}
+              <StatsRow stats={renderedStats} />
 
-            {/* 5. Stats row: same grid 1fr 1fr; gap 24px; vertical divider on 2nd stat */}
-            <StatsRow stats={renderedStats} />
-
-            {/* 6. Divider line with diamond: full column width, diamond in exact centre */}
-            <OrnamentDivider />
+              {/* 6. Divider line with diamond: full column width, diamond in exact centre */}
+              <OrnamentDivider />
+            </ReadMoreBio>
 
             {/* 7. CTA: centred in column, margin-top 28px */}
             <div className="fs__cta-row">

@@ -413,20 +413,20 @@ export default function AdminProductsTab({
         </div>
 
         <div className="space-y-1">
-          <h2 className="text-2xl sm:text-[28px] font-bold text-stone-950 font-serif tracking-tight leading-tight">
+          <h2 className="text-[26px] leading-[1.2] md:text-[28px] font-bold text-stone-950 font-serif tracking-tight">
             Products Catalog
           </h2>
-          <p className="text-[12.5px] sm:text-[13px] text-stone-500 font-normal">
+          <p className="text-[13px] leading-[1.5] line-clamp-3 md:line-clamp-none text-stone-500 font-normal">
             Manage sacred Vedic products, spiritual specifications, pricing, and live storefront listings.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
+        <div className="flex items-center gap-2 md:gap-2.5 flex-wrap pt-0.5">
           <button
             type="button"
             onClick={() => fetchProducts()}
             disabled={loading}
-            className="px-3.5 py-2 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center gap-1.5 active:scale-95"
+            className="h-11 md:h-auto px-3.5 md:py-2 rounded-xl border border-stone-200 bg-white md:hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 shadow-2xs inline-flex items-center justify-center gap-1.5 active:scale-95"
             title="Refresh Products Catalogue"
           >
             <RefreshCw className={`w-3.5 h-3.5 stroke-[2] ${loading ? 'animate-spin text-[#5B0D15]' : 'text-stone-600'}`} />
@@ -439,7 +439,7 @@ export default function AdminProductsTab({
               setSelectedProduct(null);
               setFormModalOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] hover:from-[#D4AC48] hover:to-[#A87D22] text-[#2A1805] text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
+            className="flex-1 md:flex-none h-11 md:h-auto px-4 md:py-2 rounded-xl bg-gradient-to-r from-[#DFB958] to-[#B98B2B] md:hover:from-[#D4AC48] md:hover:to-[#A87D22] text-[#2A1805] text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0 active:scale-95"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.2]" />
             <span>ADD PRODUCT</span>
@@ -448,15 +448,15 @@ export default function AdminProductsTab({
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-        <div className="relative sm:col-span-6">
+      <div className="p-3 md:p-3.5 rounded-2xl bg-white border border-stone-200/80 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+        <div className="relative md:col-span-6">
           <Search className="w-4 h-4 text-stone-400 stroke-[1.75] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => handleSearchChange(e.target.value)}
-            placeholder="Search by name, specs, tags or product ID..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-[12.5px] font-normal text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-all"
+            placeholder="Search products..."
+            className="w-full h-11 md:h-auto pl-9 pr-8 md:py-2 rounded-xl border border-stone-200 bg-stone-50/70 text-[16px] md:text-[12.5px] font-normal text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-stone-400 transition-all"
           />
           {search && (
             <button
@@ -469,31 +469,33 @@ export default function AdminProductsTab({
           )}
         </div>
 
-        <div className="sm:col-span-3">
-          <select
-            value={categoryFilter}
-            onChange={(e) => handleCategoryChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
-          >
-            <option value="ALL">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.labelEn || cat.label || cat.id}{typeof cat.count === 'number' ? ` (${cat.count})` : ''}
-              </option>
-            ))}
-          </select>
-        </div>
+        <div className="grid grid-cols-2 max-[339px]:grid-cols-1 gap-2 md:contents">
+          <div className="md:col-span-3">
+            <select
+              value={categoryFilter}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              className="w-full h-11 md:h-auto px-3 md:py-2 rounded-xl border border-stone-200 bg-white text-[16px] md:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+            >
+              <option value="ALL">All Categories</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.labelEn || cat.label || cat.id}{typeof cat.count === 'number' ? ` (${cat.count})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div className="sm:col-span-3">
-          <select
-            value={stockFilter}
-            onChange={(e) => handleStockFilterChange(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-[12px] sm:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
-          >
-            <option value="ALL">All Stock Statuses</option>
-            <option value="IN_STOCK">In Stock (Available)</option>
-            <option value="OUT_OF_STOCK">Out of Stock (Depleted)</option>
-          </select>
+          <div className="md:col-span-3">
+            <select
+              value={stockFilter}
+              onChange={(e) => handleStockFilterChange(e.target.value)}
+              className="w-full h-11 md:h-auto px-3 md:py-2 rounded-xl border border-stone-200 bg-white text-[16px] md:text-[12.5px] font-medium text-stone-800 focus:outline-none focus:border-stone-400 cursor-pointer"
+            >
+              <option value="ALL">All Stock Statuses</option>
+              <option value="IN_STOCK">In Stock (Available)</option>
+              <option value="OUT_OF_STOCK">Out of Stock (Depleted)</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -539,7 +541,111 @@ export default function AdminProductsTab({
           )}
         </div>
       ) : (
-        <div className="rounded-2xl bg-white border border-stone-200/80 shadow-xs overflow-hidden">
+        <>
+          {/* Mobile-Only Product Cards (< 768px) */}
+          <div className="md:hidden space-y-3">
+            {products.map((item) => {
+              const productImg = resolveProductImage(item);
+              const stockCount = Number(item.stock ?? 0);
+              const isLowStock = item.inStock && stockCount > 0 && stockCount <= 5;
+              const catLabel =
+                item.categoryLabel ||
+                categories.find((c) => c.id === item.category)?.labelEn ||
+                item.category ||
+                'Sacred Store';
+
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-2xl bg-white border border-stone-200/80 shadow-xs p-3.5 space-y-2.5"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-16 h-16 rounded-xl bg-[#FAF7F2] border border-stone-200/80 overflow-hidden shrink-0 flex items-center justify-center">
+                      {productImg ? (
+                        <img
+                          src={productImg}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).src = '/products/prod-tiger-eye-macro.jpg';
+                          }}
+                        />
+                      ) : (
+                        <Package className="w-6 h-6 text-stone-400" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <h3 className="text-[15px] font-bold uppercase text-stone-900 leading-snug line-clamp-2">
+                        {item.name}
+                      </h3>
+                      <span className="inline-block px-2 py-0.5 rounded-md bg-stone-100 text-stone-700 text-[11px] font-semibold uppercase">
+                        {catLabel}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1 text-[13px]">
+                    <div className="font-semibold text-stone-800">
+                      {item.planet || item.chakra || 'Energized Vedic'}
+                    </div>
+                    {item.beadSize && (
+                      <div className="text-stone-500 line-clamp-2">
+                        Spec: {item.beadSize}
+                      </div>
+                    )}
+                    <div>
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                          !item.inStock || stockCount === 0
+                            ? 'bg-rose-50 text-rose-700 border-rose-200'
+                            : isLowStock
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        }`}
+                      >
+                        {!item.inStock || stockCount === 0
+                          ? 'Out of Stock'
+                          : isLowStock
+                          ? `Low Stock (${stockCount})`
+                          : 'In Stock'}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
+                    <div className="text-[18px] font-bold text-[#64143B] tabular-nums">
+                      ₹{Number(item.price || 0).toLocaleString('en-IN')}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <a
+                        href={`/products/${item.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Open ${item.name} in storefront`}
+                        className="w-11 h-11 rounded-xl border border-stone-200 bg-white text-stone-700 flex items-center justify-center"
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedProduct(item);
+                          setFormModalOpen(true);
+                        }}
+                        aria-label={`Edit ${item.name}`}
+                        className="w-11 h-11 rounded-xl border border-stone-200 bg-white text-stone-700 flex items-center justify-center cursor-pointer"
+                      >
+                        <Edit3 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop/Tablet Table (768px+ unchanged) */}
+          <div className="hidden md:block rounded-2xl bg-white border border-stone-200/80 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[780px]">
               <thead>
@@ -656,6 +762,7 @@ export default function AdminProductsTab({
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* Pagination Controls */}
