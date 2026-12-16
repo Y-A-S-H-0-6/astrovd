@@ -637,6 +637,18 @@ export default function AdminProductsTab({
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProductToDelete(item);
+                          setDeleteError(null);
+                          setDeleteModalOpen(true);
+                        }}
+                        aria-label={`Delete ${item.name}`}
+                        className="w-11 h-11 rounded-xl border border-stone-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -654,7 +666,7 @@ export default function AdminProductsTab({
                   <th className="py-3.5 px-4">Category</th>
                   <th className="py-3.5 px-4">Specs &amp; Origin</th>
                   <th className="py-3.5 px-4">Price</th>
-                  <th className="py-3.5 px-5 text-right">Actions</th>
+                  <th className="py-3.5 px-5 text-center">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
@@ -752,6 +764,18 @@ export default function AdminProductsTab({
                             title="Edit Product Details"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setProductToDelete(item);
+                              setDeleteError(null);
+                              setDeleteModalOpen(true);
+                            }}
+                            className="w-8 h-8 rounded-lg border border-stone-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center transition-colors cursor-pointer"
+                            title="Delete Product"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>

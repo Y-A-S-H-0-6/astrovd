@@ -596,6 +596,18 @@ export default function AdminServicesTab({
                       >
                         <Edit3 className="w-4 h-4" />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setServiceToDelete(item);
+                          setDeleteError(null);
+                          setDeleteModalOpen(true);
+                        }}
+                        aria-label={`Delete ${item.title}`}
+                        className="w-11 h-11 rounded-xl border border-stone-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -749,6 +761,18 @@ export default function AdminServicesTab({
                             title="Edit Service Details"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setServiceToDelete(item);
+                              setDeleteError(null);
+                              setDeleteModalOpen(true);
+                            }}
+                            className="w-8 h-8 rounded-lg border border-stone-200 bg-white text-rose-600 hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center transition-colors cursor-pointer"
+                            title="Delete Service"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </td>
